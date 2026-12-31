@@ -1659,6 +1659,7 @@ html[data-theme="white"] .card,html[data-theme="white"] .stat{color:#17202a}
 <h3 data-i18n="adminFindT" style="margin-top:0">🔍 সদস্য খুঁজুন (অ্যাডমিন)</h3>
 <p class="muted small" data-i18n="adminFindSub">তিনভাবে খুঁজতে পারবেন — রক্তের গ্রুপ, ভলান্টিয়ার আইডি অথবা ফোন নম্বর। যেকোনো একটা দিলেই হবে।</p>
 <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+<div class="field"><label data-i18n="adminFindType">👥 সদস্যের ধরন</label><select id="afType"><option value="" data-i18n="adminFindTypeAll">সবাই</option><option value="admin" data-i18n="adminFindTypeAdmin">অ্যাডমিন / মডারেটর</option><option value="committee" data-i18n="adminFindCommittee">কমিটি</option><option value="member" data-i18n="adminFindTypeMember">সাধারণ সদস্য</option></select></div>
 <div class="field"><label data-i18n="adminFindGroup">🩸 রক্তের গ্রুপ</label><select id="afGroup"><option value="" data-i18n="adminFindGroupAny">সব গ্রুপ</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
 <div class="field"><label data-i18n="adminFindId">🪪 ভলান্টিয়ার আইডি</label><input id="afId" data-i18n-ph="adminFindIdPh" placeholder="যেমন: CBF-2001 বা 2001" autocomplete="off"></div>
 <div class="field"><label data-i18n="adminFindPhone">📱 ফোন নম্বর</label><input id="afPhone" data-i18n-ph="adminFindPhonePh" placeholder="যেমন: 01XXXXXXXXX" inputmode="tel" autocomplete="off"></div>
@@ -2179,10 +2180,10 @@ Object.assign(T.en,{urgentBloodKicker:"🚨 Urgent Blood Needed?",urgentBloodNam
 Object.assign(T.bn,{helpDeskT:"হেল্প ডেস্ক",helpDeskSub:"সাহায্যের জন্য সরাসরি দায়িত্বপ্রাপ্তদের কল বা WhatsApp করুন",setHelpDesk:"হেল্প ডেস্ক (প্রতি লাইনে: নাম | দায়িত্ব | মোবাইল নম্বর)",helpDeskSoon:"হেল্প ডেস্কের দায়িত্বপ্রাপ্তদের তথ্য শীঘ্রই যোগ হবে।",profVisits:"👀 প্রোফাইল ভিজিট",profVisitsNone:"এখনো কেউ প্রোফাইল দেখেননি।",profGuest:"অতিথি",tabVisits:"👀 প্রোফাইল ভিজিট",visitsTitle:"কে কার প্রোফাইল দেখেছেন",profRating:"⭐ রেটিং ও ফিডব্যাক",profRateNone:"এখনো কোনো রেটিং নেই।",profRateStars:"আপনার রেটিং (১–৫ তারা)",profRateFeedback:"ফিডব্যাক (রক্ত দেওয়ার সময় কেমন ছিল লিখুন)",profRateSubmit:"রেটিং পাঠান",profRateLogin:"রেটিং দিতে আগে সদস্য লগইন করুন।",profRateDone:"✅ ধন্যবাদ! আপনার রেটিং প্রোফাইলে যোগ হয়েছে।",profRateNeed:"তারা ও ফিডব্যাক দিন।",sheetTitle:"📊 Google Sheet (সদস্য তথ্য)",sheetSub:"নাম, ঠিকানা, ফোন, আইডিসহ সদস্য তথ্য এই Sheet-এ থাকে। লগইন IP এই Sheet-এর LoginIP ট্যাবে থাকে — প্রতি ব্যবহারকারী এক সারি, তারিখ অনুযায়ী আলাদা কলামে IP। প্রোফাইলে IP দেখানো হয় না। অ্যাডমিন/মডারেটরদের Sheet-এ অ্যাক্সেস দেওয়া থাকলে সরাসরি খুলতে পারবেন।",sheetOpen:"Google Sheet খুলুন"});
 Object.assign(T.bn,{fDonorType:"দাতার ধরন",typeAll:"সবাই",typeBlood:"রক্তদাতা",typePlatelet:"প্লেটলেট দাতা",typePlateletReady:"প্লেটলেট প্রস্তুত (৩০ দিন পার)",plateletBadge:"🟡 প্লেটলেট দাতা",plateletReady:"প্লেটলেট প্রস্তুত",plateletResting:"প্লেটলেট বিশ্রামে — আর {n} দিন",lastPlateletLbl:"শেষ প্লেটলেট দান",neverPlatelet:"আগে প্লেটলেট দেননি / তারিখ দেওয়া নেই",nextPlatelet:"পরবর্তী প্লেটলেট দানের উপযোগী তারিখ",plateletSec:"প্লেটলেট দান (ঐচ্ছিক)",plateletOpt:"আমি প্লেটলেট/অণুচক্রিকাও দিতে চাই",fLastPlatelet:"শেষ প্লেটলেট দানের তারিখ",fWeight:"ওজন (কেজি)",plateletVein:"আমার ভেইন/রগ স্পষ্ট বা তুলনামূলক মোটা",plateletEligT:"প্লেটলেট দাতার যোগ্যতা",plateletElig:"বয়স কমপক্ষে ১৮ বছর, ওজন কমপক্ষে ৬০ কেজি এবং ভেইন/রগ স্পষ্ট বা তুলনামূলক মোটা হতে হবে। হিমোগ্লোবিন কমপক্ষে ১২.৫ এবং প্লাটিলেট কাউন্ট কমপক্ষে ২,২০,০০০ — হাসপাতালে পরীক্ষা করে নেওয়া হবে। প্লেটলেট দেওয়ার ৩০ দিন পর প্রস্তুত দেখানো হবে; ৩০ দিনের কম হলে নাম কাটা অবস্থায় ও বাকি দিন দেখাবে। এফেরেসিস সুবিধা সাধারণত ঢাকা, কুমিল্লা, সিলেট ও চট্টগ্রামে পাওয়া যায় — আশেপাশের জেলার যারা এই শহরগুলোতে এসে দিতে পারবেন, তারাও নিবন্ধন করুন।",plateletNeed:"প্লেটলেট দাতা হতে জন্মতারিখ (বয়স ১৮+), ওজন কমপক্ষে ৬০ কেজি এবং স্পষ্ট ভেইন লাগবে।",plateletAdmin:"প্লেটলেট দাতা",weightLbl:"ওজন"});
 Object.assign(T.en,{fDonorType:"Donor Type",typeAll:"Everyone",typeBlood:"Blood donors",typePlatelet:"Platelet donors",typePlateletReady:"Platelet ready (30 days passed)",plateletBadge:"🟡 Platelet donor",plateletReady:"Platelet ready",plateletResting:"Platelet resting — {n} more day(s)",lastPlateletLbl:"Last platelet donation",neverPlatelet:"No previous platelet donation / date not given",nextPlatelet:"Next eligible platelet donation date",plateletSec:"Platelet Donation (optional)",plateletOpt:"I also want to donate platelets",fLastPlatelet:"Last platelet donation date",fWeight:"Weight (kg)",plateletVein:"My veins are clear / relatively thick",plateletEligT:"Platelet Donor Eligibility",plateletElig:"Age at least 18, weight at least 60 kg, and clear / relatively thick veins. Haemoglobin at least 12.5 and platelet count at least 220,000 — checked at the hospital. Donors show as ready 30 days after platelet donation; under 30 days the name is struck through with days remaining. Apheresis is usually available in Dhaka, Cumilla, Sylhet and Chattogram — nearby-district donors who can travel to these cities may also register.",plateletNeed:"Platelet donors need date of birth (age 18+), weight at least 60 kg, and clear veins.",plateletAdmin:"Platelet donor",weightLbl:"Weight"});
-Object.assign(T.bn,{adminFindT:"🔍 সদস্য খুঁজুন (অ্যাডমিন)",adminFindSub:"তিনভাবে খুঁজতে পারবেন — রক্তের গ্রুপ, ভলান্টিয়ার আইডি অথবা ফোন নম্বর। যেকোনো একটা দিলেই হবে, সবগুলো পূরণ করা লাগবে না। কমিটি ও সব সদস্য/রক্তদাতা (যাচাই বাকিসহ) খোঁজা হবে।",adminFindGroup:"🩸 রক্তের গ্রুপ",adminFindGroupAny:"সব গ্রুপ",adminFindId:"🪪 ভলান্টিয়ার আইডি",adminFindIdPh:"যেমন: CBF-2001 বা 2001",adminFindPhone:"📱 ফোন নম্বর",adminFindPhonePh:"যেমন: 01XXXXXXXXX",adminFindBtn:"🔍 খুঁজুন",adminFindClear:"মুছুন",adminFindNeed:"রক্তের গ্রুপ, আইডি অথবা ফোন নম্বর — যেকোনো একটা দিন।",adminFindNone:"এই তথ্যে কাউকে পাওয়া যায়নি।",adminFindCount:"{n} জন পাওয়া গেছে",adminFindSearching:"খুঁজছি…",adminFindFail:"খোঁজা যায়নি — আবার চেষ্টা করুন।",adminFindCommittee:"কমিটি",adminFindMember:"সদস্য/রক্তদাতা",adminFindPending:"যাচাই বাকি",adminFindVerified:"যাচাইকৃত",adminIpOnly:"🔒 লগইন IP Google Sheet-এর LoginIP ট্যাবে থাকে — প্রতি ব্যবহারকারী এক সারি, তারিখ অনুযায়ী কলামে IP। প্রোফাইলে IP নেই।",adminIpSheet:"IP দেখতে Sheet খুলুন"});
+Object.assign(T.bn,{adminFindT:"🔍 সদস্য খুঁজুন (অ্যাডমিন)",adminFindSub:"সদস্যের ধরন (অ্যাডমিন/কমিটি/সাধারণ সদস্য) select করলেই ওই ধরনের সবাই আসবে। রক্তের গ্রুপ, ভলান্টিয়ার আইডি অথবা ফোন নম্বর দিয়েও খুঁজতে পারবেন — যেকোনো একটা দিলেই হবে। কমিটি ও সব সদস্য/রক্তদাতা (যাচাই বাকিসহ) খোঁজা হবে।",adminFindGroup:"🩸 রক্তের গ্রুপ",adminFindGroupAny:"সব গ্রুপ",adminFindId:"🪪 ভলান্টিয়ার আইডি",adminFindIdPh:"যেমন: CBF-2001 বা 2001",adminFindPhone:"📱 ফোন নম্বর",adminFindPhonePh:"যেমন: 01XXXXXXXXX",adminFindBtn:"🔍 খুঁজুন",adminFindClear:"মুছুন",adminFindNeed:"রক্তের গ্রুপ, আইডি অথবা ফোন নম্বর — যেকোনো একটা দিন।",adminFindNone:"এই তথ্যে কাউকে পাওয়া যায়নি।",adminFindCount:"{n} জন পাওয়া গেছে",adminFindSearching:"খুঁজছি…",adminFindFail:"খোঁজা যায়নি — আবার চেষ্টা করুন।",adminFindCommittee:"কমিটি",adminFindMember:"সদস্য/রক্তদাতা",adminFindPending:"যাচাই বাকি",adminFindVerified:"যাচাইকৃত",adminIpOnly:"🔒 লগইন IP Google Sheet-এর LoginIP ট্যাবে থাকে — প্রতি ব্যবহারকারী এক সারি, তারিখ অনুযায়ী কলামে IP। প্রোফাইলে IP নেই।",adminIpSheet:"IP দেখতে Sheet খুলুন",adminFindType:"👥 সদস্যের ধরন",adminFindTypeAll:"সবাই",adminFindTypeAdmin:"অ্যাডমিন / মডারেটর",adminFindTypeMember:"সাধারণ সদস্য",adminFindAdmin:"অ্যাডমিন/মডারেটর"});
 Object.assign(T.bn,{profIpT:"🔒 লগইন IP (শুধু অ্যাডমিন/মডারেটর)",profIpNone:"এখনো IP পাওয়া যায়নি — এই ব্যক্তি এখনো লগইন করেননি, অথবা প্রোফাইলে ইমেইল/ফোন মেলেনি। পরের লগইনেই IP এখানে আসবে।",profIpLast:"সর্বশেষ লগইন",profIpMethod:"লগইন মাধ্যম",profIpBan:"🚫 এই IP ব্যান করুন",profIpBanConfirm:"এই IP ব্যান করবেন? এই IP থেকে নিবন্ধন/আবেদন করা যাবে না।",profIpBanned:"✅ IP ব্যান করা হয়েছে।"});
 Object.assign(T.en,{helpDeskT:"Help Desk",helpDeskSub:"Call or WhatsApp the responsible people directly for help",setHelpDesk:"Help desk (one per line: Name | Role | Mobile number)",helpDeskSoon:"Help desk contacts will be added soon.",profVisits:"👀 Profile Visits",profVisitsNone:"Nobody has viewed this profile yet.",profGuest:"Guest",tabVisits:"👀 Profile Visits",visitsTitle:"Who viewed whose profile",profRating:"⭐ Ratings & Feedback",profRateNone:"No ratings yet.",profRateStars:"Your rating (1-5 stars)",profRateFeedback:"Feedback (how was it during donation)",profRateSubmit:"Send Rating",profRateLogin:"Please log in as a member to rate.",profRateDone:"✅ Thank you! Your rating was added to the profile.",profRateNeed:"Please give stars and feedback.",sheetTitle:"📊 Google Sheet (Member Details)",sheetSub:"Name, address, phone and ID details are kept in this Sheet. Login IP is in this Sheet's LoginIP tab — one row per user, IP in separate date columns. IP is not shown on profiles. Admins/moderators with Sheet access can open it directly.",sheetOpen:"Open Google Sheet"});
-Object.assign(T.en,{adminFindT:"🔍 Find Member (Admin)",adminFindSub:"Find in three ways — blood group, volunteer ID or phone number. Any one is enough; you do not need to fill all. Searches committee and all members/donors (including pending).",adminFindGroup:"🩸 Blood Group",adminFindGroupAny:"All groups",adminFindId:"🪪 Volunteer ID",adminFindIdPh:"e.g. CBF-2001 or 2001",adminFindPhone:"📱 Phone Number",adminFindPhonePh:"e.g. 01XXXXXXXXX",adminFindBtn:"🔍 Find",adminFindClear:"Clear",adminFindNeed:"Enter any one: blood group, ID or phone number.",adminFindNone:"Nobody found with this information.",adminFindCount:"{n} found",adminFindSearching:"Searching…",adminFindFail:"Search failed — please try again.",adminFindCommittee:"Committee",adminFindMember:"Member/Donor",adminFindPending:"Pending verification",adminFindVerified:"Verified",adminIpOnly:"🔒 Login IP is in the Google Sheet LoginIP tab — one row per user, IP in date columns. No IP on profiles.",adminIpSheet:"Open Sheet to see IP"});
+Object.assign(T.en,{adminFindT:"🔍 Find Member (Admin)",adminFindSub:"Select a member type (admin/committee/general member) to list everyone of that type. You can also search by blood group, volunteer ID or phone number — any one is enough. Searches committee and all members/donors (including pending).",adminFindGroup:"🩸 Blood Group",adminFindGroupAny:"All groups",adminFindId:"🪪 Volunteer ID",adminFindIdPh:"e.g. CBF-2001 or 2001",adminFindPhone:"📱 Phone Number",adminFindPhonePh:"e.g. 01XXXXXXXXX",adminFindBtn:"🔍 Find",adminFindClear:"Clear",adminFindNeed:"Enter any one: blood group, ID or phone number.",adminFindNone:"Nobody found with this information.",adminFindCount:"{n} found",adminFindSearching:"Searching…",adminFindFail:"Search failed — please try again.",adminFindCommittee:"Committee",adminFindMember:"Member/Donor",adminFindPending:"Pending verification",adminFindVerified:"Verified",adminIpOnly:"🔒 Login IP is in the Google Sheet LoginIP tab — one row per user, IP in date columns. No IP on profiles.",adminIpSheet:"Open Sheet to see IP",adminFindType:"👥 Member type",adminFindTypeAll:"Everyone",adminFindTypeAdmin:"Admin / Moderator",adminFindTypeMember:"General member",adminFindAdmin:"Admin/Moderator"});
 Object.assign(T.en,{profIpT:"🔒 Login IP (admin/moderator only)",profIpNone:"No IP yet — this person has not logged in yet, or the profile email/phone did not match. The IP will appear here after their next login.",profIpLast:"Last login",profIpMethod:"Login method",profIpBan:"🚫 Ban this IP",profIpBanConfirm:"Ban this IP? Registration/requests from this IP will be blocked.",profIpBanned:"✅ IP banned."});
 Object.assign(T.bn,{profEditBtn:"✏️ প্রোফাইল এডিট",photoCardBtn:"🖼️ ফটোকার্ড বানান",profEditT:"✏️ প্রোফাইল এডিট ও ফটোকার্ড",profEditSub:"নাম, ছবি, রক্তের গ্রুপ, বিভাগ, জেলা, উপজেলা, এলাকা, মোবাইল নম্বর ও শেষ রক্তদানের তারিখ ঠিক করুন — ফটোকার্ডের লাইভ প্রিভিউ পাশেই বদলাতে থাকবে।",peName:"নাম",pePhoto:"ছবি (পাসপোর্ট সাইজ)",pePhotoUpload:"ছবি আপলোড করুন",peBlood:"রক্তের গ্রুপ",peAddress:"বর্তমান ঠিকানা",pePhone:"মোবাইল নম্বর",peLast:"শেষ রক্তদানের তারিখ ও সাল",peSave:"💾 সংরক্ষণ করুন",peSavedLocal:"✅ এই ডিভাইসে সংরক্ষণ হয়েছে। ফটোকার্ডে এই তথ্যই যাবে।",peSavedStaff:"✅ প্রোফাইল আপডেট হয়েছে।",pePhotoLocal:"আপলোড করা ছবি শুধু ফটোকার্ডে যাবে, ওয়েবসাইটে আপলোড হবে না।",pcDownload:"⬇️ ফটোকার্ড ডাউনলোড (PNG)",pcFail:"ফটোকার্ড বানানো যায়নি — আবার চেষ্টা করুন।",pcBlood:"রক্তের গ্রুপ",pcDesign:"🎨 ফটোকার্ডের ডিজাইন বেছে নিন",pcZoom:"ছবি জুম",pcPosY:"ছবি ওপর-নিচে",peRole:"পদবী",pePhotoRemove:"ছবি সরান",mLast:"শেষ রক্তদানের তারিখ (পাবলিক প্রোফাইলে দেখাবে, ঐচ্ছিক)"});
 Object.assign(T.en,{profEditBtn:"✏️ Edit Profile",photoCardBtn:"🖼️ Make Photo Card",profEditT:"✏️ Edit Profile & Photo Card",profEditSub:"Fix your name, photo, blood group, division, district, upazila, area, mobile number and last donation date — the photo-card live preview updates beside the form.",peName:"Name",pePhoto:"Photo (passport size)",pePhotoUpload:"Upload photo",peBlood:"Blood Group",peAddress:"Present Address",pePhone:"Mobile Number",peLast:"Last donation date & year",peSave:"💾 Save",peSavedLocal:"✅ Saved on this device. The photo card will use this information.",peSavedStaff:"✅ Profile updated.",pePhotoLocal:"An uploaded photo goes only into the photo card; it is not uploaded to the website.",pcDownload:"⬇️ Download Photo Card (PNG)",pcFail:"Could not make the photo card — please try again.",pcBlood:"Blood Group",pcDesign:"🎨 Choose a photo-card design",pcZoom:"Photo zoom",pcPosY:"Photo up / down",peRole:"Designation",pePhotoRemove:"Remove photo",mLast:"Last donation date (shown on public profile, optional)"});
@@ -4566,35 +4567,72 @@ onAuthStateChanged(auth,async u=>{
 function afNormId(v){return enDigits(String(v||"")).toUpperCase().replace(/[^A-Z0-9]/g,"")}
 async function adminFind(){
  const out=$("afResults");if(!role)return;
- const group=val("afGroup"),idQ=afNormId(val("afId")),phoneQ=normPhone(val("afPhone")).replace(/\D/g,"");
- if(!group&&!idQ&&!phoneQ){out.innerHTML=`<div class="empty">${t("adminFindNeed")}</div>`;return}
+ const group=normGroup(val("afGroup")),type=val("afType"),idQ=afNormId(val("afId")),phoneQ=normPhone(val("afPhone")).replace(/\D/g,"");
+ if(!group&&!type&&!idQ&&!phoneQ){out.innerHTML=`<div class="empty">${t("adminFindNeed")}</div>`;return}
  out.innerHTML=`<p class="muted">${t("adminFindSearching")}</p>`;
  try{
-  const [dSn,pSn,cSn,cpSn]=await Promise.all([
+  const [dSn,pSn,cSn,cpSn,mSn]=await Promise.all([
    getDocs(query(collection(db,"donors"),limit(1000))),
    getDocs(query(collection(db,"donorPrivate"),limit(1000))).catch(()=>({docs:[]})),
    getDocs(query(collection(db,"committee"),limit(200))),
-   getDocs(query(collection(db,"committeePrivate"),limit(200))).catch(()=>({docs:[]}))]);
-  const priv={},cpriv={};
+   getDocs(query(collection(db,"committeePrivate"),limit(200))).catch(()=>({docs:[]})),
+   getDocs(query(collection(db,"mods"),limit(200))).catch(()=>({docs:[]}))]);
+  const priv={},cpriv={},staff={};
   pSn.docs.forEach(d=>priv[d.id]=d.data());cpSn.docs.forEach(d=>cpriv[d.id]=d.data());
+  mSn.docs.forEach(d=>{const x=d.data()||{};staff[String(x.email||d.id).toLowerCase()]=x.role||"mod"});
+  staff[String(ADMIN).toLowerCase()]="admin";
+  /* v113 fix: raw Firestore committee docs may have no bloodGroup
+     (Al Amin/Faruq O+, Ashraful AB+ live in TEAM_FALLBACK), so admin
+     search by group returned nobody. Merge fallback exactly like
+     loadTeam() does for public search. */
+  const keyName=x=>String(x||"").toLowerCase().replace(/^(md\.?|mohammad|mohammed|মোঃ|মোহাম্মদ)\s+/,"").replace(/[^a-z\u0980-\u09ff]/g,"");
+  const live=cSn.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m&&(m.name||m.nameEn));
+  live.forEach(m=>{
+   m.phone=m.phone||m.mobile||m.contact||m.whatsapp||"";
+   m.bloodGroup=normGroup(m.bloodGroup||m.group||m.blood);
+   const f=TEAM_FALLBACK.find(x=>(m.phone&&normPhone(m.phone)===x.phone)
+     ||(m.order&&x.order===m.order)
+     ||keyName(m.name)===keyName(x.name)||keyName(m.nameEn)===keyName(x.nameEn));
+   if(f)["name","nameEn","role","roleEn","phone","photo","badge","order","bloodGroup","division","district","upazila","area","areaEn","email","profession","professionEn","cat","catEn"].forEach(k=>{if(!m[k]&&f[k])m[k]=f[k]});
+  });
+  TEAM_FALLBACK.forEach(f=>{
+   if(!live.some(m=>normPhone(m.phone||"")===f.phone||keyName(m.name)===keyName(f.name)||keyName(m.nameEn)===keyName(f.nameEn)))
+    live.push({...f});
+  });
   const rows=[];
-  dSn.docs.forEach(d=>{const x=d.data(),ph=(priv[d.id]&&priv[d.id].phone)||x.phone||"";
-   rows.push({kind:"member",id:d.id,name:x.name||"",group:x.group||"",vid:x.volunteerId||"",phone:ph,
+  live.forEach(m=>{
+   const vid=(cpriv[m.id]&&cpriv[m.id].volunteerId)||"";
+   const em=String(m.email||"").toLowerCase();
+   rows.push({kind:"committee",id:m.id,name:loc(m,"name")||m.name||"",group:normGroup(m.bloodGroup||m.group||m.blood),
+    vid,phone:m.phone||"",email:em,isStaff:!!staff[em],order:m.order||99,
+    verified:true,area:[loc(m,"role"),profilePlace(m)].filter(Boolean).join(" · "),href:"#/profile/"+encodeURIComponent(m.id)})});
+  const committeePhones=new Set(rows.map(r=>normPhone(r.phone)).filter(Boolean));
+  dSn.docs.forEach(d=>{const x=d.data(),ph=(priv[d.id]&&priv[d.id].phone)||x.phone||x.mobile||x.contact||x.whatsapp||"";
+   if(ph&&committeePhones.has(normPhone(ph)))return; /* committee person, not a general member */
+   const em=String(x.email||"").toLowerCase();
+   rows.push({kind:"member",id:d.id,name:x.name||"",group:normGroup(x.group||x.bloodGroup||x.blood),vid:x.volunteerId||"",phone:ph,
+    email:em,isStaff:!!staff[em],order:999,
     verified:x.verified===true,area:[x.area,x.upazila,x.district?place(x.district):"",x.division?place(x.division):""].filter(Boolean).join(", "),
     href:"#/volunteer/"+encodeURIComponent(d.id)})});
-  cSn.docs.forEach(d=>{const x=d.data(),vid=(cpriv[d.id]&&cpriv[d.id].volunteerId)||"";
-   rows.push({kind:"committee",id:d.id,name:loc(x,"name")||x.name||"",group:x.group||x.bloodGroup||"",vid,phone:x.phone||"",
-    verified:true,area:[loc(x,"role"),profilePlace(x)].filter(Boolean).join(" · "),href:"#/profile/"+encodeURIComponent(d.id)})});
+  /* Staff (mods/super-admin) who are not in committee/member lists */
+  Object.keys(staff).forEach(em=>{
+   if(rows.some(r=>r.email===em))return;
+   rows.push({kind:"admin",id:em,name:em,group:"",vid:"",phone:"",email:em,isStaff:true,order:0,
+    verified:true,area:staff[em]==="admin"?t("adminRole"):t("moderator"),href:"#/admin"})});
   const hits=rows.filter(r=>{
+   if(type==="admin"&&!r.isStaff)return false;
+   if(type==="committee"&&r.kind!=="committee")return false;
+   if(type==="member"&&r.kind!=="member")return false;
    if(group&&r.group!==group)return false;
    if(idQ&&!afNormId(r.vid).includes(idQ))return false;
    if(phoneQ&&!normPhone(r.phone).replace(/\D/g,"").includes(phoneQ))return false;
-   return true});
+   return true}).sort((a,b)=>(a.order-b.order)||String(a.name).localeCompare(String(b.name),"bn"));
   if(!hits.length){out.innerHTML=`<div class="empty">${t("adminFindNone")}</div>`;return}
   out.innerHTML=`<p class="muted small"><b>${t("adminFindCount",{n:num(hits.length)})}</b></p>`+hits.slice(0,100).map(r=>
    `<div class="card" style="margin-bottom:10px;padding:14px"><b>${esc(r.name)}</b>
     ${r.group?`<span class="badge red">${esc(r.group)}</span>`:""}
-    <span class="badge ${r.kind==="committee"?"amber":"grey"}">${t(r.kind==="committee"?"adminFindCommittee":"adminFindMember")}</span>
+    <span class="badge ${r.kind==="committee"?"amber":"grey"}">${t(r.kind==="committee"?"adminFindCommittee":r.kind==="admin"?"adminFindAdmin":"adminFindMember")}</span>
+    ${r.isStaff&&r.kind!=="admin"?`<span class="badge green">${t("adminFindAdmin")}</span>`:""}
     ${r.kind==="member"?`<span class="badge ${r.verified?"green":"amber"}">${t(r.verified?"adminFindVerified":"adminFindPending")}</span>`:""}
     <div class="muted small">${r.vid?`🪪 ${esc(num(r.vid))} · `:""}${r.phone?`📱 ${esc(num(r.phone))} · `:""}${esc(r.area||"")}</div>
     ${role?`<div class="muted small">${t("adminIpOnly")}</div>`:""}
@@ -4608,8 +4646,9 @@ function wireAdminFind(){
  const b=$("afBtn");if(!b||b.dataset.wired)return;b.dataset.wired="1";
  b.onclick=adminFind;
  ["afId","afPhone"].forEach(id=>{$(id).addEventListener("keydown",e=>{if(e.key==="Enter")adminFind()})});
- $("afGroup").onchange=()=>{if(val("afGroup"))adminFind()};
- $("afClear").onclick=()=>{$("afGroup").value="";$("afId").value="";$("afPhone").value="";$("afResults").innerHTML=""};
+ $("afGroup").onchange=()=>adminFind();
+ if($("afType"))$("afType").onchange=()=>adminFind();
+ $("afClear").onclick=()=>{$("afGroup").value="";if($("afType"))$("afType").value="";$("afId").value="";$("afPhone").value="";$("afResults").innerHTML=""};
 }
 function buildAdminTabs(){
  $("who").textContent=(currentUser.email||storedMemberEmail())+" ("+(isSuper?t("superAdmin"):role==="admin"?t("adminRole"):t("moderator"))+")";
