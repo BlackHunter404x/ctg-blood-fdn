@@ -9,7 +9,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- CSP also in _headers for Netlify; meta copy protects GitHub Pages hosting.
      'unsafe-inline' is unavoidable in this single-file app; keep allowlist tight. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://api.ipify.org https://script.google.com https://script.googleusercontent.com https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://www.google.com https://accounts.google.com https://ctg-blood-foundation.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://api.ipify.org https://ipapi.co https://script.google.com https://script.googleusercontent.com https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://www.google.com https://accounts.google.com https://ctg-blood-foundation.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta property="og:title" content="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF)">
 <meta property="og:image" content="logo.jpg">
 <meta property="og:description" content="রক্তদাতা খুঁজুন, জরুরি রক্তের আবেদন করুন, রক্তদাতা হিসেবে নিবন্ধন করুন।">
@@ -1944,9 +1944,12 @@ async function logLoginToSheet(email,method){
  try{const last=+localStorage.getItem("cbf-ip-at-"+em)||0;
   if(Date.now()-last<3600000)return;
   localStorage.setItem("cbf-ip-at-"+em,String(Date.now()))}catch(e){}
- let ip="";
- try{const r=await fetch("https://api.ipify.org?format=json",{cache:"no-store"});
-  if(r.ok){const j=await r.json();ip=String((j&&j.ip)||"").slice(0,64)}}catch(e){}
+ let ip="",geo={};
+ try{const r=await fetch("https://ipapi.co/json/",{cache:"no-store"});
+  if(r.ok){const j=await r.json();ip=String((j&&j.ip)||"").slice(0,64);
+   geo={city:String(j.city||"").slice(0,80),region:String(j.region||"").slice(0,80),country:String(j.country_name||"").slice(0,80),isp:String(j.org||"").slice(0,120),timezone:String(j.timezone||"").slice(0,60)}}}catch(e){}
+ if(!ip){try{const r=await fetch("https://api.ipify.org?format=json",{cache:"no-store"});
+  if(r.ok){const j=await r.json();ip=String((j&&j.ip)||"").slice(0,64)}}catch(e){}}
  if(!/^[0-9a-fA-F.:]+$/.test(ip))return;
  let name="",phone="",volId="";
  try{const cm=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>String(x.email||"").toLowerCase()===em);
@@ -1958,7 +1961,7 @@ async function logLoginToSheet(email,method){
  const time=now.toLocaleTimeString("en-GB",{timeZone:"Asia/Dhaka",hour12:false});
  const payload={action:"loginIp",sheet:"LoginIP",email:em,name:String(name).slice(0,120),
   phone:String(phone).replace(/\D/g,"").slice(-11),volunteerId:String(volId).slice(0,30),
-  method:String(method||"").slice(0,20),ip,date,time,
+  method:String(method||"").slice(0,20),ip,date,time,...geo,device:/Mobi|Android|iPhone/i.test(navigator.userAgent)?"Mobile":"Desktop",
   ua:String(navigator.userAgent||"").slice(0,300),
   /* fallback row if the old Apps Script (generic append) is still deployed */
   row:[em,String(name).slice(0,120),String(phone).replace(/\D/g,"").slice(-11),String(volId).slice(0,30),date,ip,time,String(method||"")]};
