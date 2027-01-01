@@ -181,6 +181,89 @@ service cloud.firestore {
                     && request.resource.data.code.matches('[0-9]{6,8}');
       allow read, update, delete: if isStaff();
     }
+
+    // Version 22.8.17: volunteer applications — own create, staff-only read
+    // (doc number included; never public). Anonymous Email-OTP members
+    // allowed via auth uid; emailOk binds Google token email when present.
+    match /volunteerApplications/{id} {
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && emailOk(request.resource.data.email)
+                    && !phoneBanned(request.resource.data.phone)
+                    && !emailBanned(request.resource.data.email)
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.consent == true
+                    && request.resource.data.keys().hasOnly(
+                         ['uid','name','nameEn','phone','email','group','gender',
+                          'division','district','upazila','area','lastDonation',
+                          'willing','platelet','emergencyPhone','departments',
+                          'weeklyHours','education','experience','docType','backupPhone','photo',
+                          'docNumber','facebook','why','consent','status','at',
+                          'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1
+                    && request.resource.data.name.size() <= 100
+                    && request.resource.data.get('nameEn','') is string
+                    && request.resource.data.get('nameEn','').size() <= 100
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.matches('01[3-9][0-9]{8}')
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() <= 120
+                    && request.resource.data.email.matches('[^@\\s]+@[^@\\s]+\\.[^@\\s]+')
+                    && request.resource.data.group in
+                         ['A+','A-','B+','B-','AB+','AB-','O+','O-']
+                    && request.resource.data.gender in ['m','f']
+                    && request.resource.data.division is string
+                    && request.resource.data.division.size() >= 1
+                    && request.resource.data.division.size() <= 60
+                    && request.resource.data.district is string
+                    && request.resource.data.district.size() >= 1
+                    && request.resource.data.district.size() <= 60
+                    && request.resource.data.upazila is string
+                    && request.resource.data.upazila.size() >= 1
+                    && request.resource.data.upazila.size() <= 80
+                    && request.resource.data.area is string
+                    && request.resource.data.area.size() >= 1
+                    && request.resource.data.area.size() <= 120
+                    && request.resource.data.get('lastDonation','') is string
+                    && request.resource.data.get('lastDonation','').size() <= 10
+                    && request.resource.data.willing in ['yes','emergency','no']
+                    && request.resource.data.platelet is bool
+                    && request.resource.data.get('emergencyPhone','') is string
+                    && (request.resource.data.get('emergencyPhone','') == ''
+                        || request.resource.data.emergencyPhone.matches('01[3-9][0-9]{8}'))
+                    && request.resource.data.departments is list
+                    && request.resource.data.departments.size() >= 1
+                    && request.resource.data.departments.size() <= 4
+                    && request.resource.data.weeklyHours is string
+                    && request.resource.data.weeklyHours.size() >= 1
+                    && request.resource.data.weeklyHours.size() <= 120
+                    && request.resource.data.education is string
+                    && request.resource.data.education.size() >= 1
+                    && request.resource.data.education.size() <= 160
+                    && request.resource.data.get('experience','') is string
+                    && request.resource.data.get('experience','').size() <= 1000
+                    && request.resource.data.get('docType','') in ['','nid','birth','student']
+                    && request.resource.data.get('docNumber','') is string
+                    && request.resource.data.get('docNumber','').size() <= 40
+                    && request.resource.data.get('facebook','') is string
+                    && request.resource.data.get('facebook','').size() <= 200
+                    && request.resource.data.why is string
+                    && request.resource.data.why.size() >= 1
+                    && request.resource.data.why.size() <= 1500
+                    && request.resource.data.get('backupPhone','') is string
+                    && (request.resource.data.get('backupPhone','') == ''
+                        || request.resource.data.backupPhone.matches('01[3-9][0-9]{8}'))
+                    && request.resource.data.get('photo','') is string
+                    && request.resource.data.get('photo','').size() <= 260000
+                    && (request.resource.data.get('photo','') == ''
+                        || request.resource.data.photo.matches('data:image/jpeg;base64,.*'))
+                    && request.resource.data.at is number;
+      allow read: if isStaff()
+                    || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if isStaff();
+    }
+
     // জরুরি আবেদন
     match /requests/{id} {
       allow read: if (request.auth != null && resource.data.approved == true) || isStaff();
