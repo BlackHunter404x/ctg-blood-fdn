@@ -770,7 +770,7 @@ service cloud.firestore {
                     // ব্যবহারকারী নিজে বদলাতে পারবেন না (v89)
                     && (!('siteTheme' in nd())
                         || nd().siteTheme
-                           in ['sunset', 'midnight', 'crimson', 'white', 'dark'])
+                           in ['sunset', 'midnight', 'crimson', 'white', 'dark', 'pink'])
                     && (!('noticeUpdatedAt' in nd())
                         || nd().noticeUpdatedAt is int);
       // স্টাফ (মডারেটরসহ) সরাসরি নোটিশ দিতে পারবেন — শুধু নোটিশ
