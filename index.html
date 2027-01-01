@@ -11,7 +11,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- CSP also in _headers for Netlify; meta copy protects GitHub Pages hosting.
      'unsafe-inline' is unavoidable in this single-file app; keep allowlist tight. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://api.ipify.org https://ipapi.co https://script.google.com https://script.googleusercontent.com https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://www.google.com https://accounts.google.com https://ctg-blood-foundation.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://api.ipify.org https://ipapi.co https://script.google.com https://script.googleusercontent.com https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.bigdatacloud.net; frame-src https://www.google.com https://accounts.google.com https://ctg-blood-foundation.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta property="og:title" content="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ctg-blood-fdn.pages.dev/">
@@ -24,9 +24,23 @@
 <link rel="icon" type="image/jpeg" href="logo.jpg">
 <link rel="apple-touch-icon" href="logo.jpg">
 <script>try{if((navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.connection&&navigator.connection.saveData)||innerWidth<=768)document.documentElement.classList.add("perf-lite")}catch(e){}</script>
+<!-- 22.8.43 max-fast free: warm connections + start Firebase download in head (module script is late in body) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="https://accounts.google.com">
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://ipapi.co">
+<link rel="dns-prefetch" href="https://api.bigdatacloud.net">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="preload" as="image" href="logo.jpg" fetchpriority="high">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* ============================================================
    CBF — iOS 27 "Liquid Glass" design
@@ -1454,6 +1468,7 @@ button,a{touch-action:manipulation}
 .peCoreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px}
 .peCoreGrid div{min-width:0}.peCoreGrid b{display:block;font-size:.78rem;opacity:.68}
 .peCoreGrid span{display:block;font-weight:800;overflow-wrap:anywhere}
+/* Version 22.8.43: max-fast free (preconnect/modulepreload, async font, idle captcha/snow, gate zero heavy reads, route-lazy bloodbanks, smaller limits, image compress, _headers cache) */
 /* Version 22.8.42: profile instant cached/skeleton, no loading text */
 .profSkel{display:grid;gap:16px}.profSkel .skel{min-height:110px}.profSkel .skel:first-child{min-height:280px}
 @media(prefers-reduced-motion:reduce){.skel{animation:none}}
@@ -2383,7 +2398,7 @@ function loadCaptcha(){
  sc.onerror=()=>{_capLoading=false;sc.remove();if(++_capRetries<=3)setTimeout(loadCaptcha,3000)};
  document.head.appendChild(sc);
 }
-loadCaptcha();
+if(window.requestIdleCallback)requestIdleCallback(()=>loadCaptcha(),{timeout:3000});else setTimeout(loadCaptcha,1800); /* 22.8.43 defer noncritical */
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 
 const $=id=>document.getElementById(id);
@@ -2902,6 +2917,7 @@ function route(){
  if(r==="privacy")renderLegal();
  if(r==="verify")renderVerify();
  if(r==="about")renderLeaders();
+ if(r==="bloodbanks"||r==="contact")loadBloodBanks(); /* 22.8.43 lazy */
  window.scrollTo({top:0,behavior:"instant"});
  document.title=t("orgName")+" (CBF) — "+t({home:"navHome",donors:"navDonors",urgent:"navUrgent",join:"navJoin",about:"navAbout",team:"navTeam",profile:"navTeam",me:"myProfileT",events:"navEvents",contact:"navContact",myrequests:"navMyRequests",bloodbanks:"navBloodBanks",bloodcard:"navBloodCard",thalassemia:"navThalassemia",volunteers:"navVolunteers","volunteer-apply":"vaTitle",partners:"navPartners",blog:"navBlog",developer:"navDeveloper",privacy:"privacyTerms",verify:"verifyMember",admin:"adminH",maintenance:"maintTitle"}[r]);
 }
@@ -3058,11 +3074,12 @@ function renderContactCards(){
 }
 
 /* ================= Blood banks ================= */
-let bloodBanks=[];
-async function loadBloodBanks(){
- try{const sn=await getDocs(query(collection(db,"bloodbanks"),limit(200)));bloodBanks=sn.docs.map(d=>({id:d.id,...d.data()}))
+let bloodBanks=[],_bbLoaded=false,_bbLoading=false;
+async function loadBloodBanks(force){ /* 22.8.43 route-lazy, once */
+ if(_bbLoading||(_bbLoaded&&!force)){renderBloodBanks();return}_bbLoading=true;
+ try{const sn=await getDocs(query(collection(db,"bloodbanks"),limit(100)));_bbLoaded=true;bloodBanks=sn.docs.map(d=>({id:d.id,...d.data()}))
   .sort((a,b)=>(a.order||99)-(b.order||99)||String(a.name||"").localeCompare(String(b.name||"")))}catch(e){bloodBanks=[]}
- renderBloodBanks();
+ _bbLoading=false;renderBloodBanks();
 }
 function bbCard(b){
  const digits=String(b.phone||"").replace(/\D/g,"");
@@ -3273,7 +3290,7 @@ function restHtml(d){const r=donorReady(d);if(!d.last)return"";
 function plateletReady(d){if(!d||!d.platelet)return{ready:false,left:0};if(!d.lastPlatelet)return{ready:true,left:0};const ts=new Date(d.lastPlatelet).getTime();if(isNaN(ts))return{ready:true,left:0};const days=Math.max(0,Math.floor((Date.now()-ts)/86400000));return{ready:days>=30,left:Math.max(0,30-days)}}
 let _donorsAt=0;
 async function loadDonors(force){
- if(!force&&allDonors.length&&Date.now()-_donorsAt<30000){renderDonors();renderVolunteers();return}
+ if(!force&&allDonors.length&&Date.now()-_donorsAt<120000){renderDonors();renderVolunteers();return}
  try{const sn=await getDocs(query(collection(db,"donors"),where("verified","==",true),limit(500)));allDonors=sn.docs.map(d=>({id:d.id,...d.data()}));_donorsAt=Date.now()}
  catch(e){allDonors=[]}
  renderDonors();renderVolunteers();renderBloodCard();if(currentProfileId.startsWith("vol:"))renderProfile();if(currentRoute==="me")renderMyProfile();
@@ -3403,7 +3420,7 @@ async function loadRequests(){
   _reqUnsub=onSnapshot(query(collection(db,"requests"),where("approved","==",true),limit(200)),
    sn=>{allRequests=sn.docs.map(d=>({id:d.id,...d.data()}));_liveRefresh()},
    async()=>{try{const sn=await getDocs(query(collection(db,"requests"),where("approved","==",true),limit(200)));allRequests=sn.docs.map(d=>({id:d.id,...d.data()}))}catch(e){allRequests=[]}renderRequests();renderMyUrgent()});
-  _accUnsub=onSnapshot(query(collection(db,"urgentAcceptPublic"),limit(500)),
+  _accUnsub=onSnapshot(query(collection(db,"urgentAcceptPublic"),limit(200)),
    sn=>{allAccepts=sn.docs.map(d=>({id:d.id,...d.data()}));_liveRefresh()},
    ()=>{allAccepts=[];renderRequests()});
  }catch(e){
@@ -3476,7 +3493,7 @@ const HISTORICAL_REPORTS=[{month:"2026-11",totalRequests:195,managed:72,noUpdate
 let homeMonthSel="";
 function effectiveMonthlyReports(){const map={};(typeof HISTORICAL_REPORTS!=="undefined"?HISTORICAL_REPORTS:[]).forEach(h=>map[h.month]={...h});(allMonthlyReports||[]).forEach(h=>{if(h.month)map[h.month]={month:h.month,totalRequests:+h.totalRequests||0,managed:+h.managed||0,noUpdate:+h.noUpdate||0}});return Object.values(map).sort((a,b)=>a.month.localeCompare(b.month))}
 let _mrUnsub=null;
-function loadMonthlyReports(){try{if(_mrUnsub)_mrUnsub();_mrUnsub=onSnapshot(collection(db,"monthlyReports"),sn=>{allMonthlyReports=sn.docs.map(d=>({id:d.id,...d.data()}));renderHomeMonthly()},()=>{})}catch(e){}}
+function loadMonthlyReports(){try{if(_mrUnsub)_mrUnsub();_mrUnsub=onSnapshot(query(collection(db,"monthlyReports"),limit(24)),sn=>{allMonthlyReports=sn.docs.map(d=>({id:d.id,...d.data()}));renderHomeMonthly()},()=>{})}catch(e){}}
 function renderHomeMonthly(){
  const box=$("homeMonthly");if(!box)return;
  const hist=effectiveMonthlyReports();
@@ -3813,7 +3830,7 @@ async function loadTeam(){
     the fallback on screen instead of an empty committee. */
  try{
   const sn=await Promise.race([
-   getDocs(query(collection(db,"committee"),limit(100))),
+   getDocs(query(collection(db,"committee"),limit(50))),
    new Promise((_,rej)=>setTimeout(()=>rej(new Error("team-timeout")),8000))]);
   const live=sn.docs.map(d=>{const x={id:d.id,...d.data()};delete x.volunteerId;return x})
    .filter(m=>m&&(m.name||m.nameEn));
@@ -5306,7 +5323,7 @@ function renderMemberPostForms(){
 
 /* ================= Events (Facebook-style posts) ================= */
 async function loadEvents(){
- try{const sn=await getDocs(query(collection(db,"events"),limit(500)));allEvents=sn.docs.map(d=>({id:d.id,...d.data()})).filter(e=>!e.status||e.status==="approved");_eventsLoaded=true}catch(e){allEvents=[]}
+ try{const sn=await getDocs(query(collection(db,"events"),limit(120)));allEvents=sn.docs.map(d=>({id:d.id,...d.data()})).filter(e=>!e.status||e.status==="approved");_eventsLoaded=true}catch(e){allEvents=[]}
  renderEvents();renderBlog();renderPinned();loadPostSocial();
  if(currentRoute==="profile")renderProfile();
 }
@@ -6167,7 +6184,7 @@ onAuthStateChanged(auth,async u=>{
  const wasJustLoggedIn=justLoggedIn;justLoggedIn=false;
  await checkProfileGate(u);
  if(seq!==authSeq)return;
- if(u&&authGateState==="in"){Promise.allSettled([loadStats(),loadTeam(),loadBloodBanks(),loadDonors(true),loadEvents()]).catch(()=>{});loadRequests();loadMonthlyReports()}
+ if(u&&authGateState==="in"){Promise.allSettled([loadStats(),loadTeam(),loadDonors(),loadEvents()]) /* 22.8.43 bloodbanks route-lazy */.catch(()=>{});loadRequests();loadMonthlyReports()}
  if(wasJustLoggedIn&&u&&authGateState==="in"){
   if(isStaffRole()){toast(t("welcomeBack"));location.hash="#/admin"}
   /* 22.8.37: registered general members enter even in private mode */}
@@ -7018,13 +7035,13 @@ async function adminTab(k){
    const data={name:val("bbn"),phone:val("bbp"),area:val("bba"),district:val("bbd"),address:val("bbaddr"),note:val("bbnote")};
    if(editId)await updateDoc(doc(db,"bloodbanks",editId),data);
    else await addDoc(collection(db,"bloodbanks"),{...data,order:list.length+1,createdAt:serverTimestamp()});
-   toast(t("bbSaved"));logAdmin(editId?"bloodbank-edit":"bloodbank-add",data.name,data.area);adminTab("bloodbanks");loadBloodBanks()};
+   toast(t("bbSaved"));logAdmin(editId?"bloodbank-edit":"bloodbank-add",data.name,data.area);adminTab("bloodbanks");loadBloodBanks(true)};
   $("adminBody").querySelectorAll("[data-bbedit]").forEach(b=>b.onclick=()=>{const x=list.find(y=>y.id===b.dataset.bbedit);if(!x)return;
    editId=x.id;$("bbn").value=x.name||"";$("bbp").value=x.phone||"";$("bba").value=x.area||"";$("bbd").value=x.district||"";
    $("bbaddr").value=x.address||"";$("bbnote").value=x.note||"";
    $("bbFormTitle").textContent=t("bbEdit")+": "+(x.name||"");$("bbSave").textContent=t("save");$("bbCancel").style.display="";
    window.scrollTo({top:0,behavior:"smooth"})});
-  $("adminBody").querySelectorAll("[data-bbdel]").forEach(b=>b.onclick=async()=>{if(confirm(t("confirmDelete"))){await deleteDoc(doc(db,"bloodbanks",b.dataset.bbdel));logAdmin("bloodbank-delete",b.dataset.bbdel,"");adminTab("bloodbanks");loadBloodBanks()}});
+  $("adminBody").querySelectorAll("[data-bbdel]").forEach(b=>b.onclick=async()=>{if(confirm(t("confirmDelete"))){await deleteDoc(doc(db,"bloodbanks",b.dataset.bbdel));logAdmin("bloodbank-delete",b.dataset.bbdel,"");adminTab("bloodbanks");loadBloodBanks(true)}});
  }
  }catch(e){body(`<div class="empty">${t("loadFail")}</div>`)}
 }
@@ -7200,12 +7217,12 @@ document.addEventListener("click",e=>{const m=$("msgMenu");if(!m.hidden&&!e.targ
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("msgMenu").hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
 /* ================= Init ================= */
 document.querySelectorAll("img:not([loading])").forEach((im,i)=>{if(i>2){im.loading="lazy";im.decoding="async"}});applyLang();wireVaShare();route();
-(async()=>{await loadSettings();loadStats();loadDonors();loadRequests();loadTeam();loadEvents();loadBloodBanks();loadMonthlyReports()})();
+loadSettings(); /* 22.8.43: heavy loads only after login entry (auth handler); gate/public form fast, no wasted reads */
 </script>
 <script>
 /* v86: winter snowfall — lightweight: few flakes, ~30fps, DPR 1,
    pauses when tab hidden, off for reduced-motion / data-saver. */
-(function(){
+function _snowStart(){ /* 22.8.43 idle-deferred */
  try{
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   if(navigator.connection&&navigator.connection.saveData)return;
@@ -7253,7 +7270,8 @@ document.querySelectorAll("img:not([loading])").forEach((im,i)=>{if(i>2){im.load
     else if(!raf){last=0;raf=requestAnimationFrame(frame)}});
   raf=requestAnimationFrame(frame);
  }catch(e){}
-})();
+}
+if(window.requestIdleCallback)requestIdleCallback(_snowStart,{timeout:2500});else setTimeout(_snowStart,1200);
 </script>
 </body>
 </html>
