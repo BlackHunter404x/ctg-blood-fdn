@@ -1545,6 +1545,29 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 .fbActions .btn{box-shadow:0 8px 20px rgba(60,8,24,.14)}
 @media(max-width:900px){.profLayout{grid-template-columns:1fr}}
 @media(max-width:640px){.profLayout .fbCover{height:150px;margin:0 -14px}.profLayout .profileCard{padding:0 14px 22px}.profLayout .profileCard .avatar.fbAvatar{width:138px;height:138px;margin-top:-69px}.fbDetails .profRow b{flex-basis:104px}.peModal{padding:10px 6px}.peModalCard{padding:16px 14px;border-radius:18px}.fbActions .btn{flex:1 1 42%}}
+
+/* Version 22.8.50: More button + dropdown never white-on-white (user screenshot).
+   Cause: body.vaPink header a/button{color:#fff!important} (22.8.21) beat
+   #rowArrow white bg and .rowMore white dropdown links; 22.8.26 fixed
+   lang/logout/burger but missed #rowArrow/.rowMore. Final high-specificity
+   override for ALL themes + vaPink: explicit bg+text+icon contrast. */
+header #rowArrow,body.vaPink header #rowArrow{background:#fff!important;color:#8c0a20!important;border:1.5px solid rgba(140,10,32,.45)!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;font-weight:900!important;opacity:1!important}
+header #rowArrow span,header #rowArrow .arr,header #rowArrow svg{color:#8c0a20!important;opacity:1!important}
+header #rowArrow:hover,body.vaPink header #rowArrow:hover{background:#ffe3e9!important;color:#6d081c!important}
+header #rowArrow:hover span,header #rowArrow:hover .arr{color:#6d081c!important}
+header #rowArrow.open,body.vaPink header #rowArrow.open{background:#c8102e!important;color:#fff!important;border-color:rgba(255,255,255,.65)!important}
+header #rowArrow.open span,header #rowArrow.open .arr,header #rowArrow.open svg{color:#fff!important}
+header .rowMore,body.vaPink header .rowMore{background:#fff!important;color:#33101c!important;border:1px solid rgba(140,10,32,.25)!important}
+header .rowMore>a,body.vaPink header .rowMore>a{color:#33101c!important;opacity:1!important}
+header .rowMore>a span,header .rowMore>a svg{color:inherit!important;opacity:1!important}
+header .rowMore>a:hover,body.vaPink header .rowMore>a:hover,header .rowMore>a.active,body.vaPink header .rowMore>a.active{background:#c8102e!important;color:#fff!important}
+html[data-theme="dark"] header .rowMore,html[data-theme="midnight"] header .rowMore{background:#241019!important;color:#fff!important}
+html[data-theme="dark"] header .rowMore>a,html[data-theme="midnight"] header .rowMore>a{color:#fff!important}
+body.vaPink header .rowMore{background:#fff!important;color:#33101c!important}
+body.vaPink header .rowMore>a{color:#33101c!important}
+body.vaPink header .rowMore>a:hover,body.vaPink header .rowMore>a.active{background:#c8102e!important;color:#fff!important}
+header #burger,header #langBtn,header #headLogoutBtn{opacity:1!important}
+header button svg,header a svg{opacity:1}
 </style>
 </head>
 <body class="maintenance authChecking">
@@ -4036,7 +4059,7 @@ function profileEditHtml(p){
    <div class="field"><label for="peBlood">${t("peBlood")}</label><select id="peBlood"><option value="">—</option>${GROUPS.map(g=>`<option ${g===(saved.blood||p.blood)?"selected":""}>${g}</option>`).join("")}</select></div>
    <div class="field"><label for="pePhone">${t("pePhone")}</label><input id="pePhone" inputmode="tel" maxlength="14" value="${v("phone")}"></div>
    <div class="field"><label for="peLast">${t("peLast")}</label><input id="peLast" type="date" value="${v("last")}"></div>
-   <div class="field"><label for="peEmail">${t("peEmail")}</label><input id="peEmail" type="email" maxlength="120" value="${v("email")}"></div>
+   <div class="field"><label for="peEmail">${t("peEmail")}</label><input id="peEmail" type="email" maxlength="120" value="${esc(p.email||saved.email||"")}"></div>
   </div>
   <div class="field"><label for="peBio">${t("peBio")}</label><textarea id="peBio" maxlength="300" rows="3" placeholder="${t("fbAddBio")}">${v("bio")}</textarea></div>
   ${p.type==="volunteer"?`<p class="row"><label><input type="checkbox" id="peHide" ${saved.hide!==undefined?(saved.hide?"checked":""):(p.hide?"checked":"")}> ${t("peHide")}</label></p>`:""}
@@ -4559,7 +4582,11 @@ function renderMyProfile(){
   row("profBlood",bloodRowVal(m.bloodGroup));
   row("profAddressFull",esc(profilePlace(m)));
   if(isBdMobile(normPhone(m.phone||"")))row("profPhone",esc(num(normPhone(m.phone))));
-  if(m.email)row("profEmail",esc(m.email))}
+  /* 22.8.49: My Profile shows the LOGGED-IN email (same as footer/
+     drawer), not the committee-record email — alias logins
+     (itzalamin160 -> committee alaminkhan46772) mismatched before.
+     Public committee profile keeps committee email (22.8.33). */
+  if(em||m.email)row("profEmail",esc(em||m.email))}
  if(d){row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
   if(d.verified)row("profCommitteeStyle",esc(t("verifiedLbl"))+donorBadge(d,16));
   row("profBlood",bloodRowVal(d.group));row("profAddressFull",esc(profilePlace(d)));
@@ -4585,11 +4612,11 @@ function renderMyProfile(){
  ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}${d?restHtml(d):""}</div>`:""}
  ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
- ${m?profileEditHtml({type:"committee",canPhotocard:officialPhotocardAllowed(m),id:m.id,name:m.name||"",nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||"",district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:normPhone(m.phone||""),last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),roleEn:m.roleEn||"",profession:loc(m,"profession"),email:m.email||"",bio:loc(m,"bio"),volunteerId:"",address:profilePlace(m),dob:m.dob||"",validity:m.tenure||"2026 - 2028"}):""}
- ${d?profileEditHtml({type:"volunteer",canPhotocard:false,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em,bio:d.bio||"",volunteerId:d.volunteerId||"",address:profilePlace(d),dob:d.dob||"",validity:"2026 - 2028"}):""}
+ ${m?profileEditHtml({type:"committee",canPhotocard:officialPhotocardAllowed(m),id:m.id,name:m.name||"",nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||"",district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:normPhone(m.phone||""),last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),roleEn:m.roleEn||"",profession:loc(m,"profession"),email:em||m.email||"",bio:loc(m,"bio"),volunteerId:"",address:profilePlace(m),dob:m.dob||"",validity:m.tenure||"2026 - 2028"}):""}
+ ${d?profileEditHtml({type:"volunteer",canPhotocard:false,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:em||d.email||"",bio:d.bio||"",volunteerId:d.volunteerId||"",address:profilePlace(d),dob:d.dob||"",validity:"2026 - 2028"}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
- if(m){bindCommitteePhotocard(m);bindProfileEdit({type:"committee",canPhotocard:officialPhotocardAllowed(m),id:m.id,photo:m.photo||"",name:m.name||"",nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:m.email||"",role:loc(m,"role"),roleEn:m.roleEn||"",address:profilePlace(m),bio:loc(m,"bio"),division:m.division||"",district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),profession:loc(m,"profession"),last:m.lastDonation||"",dob:m.dob||"",validity:m.tenure||"2026 - 2028"})}
- if(d)bindProfileEdit({type:"volunteer",canPhotocard:false,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
+ if(m){bindCommitteePhotocard(m);bindProfileEdit({type:"committee",canPhotocard:officialPhotocardAllowed(m),id:m.id,photo:m.photo||"",name:m.name||"",nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:em||m.email||"",role:loc(m,"role"),roleEn:m.roleEn||"",address:profilePlace(m),bio:loc(m,"bio"),division:m.division||"",district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),profession:loc(m,"profession"),last:m.lastDonation||"",dob:m.dob||"",validity:m.tenure||"2026 - 2028"})}
+ if(d)bindProfileEdit({type:"volunteer",canPhotocard:false,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:em||d.email||""});
  if(d&&!d.verified)bindVerification(d);
  const mc=$("memberCardDl");if(mc)mc.onclick=()=>downloadMemberCard(m,d).catch(()=>toast(t("pcFail"),true));
  /* Edit Profile button opens modal via .peOpenBtn in bindProfileEdit */
@@ -4980,16 +5007,25 @@ async function fillFromLocation(divId,distId,upaId,areaId,btn){
  }catch(e){toast(t("locFail"),true)}
  if(btn)btn.disabled=false}
 document.querySelectorAll(".locFillBtn").forEach(b=>b.onclick=()=>{const [a,c,d,e]=b.dataset.loc.split(",");fillFromLocation(a,c,d,e,b)});
-/* 22.8.39 permission prompt on entry (once, after login) */
+/* 22.8.39 permission prompt on entry (once, after login).
+   22.8.49: dedupe — the 4s interval used to append a NEW modal every
+   tick while the first was still open (localStorage flag is only set
+   on Allow/Later), stacking 4+ copies. Guard on existing modal +
+   in-memory shown flag so it can only ever appear once per session. */
+let _permPromptShown=false;
 function maybePermissionPrompt(){
- try{if(localStorage.getItem("cbf-perm-asked")==="1")return}catch(e){}
+ if(_permPromptShown)return;
+ const _existing=document.querySelectorAll(".permModal");
+ if(_existing.length){_existing.forEach((el,i)=>{if(i>0)el.remove()});_permPromptShown=true;return}
+ try{if(localStorage.getItem("cbf-perm-asked")==="1"){_permPromptShown=true;return}}catch(e){}
  if(authGateState!=="in")return;
  const needN=notifySupported()&&Notification.permission==="default";
  if(!needN&&!navigator.geolocation)return;
  const m=document.createElement("div");m.className="permModal";m.id="permModal";
  m.innerHTML=`<div class="permCard" role="dialog" aria-modal="true"><div style="font-size:2.4rem">📍🔔</div><h3>${t("permTitle")}</h3><p class="muted">${t("permSub")}</p><p><button type="button" class="btn" id="permAllow">${t("permAllow")}</button> <button type="button" class="btn ghost" id="permLater">${t("permLater")}</button></p></div>`;
+ _permPromptShown=true;
  document.body.appendChild(m);
- const done=()=>{try{localStorage.setItem("cbf-perm-asked","1")}catch(e){}m.remove()};
+ const done=()=>{try{localStorage.setItem("cbf-perm-asked","1")}catch(e){}document.querySelectorAll(".permModal").forEach(el=>el.remove())};
  m.querySelector("#permLater").onclick=done;
  m.querySelector("#permAllow").onclick=async()=>{done();
   if(needN&&!notifyOptedIn())await toggleNotify();
