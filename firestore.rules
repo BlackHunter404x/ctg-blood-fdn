@@ -127,6 +127,27 @@ service cloud.firestore {
                     && request.resource.data.get('consent', false) is bool;
       allow read, update, delete: if isStaff();
     }
+
+    // Version 22.8.4 verification applications: document data staff-only,
+    // owner can create and read own request, never public.
+    match /verificationRequests/{id} {
+      allow create: if signedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.docType in ['nid','birth','passport','driving']
+                    && request.resource.data.docNumber is string
+                    && request.resource.data.docNumber.size() >= 3
+                    && request.resource.data.docNumber.size() <= 40
+                    && request.resource.data.photo is string
+                    && request.resource.data.photo.size() <= 260000
+                    && request.resource.data.keys().hasOnly(
+                         ['uid','email','donorId','name','docType','docNumber',
+                          'photo','status','at','createdAt']);
+      allow read: if isStaff()
+                    || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isStaff();
+    }
     // আবেদনের গোপন কোড: তৈরি সবার জন্য, পড়া শুধু স্টাফ
     match /secrets/{id} {
       allow create: if request.resource.data.keys().hasOnly(['code'])

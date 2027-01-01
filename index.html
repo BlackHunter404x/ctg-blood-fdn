@@ -1264,7 +1264,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 .gateLang{position:absolute;top:16px;right:16px}
 .gateForm{text-align:left;margin-top:18px}
 .gateForm .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.gatePending{display:inline-block;background:#fff3cd;color:#7a5200;border:1px solid #f0c94a;border-radius:999px;padding:4px 12px;font-weight:800}
+.gateSection{border:1px solid var(--border,#e5e5e5);border-radius:18px;padding:16px;margin:16px auto;max-width:460px}.gateSection h2{margin:0 0 6px}.gateOr{display:flex;align-items:center;gap:12px;max-width:460px;margin:4px auto;color:#999;font-weight:800}.gateOr:before,.gateOr:after{content:'';flex:1;border-top:1px solid #ddd}.nonVerified{display:inline-block;background:#eee;color:#555;border:1px solid #ccc;border-radius:999px;padding:4px 12px;font-weight:800}.gatePending{display:inline-block;background:#fff3cd;color:#7a5200;border:1px solid #f0c94a;border-radius:999px;padding:4px 12px;font-weight:800}
 @media(max-width:560px){.gateCard{padding:24px 16px}}
 /* Version 22.8.3 subtle help/complaint button: small, not highlighted/tall */
 .helpMiniWrap{position:relative;display:inline-block;text-align:center}
@@ -1830,11 +1830,22 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 <h1 id="gateTitle" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 <p class="gateSlogan" data-i18n="slogan">রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ</p>
 <div id="gateLoginPane">
-<p class="sub" data-i18n="gateSub">ওয়েবসাইটে ঢুকতে প্রথমে লগইন করুন। লগইনের পর আপনার প্রোফাইল ও অনন্য আইডি তৈরি হবে।</p>
 <p class="msg" id="gateMsg" role="status"></p>
+<div class="gateSection">
+<h2 data-i18n="gateRegTop">রেজিস্ট্রেশন করুন</h2>
+<p class="sub" data-i18n="gateRegTopSub">নতুন হলে Gmail দিয়ে রেজিস্ট্রেশন করুন। তারপর নাম, ফোন, রক্তের গ্রুপ ও ঠিকানা দিলেই প্রোফাইল ও অনন্য আইডি তৈরি হবে।</p>
 <div class="gateBtns">
-<button class="btn white" id="gateGoogleBtn" type="button">🔐 <span data-i18n="googleLogin">Google দিয়ে অ্যাকাউন্ট খুলুন / লগইন</span></button>
-<button class="btn ghost" id="gateEmailBtn" type="button">✉️ <span data-i18n="gateEmailOtp">ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)</span></button>
+<button class="btn white" id="gateGoogleBtn" type="button">📝 <span data-i18n="gateGoogleReg">Gmail দিয়ে রেজিস্ট্রেশন করুন</span></button>
+</div>
+</div>
+<div class="gateOr" data-i18n="gateOr">অথবা</div>
+<div class="gateSection">
+<h2 data-i18n="gateLoginTop">লগইন করুন</h2>
+<p class="sub" data-i18n="gateLoginTopSub">আগে রেজিস্ট্রেশন করা থাকলে লগইন করুন।</p>
+<div class="gateBtns">
+<button class="btn white" id="gateLoginGoogleBtn" type="button">🔐 <span data-i18n="gateGoogleLogin">Google দিয়ে লগইন করুন</span></button>
+<button class="btn ghost sm" id="gateEmailBtn" type="button">✉️ <span data-i18n="gateEmailOtp">ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)</span></button>
+</div>
 </div>
 <p class="muted small" data-i18n="warning">রক্তের জন্য কাউকে টাকা দেবেন না। রক্ত কেনাবেচা অপরাধ।</p>
 <div class="gateHelpMini"><span class="helpMiniWrap"><button class="helpMiniBtn" type="button" aria-haspopup="true" aria-expanded="false">🆘 <span data-i18n="helpMiniBtn">সাহায্য / অভিযোগ</span> ▾</button><span class="helpMiniPanel" hidden role="menu"><button class="helpMiniOpt" type="button" data-help-act="complaint" role="menuitem">✉️ <span data-i18n="helpOptComplaint">অভিযোগ করুন</span></button><button class="helpMiniOpt" type="button" data-help-act="feedback" role="menuitem">💬 <span data-i18n="helpOptFeedback">মতামত / feedback জানান</span></button><a class="helpMiniOpt" data-help-act="contact" role="menuitem" href="#/contact">📞 <span data-i18n="helpOptContact">সাহায্য / যোগাযোগ</span></a></span></span></div>
@@ -2447,6 +2458,8 @@ Object.assign(T.en,{pcLayout:"Choose card style",pcLayoutId:"🪪 ID Style",pcLa
 Object.assign(T.bn,{gateSub:"ওয়েবসাইটে ঢুকতে প্রথমে লগইন করুন। লগইনের পর আপনার প্রোফাইল ও অনন্য আইডি তৈরি হবে।",gateEmailOtp:"ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)",gateRegH:"আপনার প্রোফাইল তৈরি করুন",gateRegSub:"তথ্যগুলো দিন ও সম্মতি দিন — প্রোফাইল ও অনন্য ভলান্টিয়ার আইডি অটো তৈরি হয়ে যাবে।",gateCreate:"প্রোফাইল ও আইডি তৈরি করুন",gateChecking:"লগইন যাচাই হচ্ছে…",gateNeedGoogle:"নতুন প্রোফাইল ও আইডি তৈরি করতে Google দিয়ে লগইন করুন।",gateCreated:"✅ প্রোফাইল তৈরি হয়েছে। আপনার আইডি: {id}",gatePending:"যাচাই বাকি — স্টাফ অনুমোদনের পর তালিকায় দেখা যাবে",gateNeedAll:"নাম, ফোন, রক্তের গ্রুপ, লিঙ্গ ও বিভাগ/জেলা/উপজেলা দিন।",gateFail:"প্রোফাইল তৈরি করা যায়নি। আবার চেষ্টা করুন।"});
 Object.assign(T.bn,{helpMiniBtn:"সাহায্য / অভিযোগ",helpOptComplaint:"অভিযোগ করুন",helpOptFeedback:"মতামত / feedback জানান",helpOptContact:"সাহায্য / যোগাযোগ",fbCatComplaint:"অভিযোগ",fbCatFeedback:"মতামত / Feedback",gateFallback:"⚠️ সার্ভারের অনুমতি (rules) এখনো চালু না হওয়ায় প্রোফাইল সরাসরি তৈরি করা যায়নি। আপনার তথ্য Google Sheet-এ সংরক্ষণ করা হয়েছে, হারাবে না। যাচাইয়ের পর আপনার আইডি দেওয়া হবে।",gateFallbackShort:"আপনার তথ্য সংরক্ষিত আছে — যাচাইয়ের পর আইডি দেওয়া হবে।"});
 Object.assign(T.en,{helpMiniBtn:"Help / Complaint",helpOptComplaint:"Make a complaint",helpOptFeedback:"Send feedback",helpOptContact:"Help / Contact",fbCatComplaint:"Complaint",fbCatFeedback:"Feedback",gateFallback:"⚠️ Your profile could not be created directly because the server permission (rules) is not active yet. Your details have been saved to Google Sheet and will not be lost. Your ID will be given after verification.",gateFallbackShort:"Your details are saved — your ID will be given after verification."});
+Object.assign(T.bn,{gateRegTop:"রেজিস্ট্রেশন করুন",gateRegTopSub:"নতুন হলে Gmail দিয়ে রেজিস্ট্রেশন করুন। তারপর নাম, ফোন, রক্তের গ্রুপ ও ঠিকানা দিলেই প্রোফাইল ও অনন্য আইডি তৈরি হবে।",gateGoogleReg:"Gmail দিয়ে রেজিস্ট্রেশন করুন",gateOr:"অথবা",gateLoginTop:"লগইন করুন",gateLoginTopSub:"আগে রেজিস্ট্রেশন করা থাকলে লগইন করুন।",gateGoogleLogin:"Google দিয়ে লগইন করুন",nonVerified:"যাচাই করা হয়নি (Non-verified)",verifiedLbl:"যাচাইকৃত (Verified)",verifyApply:"Verified করুন — যাচাইয়ের জন্য আবেদন",verifyPending:"⏳ যাচাইয়ের আবেদন বাকি আছে — স্টাফ দেখে সিদ্ধান্ত দেবেন",verifyRejected:"যাচাইয়ের আবেদন গ্রহণ হয়নি। সঠিক ডকুমেন্ট দিয়ে আবার আবেদন করুন।",verifyDocType:"ডকুমেন্টের ধরন",docNid:"জাতীয় পরিচয়পত্র (NID)",docBirth:"জন্ম নিবন্ধন সনদ",docPassport:"পাসপোর্ট",docDriving:"ড্রাইভিং লাইসেন্স",verifyDocNum:"ডকুমেন্ট নম্বর",verifyDocPhoto:"ডকুমেন্টের ছবি",verifySubmit:"যাচাইয়ের আবেদন পাঠান",verifySent:"✅ যাচাইয়ের আবেদন পাঠানো হয়েছে।",verifyNeed:"ডকুমেন্ট নম্বর ও ছবি দিন।",verifyFail:"আবেদন পাঠানো যায়নি। আবার চেষ্টা করুন।",verifyAdminH:"🪪 যাচাইয়ের আবেদন (Verification)",noVerifyReq:"কোনো যাচাইয়ের আবেদন বাকি নেই।",verifyApprove:"Verified করুন",verifyReject:"গ্রহণ করবেন না",verifyNote:"মন্তব্য (ঐচ্ছিক)"});
+Object.assign(T.en,{gateRegTop:"Register",gateRegTopSub:"New here? Register with Gmail, then give your name, phone, blood group and address to create your profile and unique ID.",gateGoogleReg:"Register with Gmail",gateOr:"or",gateLoginTop:"Log in",gateLoginTopSub:"Already registered? Log in below.",gateGoogleLogin:"Log in with Google",nonVerified:"Non-verified",verifiedLbl:"Verified",verifyApply:"Get Verified — apply for verification",verifyPending:"⏳ Verification pending — staff will review",verifyRejected:"Verification was not approved. Please apply again with a correct document.",verifyDocType:"Document type",docNid:"National ID (NID)",docBirth:"Birth certificate",docPassport:"Passport",docDriving:"Driving licence",verifyDocNum:"Document number",verifyDocPhoto:"Document photo",verifySubmit:"Submit verification application",verifySent:"✅ Verification application submitted.",verifyNeed:"Please give document number and photo.",verifyFail:"Could not submit. Please try again.",verifyAdminH:"🪪 Verification applications",noVerifyReq:"No pending verification applications.",verifyApprove:"Approve as Verified",verifyReject:"Reject",verifyNote:"Note (optional)"});
 Object.assign(T.en,{gateSub:"Please log in first to enter the website. After login your profile and unique ID will be created.",gateEmailOtp:"Log in with Email OTP (existing members)",gateRegH:"Create your profile",gateRegSub:"Fill in your details and give consent — your profile and unique volunteer ID will be created automatically.",gateCreate:"Create profile & ID",gateChecking:"Checking login…",gateNeedGoogle:"Please log in with Google to create a new profile and ID.",gateCreated:"✅ Profile created. Your ID: {id}",gatePending:"Pending verification — you will appear in the list after staff approval",gateNeedAll:"Please give name, phone, blood group, gender and division/district/upazila.",gateFail:"Could not create profile. Please try again."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
@@ -3693,6 +3706,25 @@ function profilePostsHtml(names,email){
    Matched by login email to committee first, then verified donor.
    No member/donor list here. Unmatched login shows Google/OTP
    name, photo and email only. */
+
+async function bindVerification(d){
+ const st=$("verifyStatus"),open=$("verifyOpenBtn"),form=$("verifyForm");
+ if(open)open.onclick=()=>{form.hidden=!form.hidden};
+ try{const sn=await getDocs(query(collection(db,"verificationRequests"),where("uid","==",currentUser.uid),limit(5)));
+  const reqs=sn.docs.map(x=>x.data()).sort((a,b)=>(b.at||0)-(a.at||0));
+  if(reqs[0]&&reqs[0].status==="pending"&&st)st.textContent=t("verifyPending");
+  else if(reqs[0]&&reqs[0].status==="rejected"&&st)st.textContent=t("verifyRejected")+(reqs[0].note?" "+reqs[0].note:"");
+ }catch(e){}
+ const sb=$("verifySubmitBtn");if(!sb)return;
+ sb.onclick=async()=>{const numv=val("vDocNum").trim(),f=$("vDocPhoto").files[0];
+  if(!numv||!f){$("vMsg").textContent=t("verifyNeed");return}
+  sb.disabled=true;
+  try{const photo=await compressPhoto(f);
+   await addDoc(collection(db,"verificationRequests"),{uid:currentUser.uid,email:myEmail(),donorId:d.id,name:d.name||"",docType:val("vDocType"),docNumber:numv.slice(0,40),photo,status:"pending",at:Date.now(),createdAt:serverTimestamp()});
+   sheetBackup("Donors",[d.name||"","",myEmail(),"","","","","verification-pending",val("vDocType")]);
+   $("vMsg").textContent=t("verifySent");if(st)st.textContent=t("verifyPending");form.hidden=true;toast(t("verifySent"));
+  }catch(e){console.error(e);$("vMsg").textContent=t("verifyFail");sb.disabled=false}};
+}
 function renderMyProfile(){
  const box=$("myProfileBox");if(!box)return;
  if(!currentUser){box.innerHTML=`<div class="empty">👤 ${t("myLoginFirst")}<p style="margin-top:12px"><button type="button" class="btn sm" id="meLoginBtn">${t("memberLogin")}</button></p></div>`;
@@ -3715,7 +3747,7 @@ function renderMyProfile(){
   row("lastDonationLbl",m.lastDonation?esc(fmtDate(m.lastDonation)):"");
   if(isBdMobile(normPhone(m.phone||"")))row("profPhone",esc(num(normPhone(m.phone))))}
  if(d){row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
-  row("profCommitteeStyle",esc(badgeStyleLabel(d.badge))+(d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",16):""));
+  if(d.verified)row("profCommitteeStyle",esc(badgeStyleLabel(d.badge))+(d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",16):""));
   row("profBlood",bloodRowVal(d.group));row("profAddressFull",esc(profilePlace(d)));
 
   row("lastDonationLbl",d.last?esc(fmtDate(d.last)):t("neverDonated"))}
@@ -3725,19 +3757,21 @@ function renderMyProfile(){
  const readyTxt=d?(donorReady(d).ready?t("ready"):t("resting",{n:num(donorReady(d).left)})):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}).replace(/<[^>]+>/g,""):"";
  box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
   ${photo?`<img class="avatar" src="${esc(safeImg(photo))}" alt="${esc(name)}" referrerpolicy="no-referrer">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
-  <h2>${esc(name)}${m&&m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",20):d&&d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",20):""}</h2>
+  <h2>${esc(name)}${m&&m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",20):d&&d.verified&&d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",20):""}</h2>
   <p><span class="badge red">${esc(roleTxt)}</span>${d&&d.volunteerId?` <span class="badge">🪪 ${esc(num(d.volunteerId))}</span>`:""}</p>
-  <p class="profChips">${bloodBadgeHtml(bloodGrp)}${d&&d.verified===false?`<span class="gatePending">⏳ ${t("gatePending")}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
+  <p class="profChips">${bloodBadgeHtml(bloodGrp)}${d&&d.verified===false?`<span class="nonVerified">${t("nonVerified")}</span>`:d&&d.verified?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
   ${(m||d)?`<div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button><a class="btn ghost sm" href="#/bloodcard">🎴 ${t("photoCardShort")}</a></div>`:""}
   ${!m&&!d?`<p class="muted">${t("myNotLinked")}</p>`:""}
  </div>
  ${(m||d)?memberCardHtml(m,d):""}</div><div class="profColR">
  ${rows.length?`<div class="card profDetails"><h3>${t("myIdentityT")}</h3>${rows.join("")}${d?restHtml(d):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}):""}</div>`:""}
+ ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
  ${m?profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession")}):d?profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||""}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
  if(m)bindProfileEdit({type:"committee",id:m.id,photo:m.photo||""});
  if(d)bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||""});
+ if(d&&!d.verified)bindVerification(d);
  const mc=$("memberCardDl");if(mc)mc.onclick=()=>downloadMemberCard(m,d).catch(()=>toast(t("pcFail"),true));
  const meb=$("meEditBtn");if(meb)meb.onclick=()=>{const tg=$("peToggle");if(tg){tg.click();tg.scrollIntoView({behavior:"smooth",block:"center"})}};
  const msb=$("meShareBtn");if(msb)msb.onclick=()=>shareText(name+" — "+t("orgName"),m?"#/profile/"+encodeURIComponent(m.id):"#/me");
@@ -4641,7 +4675,7 @@ if(sessionStorage.getItem("cbfRedirectLogin")){sessionStorage.removeItem("cbfRed
 getRedirectResult(auth).then(r=>{if(r&&r.user){closeLogin();toast(t("loginOk"));if(isStaffRole()){location.hash="#/admin";route()}else justLoggedIn=true}})
  .catch(e=>{justLoggedIn=false;console.error("Google redirect login failed",e);loginMsg(loginErrText(e));toast(loginErrText(e),true)});
 async function doGoogleLogin(){
- justLoggedIn=true;const gb=$("googleLoginBtn"),gg=$("gateGoogleBtn");if(gb)gb.disabled=true;if(gg)gg.disabled=true;
+ justLoggedIn=true;const gb=$("googleLoginBtn"),gg=$("gateGoogleBtn"),gl=$("gateLoginGoogleBtn");if(gb)gb.disabled=true;if(gg)gg.disabled=true;if(gl)gl.disabled=true;
  try{await signInWithPopup(auth,new GoogleAuthProvider());closeLogin()}
  catch(e){
   console.error("Google popup login failed",e);
@@ -4892,7 +4926,7 @@ async function checkProfileGate(u){
  const gn=$("gName");if(gn&&!gn.value)gn.value=u.displayName||"";
  setAuthGate("register");
 }
-$("gateGoogleBtn").onclick=()=>doGoogleLogin();
+$("gateGoogleBtn").onclick=()=>doGoogleLogin();const glb=$("gateLoginGoogleBtn");if(glb)glb.onclick=()=>doGoogleLogin();
 $("gateEmailBtn").onclick=()=>{openLogin();loginTab(true)};
 $("gateLangBtn").onclick=()=>{lang=lang==="bn"?"en":"bn";localStorage.setItem("cbf-lang",lang);applyLang();applyAuthGate()};
 $("gLogout").onclick=()=>doLogout();
@@ -5265,7 +5299,11 @@ async function adminTab(k){
   const rows=[];
   for(const d of sn.docs){let priv={};try{const p=await getDoc(doc(db,"donorPrivate",d.id));priv=p.exists()?p.data():{}}catch(e){}
    rows.push({id:d.id,...d.data(),priv,phone:priv.phone||"",address:priv.address||"",nid:priv.nid||""})}
-  body(manualDonorHtml()+(rows.length?rows.map(d=>`<div class="card" style="margin-bottom:12px"><b>${esc(d.name)}</b> <span class="badge red">${esc(d.group)}</span>
+  let vHtml="";try{const vsn=await getDocs(query(collection(db,"verificationRequests"),where("status","==","pending"),limit(50)));
+   const vrows=vsn.docs.map(x=>({id:x.id,...x.data()}));
+   vHtml=`<h3>${t("verifyAdminH")} (${num(vrows.length)})</h3>`+(vrows.length?vrows.map(v=>`<div class="card" style="margin-bottom:12px"><b>${esc(v.name||"")}</b> <span class="muted">${esc(v.email||"")}</span><div class="muted">${esc(v.docType||"")} · ${esc(num(v.docNumber||""))}</div>${v.photo?`<p><img src="${esc(v.photo)}" alt="" style="max-width:100%;border-radius:12px"></p>`:""}<div class="field"><label>${t("verifyNote")}</label><input id="vnote-${esc(v.id)}" maxlength="200"></div><p class="row"><button type="button" class="btn green sm" data-vok="${esc(v.id)}" data-donor="${esc(v.donorId||"")}">${t("verifyApprove")}</button><button type="button" class="btn ghost sm" data-vno="${esc(v.id)}">${t("verifyReject")}</button></p></div>`).join(""):`<div class="empty">${t("noVerifyReq")}</div>`);
+  }catch(e){vHtml=""}
+  body(vHtml+manualDonorHtml()+(rows.length?rows.map(d=>`<div class="card" style="margin-bottom:12px"><b>${esc(d.name)}</b> <span class="badge red">${esc(d.group)}</span>
    ${d.platelet?`<span class="badge amber">${t("plateletBadge")}</span>`:""}${d.gender==="f"?`<span class="badge amber">${t("femaleHidden")}</span>`:""}${d.hide?`<span class="badge grey">${t("phoneHidden")}</span>`:""}
    <div class="muted">${esc([d.area,d.upazila,d.district?place(d.district):"",d.division?place(d.division):""].filter(Boolean).join(", "))} · ${t("phone")}: ${esc(num(d.phone||"—"))} · ${t("lastDonation")}: ${esc(fmtDate(d.last)||"—")}</div>
    <div class="muted small">🔒 ${t("privateInfo")}<br>${t("nidLbl")}: ${esc(num(d.nid||"—"))}
@@ -5278,6 +5316,13 @@ async function adminTab(k){
    <button type="button" class="btn ghost sm" data-no="${esc(d.id)}">${t("reject")}</button></p></div>`).join("")
    :`<div class="empty">${t("noPendingDonors")}</div>`));
   wireManualDonor();
+  $("adminBody").querySelectorAll("[data-vok]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{
+   if(b.dataset.donor)await updateDoc(doc(db,"donors",b.dataset.donor),{verified:true,status:"verified"});
+   await updateDoc(doc(db,"verificationRequests",b.dataset.vok),{status:"approved",note:val("vnote-"+b.dataset.vok),reviewedBy:myEmail(),reviewedAt:Date.now()});
+   logAdmin("verification-approve",b.dataset.donor||b.dataset.vok,"");toast(t("verifiedLbl"));adminTab("donors");loadDonors();loadStats()}catch(e){toast(t("mdFail"),true);b.disabled=false}});
+  $("adminBody").querySelectorAll("[data-vno]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{
+   await updateDoc(doc(db,"verificationRequests",b.dataset.vno),{status:"rejected",note:val("vnote-"+b.dataset.vno),reviewedBy:myEmail(),reviewedAt:Date.now()});
+   logAdmin("verification-reject",b.dataset.vno,"");adminTab("donors")}catch(e){toast(t("mdFail"),true);b.disabled=false}});
   $("adminBody").querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{const d=rows.find(x=>x.id===b.dataset.ok);
    b.disabled=true;
    try{const vid=await assignVolunteerId(d.id,{verified:true,phone:(d.gender==="m"&&!d.hide)?d.phone:""});
