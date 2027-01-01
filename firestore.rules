@@ -126,6 +126,7 @@ service cloud.firestore {
                     && getAfter(/databases/$(database)/documents/counters/volunteer).data.next
                          == request.resource.data.volunteerSerial + 1;
       allow update, delete: if isStaff();
+      // 22.8.32: bio owner-editable again (Facebook-style profile).
       // 22.8.30: owner updates own donor-necessary profile fields
       // directly, NO admin approval (name BN/EN, group, phone,
       // email, photo, profession, place, last donation, hide).
@@ -141,7 +142,7 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data)
                          .affectedKeys()
                          .hasOnly(['name', 'nameEn', 'group', 'phone',
-                                    'email', 'photo', 'profession',
+                                    'email', 'photo', 'profession', 'bio',
                                    'division', 'district', 'upazila',
                                     'area', 'last', 'hide', 'platelet',
                                     'lastPlatelet'])
@@ -167,6 +168,8 @@ service cloud.firestore {
                     && request.resource.data.get('photo', '').size() <= 260000
                     && request.resource.data.get('profession', '') is string
                     && request.resource.data.get('profession', '').size() <= 120
+                    && request.resource.data.get('bio', '') is string
+                    && request.resource.data.get('bio', '').size() <= 300
                     && request.resource.data.get('division', '') is string
                     && request.resource.data.get('division', '').size() <= 60
                     && request.resource.data.get('district', '') is string
@@ -577,6 +580,7 @@ service cloud.firestore {
       allow update: if isStaff()
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '');
+      // 22.8.32: bio/bioEn owner-editable (Facebook-style profile).
       // 22.8.30: committee members are AUTO verified (badge always
       // shown in UI, no verification step). Committee owner updates
       // own donor-necessary profile fields directly, NO approval
@@ -591,7 +595,7 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data)
                          .affectedKeys()
                          .hasOnly(['name', 'nameEn', 'bloodGroup',
-                                   'phone', 'email', 'photo',
+                                   'phone', 'email', 'photo', 'bio', 'bioEn',
                                    'profession', 'professionEn',
                                    'division', 'district', 'upazila',
                                     'area', 'areaEn', 'lastDonation'])
@@ -616,7 +620,11 @@ service cloud.firestore {
                     && (request.resource.data.get('email', '') == ''
                         || isGmail(request.resource.data.email))
                     && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 260000;
+                    && request.resource.data.get('photo', '').size() <= 260000
+                    && request.resource.data.get('bio', '') is string
+                    && request.resource.data.get('bio', '').size() <= 300
+                    && request.resource.data.get('bioEn', '') is string
+                    && request.resource.data.get('bioEn', '').size() <= 300;
       allow delete: if isStaff();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়

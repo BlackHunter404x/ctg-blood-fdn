@@ -1421,7 +1421,9 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 </head>
 <body class="maintenance authChecking">
 <style>
-/* Version 22.8.29: profile edit for everyone + photo crop */
+/* Version 22.8.32: Facebook-style profile (cover, circular avatar,
+   bio, icon details, Edit Profile modal; no always-open form).
+   Version 22.8.29: profile edit for everyone + photo crop */
 /* Version 22.8.30: committee auto-verified; general/volunteer verified
    badge + photocard only after staff verification approval; profile
    edit keeps only donor-necessary fields. */
@@ -1430,6 +1432,29 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 .peCropFrame img{width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:center}
 .peCropBtns button.sel{background:#c8102e;color:#fff}
 .peLocked{opacity:.75;background:rgba(127,127,127,.12)}
+/* 22.8.32 Facebook-style profile */
+.profLayout .profileCard{padding:0 22px 26px;text-align:center}
+.profLayout .fbCover{height:190px;margin:0 -22px;border-radius:28px 28px 0 0;background:linear-gradient(120deg,#071a3a,#123a7d 42%,#a80e2e 88%)}
+.profLayout .profileCard .avatar.fbAvatar{width:168px;height:168px;border-radius:50%;object-fit:cover!important;object-position:center top!important;margin:-84px auto 0;border:6px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.30);background:#fff5f6;position:relative;z-index:2}
+.fbBio{max-width:520px;margin:8px auto 4px;white-space:pre-line;line-height:1.55}
+.fbActions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.fbActions .btn{min-height:46px;padding:10px 22px;border-radius:12px;font-size:1rem}
+.fbEditBtn{background:linear-gradient(135deg,#c8102e,#8a0f2b);color:#fff;border:0;box-shadow:0 8px 20px rgba(168,14,46,.35)}
+.fbDetails{text-align:left}
+.fbDetails .profRow{display:flex;align-items:flex-start;gap:12px;flex-direction:row;padding:11px 2px}
+.fbDetails .profRow .fbIc{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(200,16,46,.10);font-size:1.05rem}
+.fbDetails .profRow b{flex:0 0 128px;padding-top:8px}
+.fbDetails .profRow span{flex:1;text-align:left;padding-top:8px}
+.peModal{position:fixed;inset:0;z-index:1200;background:rgba(10,8,20,.62);backdrop-filter:blur(3px);overflow-y:auto;padding:22px 12px}
+.peModal[hidden]{display:none}
+.peModalCard{max-width:980px;margin:0 auto;background:var(--glassStrong,#fff);color:inherit;border-radius:22px;padding:22px;box-shadow:0 28px 70px rgba(0,0,0,.45);text-align:left}
+.peModalHead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.peModalHead h3{margin:0;font-size:1.35rem}
+.peClose{width:42px;height:42px;border-radius:50%;border:0;background:rgba(127,127,127,.18);font-size:1.15rem;cursor:pointer;color:inherit}
+.peModal .peCropFrame{width:220px;border-radius:50%;aspect-ratio:1/1}
+.peModal .peCropFrame.square{border-radius:18px}
+.peModal textarea{width:100%;border-radius:14px;padding:12px 14px;border:1.5px solid var(--glassBorder,var(--line));background:var(--glassStrong);color:inherit;font:inherit}
+@media(max-width:640px){.profLayout .fbCover{height:150px;margin:0 -14px}.profLayout .profileCard{padding:0 14px 22px}.profLayout .profileCard .avatar.fbAvatar{width:138px;height:138px;margin-top:-69px}.fbDetails .profRow b{flex-basis:104px}.peModal{padding:10px 6px}.peModalCard{padding:16px 14px;border-radius:18px}.fbActions .btn{flex:1 1 42%}}
 </style>
 <script>if(/^#\/?volunteer-apply([/?]|$)/.test(location.hash||""))document.body.classList.add("publicApply","vaPink")</script>
 <header><div class="bar">
@@ -2727,8 +2752,8 @@ Object.assign(T.en,{vaNoticeK:"Notice",vaApplyBtn:"Apply Now",vaKicker:"Voluntee
 /* Version 22.8.23 registration/profile rules */
 Object.assign(T.bn,{forgotBtn:"পাসওয়ার্ড ভুলে গেছেন?",forgotNeedGmail:"নতুন পাসওয়ার্ডের লিংক পেতে আপনার নিবন্ধিত Gmail ঠিকানাটি দিন।",forgotSent:"✅ ওই Gmail-এ নতুন পাসওয়ার্ড বসানোর লিংক পাঠানো হয়েছে (স্প্যাম ফোল্ডারসহ দেখুন)। Google দিয়ে খোলা অ্যাকাউন্টে পাসওয়ার্ড না থাকলে Google লগইন বা ইমেইল OTP দিয়েই ঢুকুন।",forgotFail:"লিংক পাঠানো যায়নি। Gmail ঠিকানা ঠিক আছে কিনা দেখে আবার চেষ্টা করুন, অথবা Google লগইন / ইমেইল OTP ব্যবহার করুন।",gmailOnly:"শুধু আসল, যাচাইকৃত Gmail (@gmail.com) দিয়ে নিবন্ধন করা যাবে। Temp/disposable বা অন্য ইমেইল চলবে না — নিজের Gmail দিয়ে আবার চেষ্টা করুন।",dupPhoneForgot:"এই মোবাইল নম্বর দিয়ে আগে থেকেই একটি অ্যাকাউন্ট আছে — এক নম্বরে একটি অ্যাকাউন্টই হবে। নতুন অ্যাকাউন্ট না খুলে আগের অ্যাকাউন্টে লগইন করুন; পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ ব্যবহার করুন।",tabAlerts:"🚨 সতর্কতা",alertsNone:"কোনো সতর্কতা নেই।",alertSameIp:"একই IP থেকে একাধিক অ্যাকাউন্ট",alertSameDevice:"একই ডিভাইস থেকে একাধিক অ্যাকাউন্ট",alertImeiNote:"ওয়েবসাইট থেকে ফোনের IMEI নেওয়া যায় না (ব্রাউজার অনুমতি দেয় না) — তাই IP + ডিভাইস ফিঙ্গারপ্রিন্ট দিয়ে মিল ধরা হয়।",alertResolve:"সমাধান হয়েছে",alertResolved:"সমাধান হয়েছে",changeFrom:"আগের",changeTo:"নতুন",peMajorNote:"নিজের প্রোফাইলের সব তথ্য নিজেই বদলাতে পারবেন — কোনো অনুমোদন লাগবে না, সেভ করলেই সঙ্গে সঙ্গে সবার কাছে আপডেট দেখাবে।",peEmail:"ইমেইল",peDob:"জন্মতারিখ",peNid:"NID / আইডি নম্বর (ঐচ্ছিক)",peSavedOwn:"✅ প্রোফাইল আপডেট হয়েছে।",joinPrefillNote:"অ্যাকাউন্ট খোলার সময় দেওয়া তথ্য এখানে অটো বসে গেছে — দরকার হলে বদলে নিতে পারবেন, আবার টাইপ করতে হবে না।"});
 Object.assign(T.en,{forgotBtn:"Forgot password?",forgotNeedGmail:"Enter your registered Gmail address to get a new-password link.",forgotSent:"✅ A new-password link was sent to that Gmail (check spam too). If your account was opened with Google and has no password, log in with Google or email OTP instead.",forgotFail:"Could not send the link. Check the Gmail address and try again, or use Google login / email OTP.",gmailOnly:"Registration is only with a real, verified Gmail (@gmail.com). Temp/disposable or other email is not allowed — please try again with your own Gmail.",dupPhoneForgot:"An account already exists with this mobile number — one number, one account. Do not open a new account; log in to the existing one, or use 'Forgot password?' if you forgot the password.",tabAlerts:"🚨 Alerts",alertsNone:"No alerts.",alertSameIp:"Multiple accounts from the same IP",alertSameDevice:"Multiple accounts from the same device",alertImeiNote:"A website cannot read a phone IMEI (browsers do not allow it) — matching uses IP + device fingerprint instead.",alertResolve:"Mark resolved",alertResolved:"Resolved",changeFrom:"Current",changeTo:"Requested",peMajorNote:"You can update all your own profile details yourself — no approval needed; saving updates it for everyone immediately.",peEmail:"Email",peDob:"Date of birth",peNid:"NID / ID number (optional)",peSavedOwn:"✅ Profile updated.",joinPrefillNote:"The details you gave when opening the account are filled in automatically — edit if needed, no need to type again."});
-Object.assign(T.bn,{peNameBn:"নাম (বাংলা)",peNameEn:"নাম (English)",pcLockedVerified:"🔒 Verified হওয়ার পর ফটোকার্ড বানাতে পারবেন। কমিটি সদস্যরা অটো verified।",peVerifyNote:"প্রোফাইলের তথ্য সেভ করলেই অটো আপডেট হবে — অনুমোদন লাগবে না। তবে verified badge ও ফটোকার্ড স্টাফ যাচাই অনুমোদনের পরই পাবেন; কমিটি সদস্যরা অটো verified।",peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। শুধু রক্তদাতার প্রয়োজনীয় তথ্য রাখা হয়েছে; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)"});
-Object.assign(T.en,{peNameBn:"Name (Bengali)",peNameEn:"Name (English)",pcLockedVerified:"🔒 You can make a photo card after you are verified. Committee members are auto-verified.",peVerifyNote:"Profile information updates automatically when saved — no approval needed. The verified badge and photo card are available only after staff verification approval; committee members are auto-verified.",peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Only donor-necessary details are kept here; saving updates automatically, no approval needed.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)"});
+Object.assign(T.bn,{peNameBn:"নাম (বাংলা)",peNameEn:"নাম (English)",pcLockedVerified:"🔒 Verified হওয়ার পর ফটোকার্ড বানাতে পারবেন। কমিটি সদস্যরা অটো verified।",peVerifyNote:"প্রোফাইলের তথ্য সেভ করলেই অটো আপডেট হবে — অনুমোদন লাগবে না। তবে verified badge ও ফটোকার্ড স্টাফ যাচাই অনুমোদনের পরই পাবেন; কমিটি সদস্যরা অটো verified।",peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। শুধু রক্তদাতার প্রয়োজনীয় তথ্য রাখা হয়েছে; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)",fbIntro:"পরিচিতি",fbAddBio:"নিজের সম্পর্কে কিছু লিখুন (Bio)",peClose:"বন্ধ করুন",peCancel:"বাতিল"});
+Object.assign(T.en,{peNameBn:"Name (Bengali)",peNameEn:"Name (English)",pcLockedVerified:"🔒 You can make a photo card after you are verified. Committee members are auto-verified.",peVerifyNote:"Profile information updates automatically when saved — no approval needed. The verified badge and photo card are available only after staff verification approval; committee members are auto-verified.",peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Only donor-necessary details are kept here; saving updates automatically, no approval needed.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)",fbIntro:"Intro",fbAddBio:"Write something about yourself (Bio)",peClose:"Close",peCancel:"Cancel"});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","volunteer-apply","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -3668,7 +3693,7 @@ function renderTeam(){
   const fb=m.facebook?fbUrl(m.facebook,""):"";
   const prof="#/profile/"+encodeURIComponent(m.id);
   return `<div class="card hover ${women?"hl":""}" style="text-align:center">
-  <a class="profLink" href="${esc(prof)}">${m.photo?`<img class="avatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:`<div class="avatar" style="display:grid;place-items:center;font-size:2.2rem">🩸</div>`}
+  <a class="profLink" href="${esc(prof)}">${m.photo?`<img class="avatar fbAvatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:`<div class="avatar" style="display:grid;place-items:center;font-size:2.2rem">🩸</div>`}
   <h3>${esc(loc(m,"name"))}${committeeBadge(m,18)}</h3></a><p><span class="badge ${women?"red":""}">${esc(loc(m,"role"))}</span></p>
   <p class="teamBlood">${bloodCardBadge(m.bloodGroup)}</p>
   <p class="muted small">${esc(loc(m,"cat"))}${m.tenure?" · "+t("tenure")+": "+esc(num(m.tenure)):""}</p>
@@ -3760,15 +3785,15 @@ const PC_DESIGNS=[
  {id:"silver-formal",bn:"সিলভার ফরমাল",en:"Silver Formal",bg1:"#f8f9fb",bg2:"#d7dbe2",accent:"#5b6472",accent2:"#c8102e",deep:"#1f2430",text:"#333a47",light:1,pattern:"marble"}
 ];
 function pcDesignById(id){return PC_DESIGNS.find(d=>d.id===id)||PC_DESIGNS[0]}
+function fbDetailIcon(k){return{profName:"👤",profRole:"🏅",profCat:"👥",profBlood:"🩸",profPhone:"📱",profEmail:"✉️",profAddressFull:"📍",fDivision:"🗺️",fDistrict:"🏙️",fUpazila:"📌",peArea:"🏠",profProfession:"💼",lastDonationLbl:"🗓️",profId:"🪪",profCommitteeStyle:"✓",profFacebook:"🔗",peEducation:"🎓",tenure:"⏳",profRest:"💤",nextEligible:"📅",plateletAdmin:"🩸",lastPlateletLbl:"🗓️",nextPlatelet:"📅"}[k]||"•"}
 function profileEditHtml(p){
  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-pe-"+p.type+"-"+p.id)||"{}")}catch(e){return{}}})();
  const v=k=>esc(saved[k]!==undefined?saved[k]:(p[k]||""));
  const sel=(id,label)=>`<div class="field"><label for="${id}">${t(label)}</label><select id="${id}"></select></div>`;
  const canPc=p.canPhotocard===true;
- return `<div class="card profDetails" id="peCard" style="border:3px solid #c62828;box-shadow:0 8px 28px rgba(198,40,40,.25)"><h3>✏️ ${t("profEditT")}</h3>
+ return `<div class="peModal" id="peModal" hidden role="dialog" aria-modal="true" aria-label="${t("profEditBtn")}"><div class="peModalCard" id="peCard">
+ <div class="peModalHead"><h3>✏️ ${t("profEditBtn")}</h3><button type="button" class="peClose" id="peClose" aria-label="${t("peClose")}">✕</button></div>
  <p class="muted small">${t("profEditSub")}</p>
- <p class="row"><button type="button" class="btn ghost sm" id="peToggle">${t("profEditBtn")}</button>
- ${canPc?`<button type="button" class="btn sm" id="pcMake">${t("photoCardBtn")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</p>
  <div id="peForm"><div class="peGrid"><div>
   <div class="row">
    <div class="field"><label for="peNameBn">${t("peNameBn")}</label><input id="peNameBn" maxlength="80" value="${esc(saved.nameBn!==undefined?saved.nameBn:(saved.name!==undefined?saved.name:(p.nameBn||p.name||"")))}"></div>
@@ -3780,6 +3805,7 @@ function profileEditHtml(p){
    <div class="field"><label for="peLast">${t("peLast")}</label><input id="peLast" type="date" value="${v("last")}"></div>
    <div class="field"><label for="peEmail">${t("peEmail")}</label><input id="peEmail" type="email" maxlength="120" value="${v("email")}"></div>
   </div>
+  <div class="field"><label for="peBio">${t("peBio")}</label><textarea id="peBio" maxlength="300" rows="3" placeholder="${t("fbAddBio")}">${v("bio")}</textarea></div>
   ${p.type==="volunteer"?`<p class="row"><label><input type="checkbox" id="peHide" ${saved.hide!==undefined?(saved.hide?"checked":""):(p.hide?"checked":"")}> ${t("peHide")}</label></p>`:""}
   <p class="muted small">${t("peExtraNote")}</p>
   <p class="muted small">🔒 ${t("peVerifyNote")}</p>
@@ -3796,14 +3822,14 @@ function profileEditHtml(p){
   <div class="row"><div class="field"><label for="peZoom">${t("pcZoom")}</label><input type="range" id="peZoom" min="100" max="220" step="5" value="${esc(saved.zoom||100)}"></div>
   <div class="field"><label for="pePosY">${t("pcPosY")}</label><input type="range" id="pePosY" min="0" max="100" step="5" value="${esc(saved.posY!==undefined?saved.posY:50)}"></div><div class="field"><label for="pePosX">${t("pePosX")}</label><input type="range" id="pePosX" min="0" max="100" step="5" value="${esc(saved.posX!==undefined?saved.posX:50)}"></div></div>
   <p class="muted small">${t("pePhotoLocal")}</p>
-  <p class="row"><button type="button" class="btn sm" id="peSave">${t("peSave")}</button></p>
+  <p class="row"><button type="button" class="btn sm" id="peSave">${t("peSave")}</button><button type="button" class="btn ghost sm" id="peCancel">${t("peCancel")}</button>${canPc?`<button type="button" class="btn ghost sm" id="pcMake">${t("photoCardBtn")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</p>
  </div>
  ${canPc?`<div class="pcPreviewWrap"><p style="margin:0;font-weight:900">${t("pcLayout")}</p><div class="pcLayoutToggle"><button type="button" class="pcLayoutBtn" data-pc-layout="id">${t("pcLayoutId")}</button><button type="button" class="pcLayoutBtn" data-pc-layout="premium">${t("pcLayoutPremium")}</button></div><p style="margin:8px 0 0;font-weight:900">${t("pcDesign")}</p>
  <div class="pcDesigns" id="pcDesigns">${PC_DESIGNS.map(d=>`<button type="button" class="pcDesign" data-pc-design="${d.id}" aria-pressed="false"><span class="sw" style="background:linear-gradient(135deg,${d.bg1} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("")}</div>
  <canvas id="pcPreview" width="600" height="375" aria-label="${t("pcLive")}"></canvas>
  <p class="muted small">${t("pcLive")}</p>
  <p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="pcDownload">${t("pcDownload")}</button></p></div>`:`<div class="pcPreviewWrap"><p class="muted">${t("pcLockedVerified")}</p></div>`}
- </div></div></div>`;
+ </div></div></div></div>`;
 }
 let _pePhotoData="",_pePhotoRemoved=false,_peCropAspect="passport",_peCropTouched=false,_pcDesign="crimson-silk",_pcLayout="id",_pcImgCache={};
 function pcLoadImg(src){if(!src)return Promise.resolve(null);
@@ -3973,7 +3999,14 @@ function cropProfilePhoto(src,d){return new Promise((res,rej)=>{
   out.length<260000?res(out):rej(new Error("too-big"))};
  im.onerror=()=>rej(new Error("bad-image"));im.src=src})}
 function bindProfileEdit(p){
- const tg=$("peToggle"),form=$("peForm");if(!tg||!form)return;
+ const modal=$("peModal"),form=$("peForm");if(!modal||!form)return;
+ const openPe=()=>{modal.hidden=false;document.body.style.overflow="hidden";preview();const f=$("peNameBn");if(f)f.focus()};
+ const closePe=()=>{modal.hidden=true;document.body.style.overflow=""};
+ document.querySelectorAll(".peOpenBtn").forEach(b=>b.onclick=openPe);
+ const pc1=$("peClose");if(pc1)pc1.onclick=closePe;
+ const pc2=$("peCancel");if(pc2)pc2.onclick=closePe;
+ modal.addEventListener("click",e=>{if(e.target===modal)closePe()});
+ modal.addEventListener("keydown",e=>{if(e.key==="Escape")closePe()});
  _pePhotoData="";_pePhotoRemoved=false;
  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-pe-"+p.type+"-"+p.id)||"{}")}catch(e){return{}}})();
  _pcDesign=pcDesignById(saved.design||(()=>{try{return localStorage.getItem("cbf-pc-design")}catch(e){return""}})()).id;
@@ -4011,7 +4044,7 @@ function bindProfileEdit(p){
   return{name:lang==="en"?(nameEn||nameBn):(nameBn||nameEn),nameBn,nameEn,role:val("peRole").slice(0,80),profession:val("peProfession").slice(0,120),design:_pcDesign,layout:_pcLayout,zoom:+val("peZoom")||100,posY:+val("pePosY")||0,blood:GROUPS.includes(val("peBlood"))?val("peBlood"):"",
   phone:normPhone(val("pePhone")),division:val("peDivision"),district:val("peDistrict"),
   upazila:val("peUpazila").slice(0,80),area:val("peArea").slice(0,120),last:val("peLast"),
-  email:val("peEmail").toLowerCase().slice(0,120),
+  email:val("peEmail").toLowerCase().slice(0,120),bio:val("peBio").slice(0,300),
   hide:!!($("peHide")&&$("peHide").checked),
   posX:+val("pePosX")||50,crop:_peCropAspect}};
  let pcTimer=null;
@@ -4020,8 +4053,8 @@ function bindProfileEdit(p){
    const d=read();d.address=profilePlace(d);
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(_pePhotoRemoved?"":(_pePhotoData||p.photo||""))]);
    if($("pcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},90)};
- form.hidden=false;tg.onclick=()=>{form.hidden=false;preview();form.scrollIntoView({behavior:"smooth",block:"start"});$("peNameBn").focus()};preview();
- ["peNameBn","peNameEn","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY"].forEach(id=>{
+ form.hidden=false;preview();
+ ["peNameBn","peNameEn","peBio","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY"].forEach(id=>{
   const el=$(id);if(el){el.addEventListener("input",preview);el.addEventListener("change",preview)}});
  const file=$("pePhotoFile");
  if(file)file.onchange=()=>{const f=file.files&&file.files[0];if(!f)return;
@@ -4040,7 +4073,7 @@ function bindProfileEdit(p){
   if(d.district&&d.division&&divisionForDistrict(d.district)!==d.division){toast(t("placeMismatch"),true);return false}
   if(d.district&&!d.division)d.division=divisionForDistrict(d.district);
   try{localStorage.setItem("cbf-pe-"+p.type+"-"+p.id,JSON.stringify(d))}catch(e){}
-  /* Version 22.8.31: profile edit card always visible, no hidden toggle, any logged-in role. Version 22.8.30: profile info auto-updates, NO approval, for
+  /* Version 22.8.32: Facebook-style profile, Edit Profile opens modal (photo crop drag/zoom, bio editable), any logged-in role own edit auto. Version 22.8.30: profile info auto-updates, NO approval, for
      committee and general/volunteer alike. Only donor-necessary
      fields are edited here; previously stored bio/education/
      facebook/backup/emergency/DOB/NID/platelet data is left
@@ -4059,7 +4092,7 @@ function bindProfileEdit(p){
   else if(_peCropTouched&&p.photo&&/^data:image\//.test(p.photo)){try{photoData=await cropProfilePhoto(p.photo,d)}catch(e){photoData=""}}
   const hasPhotoChange=!!(pf&&pf.files&&pf.files[0])||_pePhotoRemoved||!!photoData;
   if(p.type==="committee"&&isStaffRole()){
-   const upd={name:d.nameBn,nameEn:d.nameEn,bloodGroup:d.blood,phone:d.phone,lastDonation:d.last,
+   const upd={name:d.nameBn,nameEn:d.nameEn,bloodGroup:d.blood,phone:d.phone,lastDonation:d.last,bio:d.bio,bioEn:d.bio,
     division:d.division,district:d.district,upazila:d.upazila};
    if(hasPhotoChange)upd.photo=photoData;
    if(d.email)upd.email=d.email;
@@ -4082,7 +4115,7 @@ function bindProfileEdit(p){
       if(oldPhone)tx.delete(doc(db,"phoneIndex",oldPhone));
       tx.set(doc(db,"phoneIndex",d.phone),{donorId:p.id,createdAt:serverTimestamp()});
      }
-     const upd={division:d.division,district:d.district,upazila:d.upazila,area:d.area,last:d.last,profession:d.profession,hide:d.hide};
+     const upd={division:d.division,district:d.district,upazila:d.upazila,area:d.area,last:d.last,profession:d.profession,hide:d.hide,bio:d.bio};
      if(d.nameBn)upd.name=d.nameBn;
      upd.nameEn=d.nameEn;
      if(d.blood)upd.group=d.blood;
@@ -4107,7 +4140,7 @@ function bindProfileEdit(p){
       tx.set(doc(db,"phoneIndex",d.phone),{donorId:currentUser.uid,createdAt:serverTimestamp()});
      });
     }
-    const upd={name:d.nameBn,nameEn:d.nameEn,division:d.division,district:d.district,upazila:d.upazila,lastDonation:d.last};
+    const upd={name:d.nameBn,nameEn:d.nameEn,division:d.division,district:d.district,upazila:d.upazila,lastDonation:d.last,bio:d.bio,bioEn:d.bio};
     if(d.blood)upd.bloodGroup=d.blood;
     if(d.phone)upd.phone=d.phone;
     if(d.email)upd.email=d.email;
@@ -4121,14 +4154,14 @@ function bindProfileEdit(p){
   }catch(e){console.error("profile update failed",e);
    toast(e&&String(e.message||"").includes("dup-phone")?t("dupPhoneForgot"):t("peSavedLocal"),true);return true}
  };
- $("peSave").onclick=save;
+ $("peSave").onclick=async()=>{const ok=await save();if(ok){closePe();setTimeout(()=>{if(currentRoute==="me")renderMyProfile();else if(currentRoute==="profile")renderProfile()},900)}};
  const make=async()=>{if(p.canPhotocard!==true){toast(t("pcLockedVerified"),true);return}
-  if(form.hidden){form.hidden=false;preview()}
   const d=read();
   if(d.phone&&!isBdMobile(d.phone)){toast(t("phoneBad"),true);return}
   try{await makePhotoCard({...p,...d,address:profilePlace(d),photo:_pePhotoRemoved?"":(_pePhotoData||p.photo||"")})}
   catch(e){toast(t("pcFail"),true)}};
  if($("pcMake"))$("pcMake").onclick=make;
+ document.querySelectorAll(".pcMakeTop").forEach(b=>b.onclick=make);
  if($("pcDownload"))$("pcDownload").onclick=make;
  preview();
 }
@@ -4272,13 +4305,13 @@ function renderMyProfile(){
  const m=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
  let d=m?null:(allDonors.find(x=>em&&String(x.email||"").trim().toLowerCase()===em)||(ownProfile&&String(ownProfile.email||"").toLowerCase()===em?ownProfile:null));
  if(!m&&!d){const su=(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}")}catch(e){return{}}})();
-  d={id:(ownProfile&&ownProfile.id)||currentUser.uid,name:(ownProfile&&ownProfile.name)||currentUser.displayName||su.name||"",nameEn:(ownProfile&&ownProfile.nameEn)||"",group:(ownProfile&&(ownProfile.group||ownProfile.bloodGroup))||su.group||"",division:(ownProfile&&ownProfile.division)||su.division||"",district:(ownProfile&&ownProfile.district)||su.district||"",upazila:(ownProfile&&ownProfile.upazila)||su.upazila||"",area:(ownProfile&&ownProfile.area)||su.area||"",phone:(ownProfile&&ownProfile.phone)||su.phone||"",last:(ownProfile&&(ownProfile.last||ownProfile.lastDonation))||"",photo:(ownProfile&&ownProfile.photo)||currentUser.photoURL||"",profession:(ownProfile&&ownProfile.profession)||"",hide:!!(ownProfile&&ownProfile.hide),email:em,verified:!!(ownProfile&&ownProfile.verified),_synthetic:true}}
+  d={id:(ownProfile&&ownProfile.id)||currentUser.uid,name:(ownProfile&&ownProfile.name)||currentUser.displayName||su.name||"",nameEn:(ownProfile&&ownProfile.nameEn)||"",group:(ownProfile&&(ownProfile.group||ownProfile.bloodGroup))||su.group||"",division:(ownProfile&&ownProfile.division)||su.division||"",district:(ownProfile&&ownProfile.district)||su.district||"",upazila:(ownProfile&&ownProfile.upazila)||su.upazila||"",area:(ownProfile&&ownProfile.area)||su.area||"",phone:(ownProfile&&ownProfile.phone)||su.phone||"",last:(ownProfile&&(ownProfile.last||ownProfile.lastDonation))||"",photo:(ownProfile&&ownProfile.photo)||currentUser.photoURL||"",profession:(ownProfile&&ownProfile.profession)||"",bio:(ownProfile&&ownProfile.bio)||"",hide:!!(ownProfile&&ownProfile.hide),email:em,verified:!!(ownProfile&&ownProfile.verified),_synthetic:true}}
  const gName=currentUser.displayName||(em?em.split("@")[0]:"");
  const gPhoto=currentUser.photoURL&&/^https:\/\//.test(currentUser.photoURL)?currentUser.photoURL:"";
  const name=m?loc(m,"name"):d?d.name:gName;
  const photo=(m&&m.photo)||(d&&d.photo)||gPhoto;
  const roleTxt=m?loc(m,"role"):isStaffRole()?t("myRoleStaff"):t("memberLbl");
- const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><b>${t(k)}</b><span>${v}</span></div>`)};
+ const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><span class="fbIc" aria-hidden="true">${fbDetailIcon(k)}</span><b>${t(k)}</b><span>${v}</span></div>`)};
  row("profName",esc(name));
  if(m){row("profProfession",esc(loc(m,"profession")));row("profRole",esc(loc(m,"role")));
   row("profCommitteeStyle",esc(badgeStyleLabel(committeeBadgeKind(m)))+committeeBadge(m,16));
@@ -4294,27 +4327,30 @@ function renderMyProfile(){
   row("lastDonationLbl",d.last?esc(fmtDate(d.last)):t("neverDonated"))}
  if(!m&&!d)row("profBlood",bloodRowVal(""));
  if(em)row("profEmail",esc(em));
+ const myBio=m?loc(m,"bio"):(d&&d.bio)||"";
+ const _addr=m||d;if(_addr){row("fDivision",esc(_addr.division||divisionForDistrict(_addr.district)));row("fDistrict",esc(_addr.district||""));row("fUpazila",esc(_addr.upazila||""));row("peArea",esc(m?loc(m,"area"):(_addr.area||"")))}
  const bloodGrp=m&&GROUPS.includes(m.bloodGroup)?m.bloodGroup:d?(d.group||""):"";
  const readyTxt=d?(donorReady(d).ready?t("ready"):t("resting",{n:num(donorReady(d).left)})):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}).replace(/<[^>]+>/g,""):"";
  box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
-  ${photo?`<img class="avatar" src="${esc(safeImg(photo))}" alt="${esc(name)}" referrerpolicy="no-referrer">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
+  ${photo?`<img class="avatar fbAvatar" src="${esc(safeImg(photo))}" alt="${esc(name)}" referrerpolicy="no-referrer">`:`<div class="avatar fbAvatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
   <h2>${esc(name)}${m?committeeBadge(m,20):donorBadge(d,20)}</h2>
   <p><span class="badge red">${esc(roleTxt)}</span>${d&&d.volunteerId?` <span class="badge">🪪 ${esc(num(d.volunteerId))}</span>`:""}</p>
+  ${myBio?`<p class="fbBio">${esc(myBio)}</p>`:`<p class="fbBio muted small">${t("fbAddBio")}</p>`}
   <p class="profChips">${bloodBadgeHtml(bloodGrp)}${m?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:d&&d.verified===false?`<span class="nonVerified">${t("nonVerified")}</span>`:d&&d.verified?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
-  ${(m||d)?`<div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button>${photocardAllowed(m,d)?`<a class="btn ghost sm" href="#/bloodcard">🎴 ${t("photoCardShort")}</a>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</div>`:""}
+  ${(m||d)?`<div class="fbActions"><button type="button" class="btn fbEditBtn peOpenBtn" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button>${photocardAllowed(m,d)?`<button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</div>`:""}
   ${!m&&!d?`<p class="muted">${t("myNotLinked")}</p>`:""}
  </div>
  ${(m||d)?memberCardHtml(m,d):""}</div><div class="profColR">
- ${rows.length?`<div class="card profDetails"><h3>${t("myIdentityT")}</h3>${rows.join("")}${d?restHtml(d):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}):""}</div>`:""}
+ ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}${d?restHtml(d):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}):""}</div>`:""}
  ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
- ${m?profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||em}):d?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em}):""}
+ ${m?profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||em,bio:loc(m,"bio")}):d?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em,bio:d.bio||""}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
  if(m)bindProfileEdit({type:"committee",canPhotocard:true,id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:m.email||em,role:loc(m,"role")});
  if(d)bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
  if(d&&!d.verified)bindVerification(d);
  const mc=$("memberCardDl");if(mc)mc.onclick=()=>downloadMemberCard(m,d).catch(()=>toast(t("pcFail"),true));
- const meb=$("meEditBtn");if(meb)meb.onclick=()=>{const tg=$("peToggle");if(tg){tg.click();tg.scrollIntoView({behavior:"smooth",block:"center"})}};
+ /* Edit Profile button opens modal via .peOpenBtn in bindProfileEdit */
  const msb=$("meShareBtn");if(msb)msb.onclick=()=>shareText(name+" — "+t("orgName"),m?"#/profile/"+encodeURIComponent(m.id):"#/me");
  const ct=$("memberCertDl");if(ct)ct.onclick=()=>downloadMemberCert(m,d).catch(()=>toast(t("pcFail"),true));
  renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
@@ -4331,7 +4367,7 @@ function renderProfile(){
   if(!d){box.innerHTML=allDonors.length?`<div class="empty"><span class="ic">👤</span>${t("profNotFound")}</div>`:'<div class="skel"></div>';return}
   const r=donorReady(d);
   const area=profilePlace(d);
-  const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><b>${t(k)}</b><span>${v}</span></div>`)};
+  const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><span class="fbIc" aria-hidden="true">${fbDetailIcon(k)}</span><b>${t(k)}</b><span>${v}</span></div>`)};
   row("profName",esc(d.name));
   row("profProfession",esc(d.profession||d.occupation||""));
   row("peEducation",esc(d.education||""));
@@ -4339,6 +4375,7 @@ function renderProfile(){
   row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
   if(d.verified)row("profCommitteeStyle",esc(t("verifiedLbl"))+donorBadge(d,16));
   row("profAddressFull",esc(profilePlace(d)));
+  row("fDivision",esc(d.division||divisionForDistrict(d.district)));row("fDistrict",esc(d.district||""));row("fUpazila",esc(d.upazila||""));row("peArea",esc(d.area||""));
   row("profEmail",d.email?esc(d.email):"");
   row("profBlood",bloodRowVal(d.group));
 
@@ -4349,16 +4386,17 @@ function renderProfile(){
   if(d.platelet){const pr=plateletReady(d);row("plateletAdmin",t("plateletBadge"));row("lastPlateletLbl",d.lastPlatelet?esc(fmtDate(d.lastPlatelet)):t("neverPlatelet"));row("profRest",pr.ready?t("plateletReady"):t("plateletResting",{n:num(pr.left)}));
    if(d.lastPlatelet&&!pr.ready){const nd=new Date(d.lastPlatelet);if(!isNaN(nd)){nd.setDate(nd.getDate()+30);row("nextPlatelet",esc(fmtDate(nd.toISOString().slice(0,10))))}}}
   box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
-   <div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>
+   ${d.photo?`<img class="avatar fbAvatar" src="${esc(safeImg(d.photo))}" alt="${esc(d.name)}">`:`<div class="avatar fbAvatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
    <h2>${esc(lang==="en"?(d.nameEn||d.name):d.name)}${donorBadge(d,20)}</h2>
    ${d.volunteerId?`<p><span class="badge red">🪪 ${t("volIdLbl")}: ${esc(num(d.volunteerId))}</span></p>`:""}
+   ${d.bio?`<p class="fbBio">${esc(d.bio)}</p>`:""}
    <p><span class="badge ${r.ready?"green":"amber"}">${r.ready?t("ready"):t("resting",{n:num(r.left)})}</span> ${bloodBadgeHtml(d.group)}</p>
-   <div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
+   <div class="fbActions">${(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))?`<button type="button" class="btn fbEditBtn peOpenBtn">✏️ ${t("profEditShort")}</button>${d.verified===true?`<button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:""}`:""}<button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
   </div></div><div class="profColR">
-  ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}${restHtml(d)}</div>`:""}
-  ${profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||""})}
+  ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}${restHtml(d)}</div>`:""}
+  ${(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||""),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||"",bio:d.bio||""}):""}
   ${profilePostsHtml([d.name],d.email||"")}</div></div>`;
-  bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||""),email:d.email||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
+  if(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||""),email:d.email||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
   document.title=d.name+" — "+t("orgName")+" (CBF)";
   logProfileVisit("volunteer",d.id,d.name,d.email||"");
   profileExtraHtml("volunteer",d.id,d.email||"",d.phone||"").then(h=>{if(h&&currentProfileId==="vol:"+d.id){(box.querySelector(".profColR")||box).insertAdjacentHTML("beforeend",h);bindProfileRating("volunteer",d.id)}});
@@ -4374,7 +4412,7 @@ function renderProfile(){
  const fb=m.facebook?fbUrl(m.facebook,""):"";
  const bio=loc(m,"bio");
  const rows=[];
- const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><b>${t(k)}</b><span>${v}</span></div>`)};
+ const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><span class="fbIc" aria-hidden="true">${fbDetailIcon(k)}</span><b>${t(k)}</b><span>${v}</span></div>`)};
  row("profName",esc(loc(m,"name")));
  row("profProfession",esc(loc(m,"profession")));
  row("peEducation",esc(loc(m,"education")));
@@ -4383,6 +4421,7 @@ function renderProfile(){
  row("profCommitteeStyle",esc(badgeStyleLabel(committeeBadgeKind(m)))+committeeBadge(m,16));
  if(isStaffRole())rows.push(`<div class="profRow"><b>${t("profId")}</b><span id="profIdVal">…</span></div>`);
  row("profAddressFull",esc(profilePlace(m)));
+ row("fDivision",esc(m.division||divisionForDistrict(m.district)));row("fDistrict",esc(m.district||""));row("fUpazila",esc(m.upazila||""));row("peArea",esc(loc(m,"area")));
  row("tenure",m.tenure?esc(num(m.tenure)):"");
  row("profBlood",bloodRowVal(m.bloodGroup));
 
@@ -4391,18 +4430,18 @@ function renderProfile(){
  row("profEmail",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:"");
  row("profFacebook",fb?`<a target="_blank" rel="noopener" href="${esc(fb)}">facebook.com</a>`:"");
  box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
-  ${m.photo?`<img class="avatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
+  ${m.photo?`<img class="avatar fbAvatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}">`:`<div class="avatar fbAvatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
   <h2>${esc(loc(m,"name"))}${committeeBadge(m,20)}</h2>
   <p><span class="badge ${women?"red":""}">${esc(loc(m,"role"))}</span></p>
   <p class="profChips">${bloodBadgeHtml(m.bloodGroup)}</p>
-  ${bio?`<p class="muted" style="text-align:left;white-space:pre-line">${esc(bio)}</p>`:""}
+  ${bio?`<p class="fbBio">${esc(bio)}</p>`:""}
   ${women&&S.womenContact?`<p class="small">${t("womenContactLbl")}: ${esc(S.womenContact)}</p>`:""}
-  <div class="bbActions" style="justify-content:center">${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div>
+  <div class="fbActions">${(isStaffRole()||(m.email&&myEmail()===String(m.email).toLowerCase()))?`<button type="button" class="btn fbEditBtn peOpenBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:""}${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div>
  </div></div><div class="profColR">
- ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}</div>`:""}
- ${profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession")})}
+ ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}</div>`:""}
+ ${(isStaffRole()||(m.email&&myEmail()===String(m.email).toLowerCase()))?profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||"",bio:bio}):""}
  ${profilePostsHtml([m.name,m.nameEn],m.email||"")}</div></div>`;
- bindProfileEdit({type:"committee",canPhotocard:true,id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:phOk?ph:"",email:m.email||"",role:loc(m,"role")});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
+ if(isStaffRole()||(m.email&&myEmail()===String(m.email).toLowerCase()))bindProfileEdit({type:"committee",canPhotocard:true,id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:phOk?ph:"",email:m.email||"",role:loc(m,"role")});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
  document.title=loc(m,"name")+" — "+t("orgName")+" (CBF)";
  if(isStaffRole())getDoc(doc(db,"committeePrivate",m.id)).then(sn=>{
    const el=$("profIdVal");if(el)el.innerHTML=sn.exists()&&sn.data().volunteerId?`<b>🪪 ${esc(num(sn.data().volunteerId))}</b>`:"—"}).catch(()=>{});
