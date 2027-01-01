@@ -1451,6 +1451,11 @@ html[data-theme="midnight"] .mobileNav a:not(.mobileProfile).active{background:l
 html[data-theme="midnight"] .mobileNav a:not(.mobileProfile).active::after{background:#241a08;color:#f0d27a}
 html[data-theme="midnight"] .mobileProfile{border-color:rgba(232,199,102,.45)}
 html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
+
+/* Version 22.8.53: snowfall MUCH more visible (user: tushar kom dekha jay,
+   visible na, aro baraw). Canvas above page content (.wrap z3) but below
+   header/mobileNav/fab/modals, pointer-events none so nothing is blocked. */
+#snowCanvas{z-index:80!important;opacity:1!important}
 </style>
 <style>
 /* Version 22.8.46 audit: this block was inside <body>; moved to <head> (same order/cascade). */
@@ -1679,6 +1684,56 @@ html[data-theme] .badge{opacity:1}
  .rowNav>a{font-size:18.5px;padding:11px 17px}
  html[lang="en"] .rowNav>a{font-size:17.5px;padding:11px 15px}
  header #rowArrow{font-size:18.5px;padding:10px 24px}
+}
+/* Version 22.8.54: header nav EVEN BIGGER + spread to both sides (user:
+   options still small, spread them wider toward both sides, a bit bigger).
+   rowNav now uses the FULL middle header width with space-between, so the
+   first item hugs the brand side and More hugs the profile side and the
+   free space is distributed between items instead of clustering centre.
+   Brand/profile shrink slightly at desktop widths to fund the bigger
+   type; tiered sizes + nowrap >=1200 keep BN+EN admin/logged-in labels
+   uncut with no overflow. 1024-1199 wraps, each row spread full width.
+   Colours/snow untouched (22.8.50/51 contrast, 22.8.53 snow preserved). */
+@media(min-width:1024px){
+ header{gap:10px;padding:0 10px}
+ header .brand{flex:0 1 auto;max-width:175px;gap:8px}
+ header .brandName{font-size:14.5px}
+ header .headBtns{gap:5px}
+ header .headProfile .nm{max-width:72px}
+ header .rowNav{flex:1 1 auto;width:100%;min-width:0;justify-content:space-between;gap:10px 12px;padding:0}
+ .rowNav>a{font-size:18px;font-weight:800;padding:11px 12px;line-height:1.3;white-space:nowrap;opacity:1}
+ html[lang="en"] .rowNav>a{font-size:16.5px;padding:11px 10px}
+ header #rowArrow{font-size:18px;padding:10px 22px;gap:8px;white-space:nowrap}
+ header #rowArrow .arr{font-size:1.25em}
+ .rowMore{gap:8px 12px}
+ .rowMore>a{font-size:17px;font-weight:700;padding:10px 16px}
+}
+@media(min-width:1200px){
+ header .brand{max-width:155px}
+ header .headProfile .nm{max-width:64px}
+ header .rowNav{flex-wrap:nowrap;gap:12px;justify-content:space-between}
+ .rowNav>a{font-size:18.5px;padding:11px 10px}
+ html[lang="en"] .rowNav>a{font-size:17px;padding:11px 8px;letter-spacing:-.2px}
+ header #rowArrow{font-size:18.5px;padding:10px 22px}
+}
+@media(min-width:1360px){
+ header{padding:0 14px}
+ header .brand{max-width:185px}
+ header .brandName{font-size:15.5px}
+ header .headProfile .nm{max-width:90px}
+ header .rowNav{gap:16px}
+ .rowNav>a{font-size:19.5px;padding:12px 14px}
+ html[lang="en"] .rowNav>a{font-size:18px;padding:12px 11px}
+ header #rowArrow{font-size:19.5px;padding:11px 26px}
+}
+@media(min-width:1520px){
+ header .brand{max-width:215px}
+ header .brandName{font-size:16.5px}
+ header .headProfile .nm{max-width:110px}
+ header .rowNav{gap:20px}
+ .rowNav>a{font-size:20.5px;padding:13px 18px}
+ html[lang="en"] .rowNav>a{font-size:19px;padding:13px 15px}
+ header #rowArrow{font-size:20.5px;padding:12px 30px}
 }
 </style>
 </head>
@@ -7452,9 +7507,9 @@ function _snowStart(){ /* 22.8.43 idle-deferred */
   document.body.appendChild(cv);
   var ctx=cv.getContext("2d");if(!ctx)return;
   var W=0,H=0,flakes=[],raf=0,last=0;
-  function count(){var n=Math.round(innerWidth/14);n=Math.max(28,Math.min(95,n));if(innerWidth<640)n=Math.min(n,42);return lite?Math.min(34,n):n}
-  function make(init){return{x:Math.random()*W,y:init?Math.random()*H:-10,r:1.8+Math.random()*3.4,
-    s:.35+Math.random()*.85,ph:Math.random()*6.283,sw:.3+Math.random()*.8,a:.55+Math.random()*.45,
+  function count(){var n=Math.round(innerWidth/9);n=Math.max(55,Math.min(150,n));if(innerWidth<640)n=Math.max(62,Math.min(78,n));return lite?Math.min(52,n):n}
+  function make(init){return{x:Math.random()*W,y:init?Math.random()*H:-10,r:2.7+Math.random()*4.3,
+    s:.45+Math.random()*1.0,ph:Math.random()*6.283,sw:.3+Math.random()*.8,a:.82+Math.random()*.18,
     rot:Math.random()*6.283,vr:(Math.random()-.5)*.02}}
   function resize(){var sc=innerWidth<640?.7:.85;W=cv.width=Math.round(innerWidth*sc);H=cv.height=Math.round(innerHeight*sc);cv.style.width="100%";cv.style.height="100%";
     var n=count();while(flakes.length<n)flakes.push(make(true));flakes.length=n}
@@ -7462,23 +7517,23 @@ function _snowStart(){ /* 22.8.43 idle-deferred */
     raf=requestAnimationFrame(frame);
     if(ts-last<33)return;last=ts;
     ctx.clearRect(0,0,W,H);
-    var th=document.documentElement.getAttribute("data-theme");var dark=(th==="midnight"||th==="dark"||th==="crimson");
+    var th=document.documentElement.getAttribute("data-theme");var dark=(th==="midnight"||th==="dark");var pink=(th==="pink"||th==="crimson"||document.body.classList.contains("vaPink"));
     for(var i=0;i<flakes.length;i++){var f=flakes[i];
       f.y+=f.s;f.ph+=.012;f.x+=Math.sin(f.ph)*f.sw*.35;
       if(f.y>H+6){flakes[i]=make(false);continue}
       if(f.x<-6)f.x=W+6;else if(f.x>W+6)f.x=-6;
       /* star / snowflake: six arms + bright centre, slowly turning */
       f.rot+=f.vr;
-      var col=dark?("rgba(255,255,255,"+f.a+")"):("rgba(110,160,220,"+f.a+")");
-      ctx.strokeStyle=col;ctx.lineWidth=Math.max(1,f.r*.32);ctx.lineCap="round";
+      var col=dark?("rgba(255,255,255,"+f.a+")"):(pink?("rgba(168,15,58,"+f.a+")"):("rgba(35,95,175,"+f.a+")"));
+      ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.6,f.r*.42);ctx.lineCap="round";
       ctx.beginPath();
       for(var k=0;k<6;k++){var ang=f.rot+k*1.0472;
         ctx.moveTo(f.x,f.y);
         ctx.lineTo(f.x+Math.cos(ang)*f.r*1.7,f.y+Math.sin(ang)*f.r*1.7)}
       ctx.stroke();
-      ctx.beginPath();ctx.arc(f.x,f.y,f.r*.55,0,6.283);
-      ctx.fillStyle=dark?("rgba(255,255,255,"+Math.min(1,f.a+.15)+")"):("rgba(255,255,255,"+f.a+")");
-      ctx.fill()
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r*.62,0,6.283);
+      ctx.fillStyle="rgba(255,255,255,1)";
+      ctx.fill();if(!dark){ctx.beginPath();ctx.arc(f.x,f.y,f.r*.62,0,6.283);ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.stroke()}
     }
   }
   resize();
