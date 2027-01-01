@@ -271,7 +271,11 @@ html[data-theme="dark"] .secTitle{color:#e6efff}
 .profileCard{max-width:760px;margin:0 auto;text-align:center;padding:36px 26px}.profileCard .avatar{width:160px;height:200px}.profileCard h2{font-size:clamp(1.6rem,4vw,2.2rem);margin:.35em 0 .2em}
 .profDetails{max-width:760px;margin:18px auto 0;text-align:left}.profRow{display:flex;justify-content:space-between;gap:18px;padding:12px 4px;border-bottom:1px solid var(--line)}.profRow:last-child{border-bottom:0}.profRow b{color:var(--muted);font-weight:600}.profRow span{text-align:right;overflow-wrap:anywhere}
 @media(max-width:640px){.profileCard{padding:24px 14px}.profileCard .avatar{width:120px;height:150px}.profRow{flex-direction:column;gap:2px}.profRow span{text-align:left}}
-.teamTop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 auto 22px}.teamTop .card{padding:26px 14px}.teamTop .avatar{width:118px;height:148px}.teamTop .card h3{font-size:1.22rem}.teamTop .badge{font-size:.9rem;padding:5px 14px}@media(max-width:900px){.teamTop{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.teamTop{gap:10px}.teamTop .card{padding:16px 8px}.teamTop .avatar{width:80px;height:100px}.teamTop .card h3{font-size:1.02rem}.teamTop .badge{font-size:.8rem;padding:3px 10px}.teamTop .bbActions .btn{flex:1 1 100%}}
+.teamTop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 auto 22px}.teamTop .card{padding:26px 14px}.teamTop .avatar{width:118px;height:148px}.teamTop .card h3{font-size:1.22rem}.teamTop .badge{font-size:.9rem;padding:5px 14px}@media(max-width:900px){.teamTop{grid-template-columns:repeat(2,minmax(0,1fr))}}/* Version 22.8.47 committee mobile: phone one column, compact WhatsApp/call buttons */
+.btn svg{width:18px;height:18px;flex:0 0 18px;fill:currentColor}
+#page-team .bbActions .btn,#aboutLeaders .bbActions .btn{padding:9px 14px;font-size:.92rem;justify-content:center;white-space:nowrap}
+@media(max-width:640px){.teamTop{grid-template-columns:1fr!important;gap:14px}.teamTop .card{padding:20px 16px}.teamTop .avatar{width:104px;height:130px}.teamTop .card h3{font-size:1.18rem}#teamList,#aboutLeaders{grid-template-columns:1fr!important}#page-team .bbActions{justify-content:center}#page-team .bbActions .btn{flex:0 1 auto!important}}
+@media(max-width:640px){.teamTop{gap:10px}.teamTop .card{padding:16px 8px}.teamTop .avatar{width:80px;height:100px}.teamTop .card h3{font-size:1.02rem}.teamTop .badge{font-size:.8rem;padding:3px 10px}.teamTop .bbActions .btn{flex:0 1 auto}}
 .card{border-radius:var(--radius);corner-shape:squircle;padding:22px;position:relative;
 transition:transform .45s var(--spring),box-shadow .3s,border-color .3s}
 .card.hover:hover{transform:translateY(-6px) scale(1.012);box-shadow:var(--specular),var(--shadowLg);border-color:rgba(255,255,255,.9)}
@@ -4720,7 +4724,7 @@ function renderLeaders(){
  box.innerHTML=list.map(m=>`<div class="card hover" style="text-align:center">
   ${m.photo?`<img class="avatar" style="width:96px;height:120px;margin:0 auto" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:""}
   <h3 style="margin:10px 0 2px">${esc(loc(m,"name"))}</h3>
-  <p class="muted" style="margin:0">${esc(loc(m,"role"))}</p><p class="teamBlood">${bloodCardBadge(m.bloodGroup)}</p></div>`).join("");
+  <p class="muted" style="margin:0">${esc(loc(m,"role"))}</p><div class="bbActions" style="justify-content:center"><a class="btn ghost sm" href="#/profile/${esc(encodeURIComponent(m.id))}">👤 ${t("profView")}</a></div></div>`).join("");
 }
 async function renderVerify(){
  const inp=$("verifyId"),box=$("verifyBox");if(!inp||!box)return;
