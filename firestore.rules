@@ -285,7 +285,46 @@ service cloud.firestore {
                     || (request.auth != null
                         && resource.data.uid == request.auth.uid);
     }
+    // 22.8.9: live responder listing — name/group/area only, NO phone/email.
+    // Logged-in users see who accepted; private urgentAccepts keeps phone.
+    match /urgentAcceptPublic/{id} {
+      allow read: if signedIn();
+      allow create, update: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && id == request.resource.data.requestId + '__' + request.auth.uid
+                    && request.resource.data.status == 'accepted'
+                    && request.resource.data.keys().hasOnly(
+                         ['requestId', 'uid', 'name', 'group', 'division',
+                          'district', 'upazila', 'area', 'status', 'at',
+                          'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 120
+                    && request.resource.data.get('group', '') is string
+                    && request.resource.data.get('group', '').size() <= 5
+                    && request.resource.data.get('division', '') is string
+                    && request.resource.data.get('division', '').size() <= 40
+                    && request.resource.data.get('district', '') is string
+                    && request.resource.data.get('district', '').size() <= 60
+                    && request.resource.data.get('upazila', '') is string
+                    && request.resource.data.get('upazila', '').size() <= 80
+                    && request.resource.data.get('area', '') is string
+                    && request.resource.data.get('area', '').size() <= 80;
+      allow delete: if isStaff()
+                    || (request.auth != null
+                        && resource.data.uid == request.auth.uid);
+    }
     // সফল রক্তদান ও পরিসংখ্যান: সংখ্যা সবার জন্য, রেকর্ড শুধু স্টাফ
+    match /monthlyReports/{id} {
+      allow read: if signedIn();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasOnly(['month','totalRequests','managed','noUpdate','by','updatedAt'])
+        && request.resource.data.month == id
+        && request.resource.data.totalRequests is int && request.resource.data.totalRequests >= 0 && request.resource.data.totalRequests <= 100000
+        && request.resource.data.managed is int && request.resource.data.managed >= 0
+        && request.resource.data.noUpdate is int && request.resource.data.noUpdate >= 0
+        && request.resource.data.managed + request.resource.data.noUpdate <= request.resource.data.totalRequests;
+      allow delete: if isStaff();
+    }
     match /donations/{id} {
       allow read, create, update, delete: if isStaff();
     }

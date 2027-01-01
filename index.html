@@ -1147,8 +1147,11 @@ header{backdrop-filter:none;-webkit-backdrop-filter:none}
 .homeSearch{margin-top:0}
 .homeSearchGrid{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:end}
 .homeSearchBtn{min-height:48px;white-space:nowrap}
-.homeMonthly h3{margin:0 0 10px}
-.homeMonthlyGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.homeMonthly h3{margin:0 0 10px}.homeMonthlyHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.homeMonthlyHead h3{margin:0}.homeMonthSel{max-width:170px;padding:6px 10px;border-radius:999px;font-size:.88rem}.eventMoreRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.homeMonthlyGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.homePctBar{height:10px;border-radius:999px;background:rgba(160,20,50,.14);overflow:hidden;margin-top:10px}.homePctBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s}
+.reqLiveStats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0 0 18px}.reqLiveStats .stat{padding:14px 8px}.respBox{margin-top:10px}.respChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.respChip{font-size:.85rem;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(14,138,95,.13);border:1px solid rgba(14,138,95,.35)}
+@media(max-width:760px){.homeMonthlyGrid{grid-template-columns:1fr 1fr}.reqLiveStats{grid-template-columns:1fr 1fr}}
 .homeMonthly .stat{padding:14px}.homeMonthly p{margin:8px 0 0}
 .homeServices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .svcCard{display:block;text-decoration:none;color:inherit;padding:20px;border-radius:22px;border:1px solid var(--glassBorder,var(--line))}
@@ -1283,6 +1286,9 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 .helpPageMini{text-align:center;margin:2px 0 14px}
 .gateHelpMini{margin-top:16px}
 #fbModal{z-index:420!important}
+
+/* 22.8.7 rowMore dropdown readable all themes */
+@media(min-width:1024px){.rowMore{background:#fff!important}.rowMore>a{color:#33101c!important}.rowMore>a:hover{background:#c8102e!important;color:#fff!important}.rowMore>a.active{background:#c8102e!important;color:#fff!important}html[data-theme="dark"] .rowMore,html[data-theme="midnight"] .rowMore{background:#241019!important}html[data-theme="dark"] .rowMore>a,html[data-theme="midnight"] .rowMore>a{color:#fff!important}html[data-theme="dark"] .rowMore>a:hover,html[data-theme="midnight"] .rowMore>a:hover{background:#c8102e!important;color:#fff!important}}
 </style>
 </head>
 <body class="maintenance authChecking">
@@ -1403,6 +1409,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 <div class="field"><label for="urfA" data-i18n="fAreaThana">থানা / এলাকা</label><select id="urfA"><option value="" data-i18n="allAreas">সব এলাকা</option></select></div>
 <div class="field"><label for="urfH" data-i18n="fHospitalSearch">হাসপাতাল খুঁজুন</label><input id="urfH" type="search" data-i18n-ph="phHospitalSearch" placeholder="হাসপাতালের নাম লিখুন"></div>
 </div></div>
+<div id="reqLiveStats" class="reqLiveStats" aria-live="polite"></div>
 <div id="reqList" class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 <div id="reqDoneBox"></div>
 <div class="card" style="margin-top:28px">
@@ -2179,7 +2186,7 @@ const DEFAULT_FB_PAGE="https://www.facebook.com/share/1JHr4XCpnv/";
 const DEFAULT_FB_GROUP="https://www.facebook.com/groups/633423752150098/";
 const DEFAULT_CONTACT_PHONE="01576712871"; /* যোগাযোগের ডিফল্ট নম্বর (সভাপতি); অ্যাডমিন Settings-এ hotline/WhatsApp দিলে সেটাই দেখাবে */
 function fbUrl(v,fallback){try{const u=new URL(String(v||"").trim());return (u.protocol==="https:"&&/(^|\.)facebook\.com$/i.test(u.hostname))?u.href:fallback}catch(e){return fallback}}
-let S={},role=null,currentUser=null,authGateState="checking",ownProfile=null,profileCheckSeq=0,allDonors=[],allEvents=[],allRequests=[],eventFilter="all",statsCache={};
+let S={},role=null,currentUser=null,authGateState="checking",ownProfile=null,profileCheckSeq=0,allDonors=[],allEvents=[],allRequests=[],allAccepts=[],allMonthlyReports=[],eventFilter="all",statsCache={};
 
 /* ================= i18n ================= */
 const T={
@@ -2461,8 +2468,10 @@ Object.assign(T.bn,{profName:"নাম",profProfession:"পেশা",profCommi
 Object.assign(T.en,{profName:"Name",profProfession:"Profession",profCommitteeStyle:"Committee Style / Badge",profId:"ID",profAddressFull:"Address",mProfession:"Profession (Bangla, public)",mProfessionEn:"Profession (English, optional)",peProfession:"Profession",badgeStyleCommittee:"Red crown badge — Committee",badgeStyleMember:"Red badge — Verified member",badgeStyleBlue:"Blue badge — Verified member",badgeStyleNone:"No badge",profVisitorsAll:"All Profile Visitors",fHospAddr:"Full hospital / place address & description",phHospAddr:"Hospital address, ward/bed, how to reach — write in detail",reqAcceptBtn:"✅ I can donate (Accept)",reqAcceptDone:"✅ Accepted — the requester and staff will see your number and contact you.",reqAcceptFail:"Could not accept. Please try again.",reqAcceptPhone:"Enter your mobile number (for contact)",matchedUrgentT:"🔔 Urgent requests matching your group & area",matchedUrgentSub:"These requests match your blood group and division/district/thana, so they were sent to you. Accept if you can donate.",urgentAcceptsT:"✅ People who responded to my request",urgentAcceptsNone:"No one has responded yet.",blogAwareT:"Awareness Writing",repAuto:"Auto (approved & fulfilled requests)",repManual:"Manual entries",repFulfilled:"Fulfilled requests",repAutoNote:"Approved requests count automatically in monthly and yearly reports once fulfilled. Manual entries remain as before.",repManaged:"Blood Managed",repNoUpdate:"No Update Received",repHistoricalNote:"Official November 2026 monthly report added: 195 total requests, 72 managed, and 30 with no update."});
 Object.assign(T.bn,{navDeveloper:"ডেভেলপার",devPageH:"ওয়েবসাইট ডেভেলপার",devPageSub:"এই ওয়েবসাইটটি যিনি তৈরি ও পরিচালনা করেন",devName:"আল আমিন হাসান অনিক",devCreditShort:"Developed by আল আমিন হাসান অনিক",devSkills:"ওয়েব ডেভেলপার ও অ্যাপ ডেভেলপার",devAbout:"চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF)-এর এই ওয়েবসাইটটি তিনি তৈরি করেছেন এবং পরিচালনা করেন — রক্তদাতা খোঁজা, জরুরি আবেদন, কমিটি ও সদস্যদের তথ্য যেন সবার কাছে সহজে পৌঁছায়।",devPhone:"০১৮৯০-২৪৯৭৭৭"});
 Object.assign(T.en,{navDeveloper:"Developer",devPageH:"Website Developer",devPageSub:"The person who built and maintains this website",devName:"Al Amin Hasan Anik",devCreditShort:"Developed by Al Amin Hasan Anik",devSkills:"Web Developer & App Developer",devAbout:"He built and maintains this Chattogram Blood Foundation (CBF) website — so donor search, urgent requests, and committee and member information reach everyone easily.",devPhone:"01890-249777"});
-Object.assign(T.bn,{homeMonthlyT:"মাসিক হিসাব",homeReqTotal:"মোট রক্তের অনুরোধ",homeReqManaged:"সফলভাবে ব্যবস্থা করা হয়েছে",homeMonthlyNote:"হিসাব মাসিক রিপোর্ট থেকে আসে",svcFindT:"রক্তদাতা ও সদস্য খুঁজুন",svcFindD:"গ্রুপ ও এলাকা দিয়ে প্রস্তুত দাতা খুঁজুন।",svcReqT:"রক্তের অনুরোধ পাঠান",svcReqD:"রোগীর জন্য জরুরি বা নির্ধারিত রক্তের আবেদন দিন।",svcJoinT:"নতুন ডোনার / সদস্য হোন",svcJoinD:"স্বেচ্ছাসেবী হিসেবে যুক্ত হোন; তথ্য Google Sheet-এও থাকবে।",svcFindBtn:"খুঁজুন",svcReqBtn:"অনুরোধ দিন",svcJoinBtn:"আবেদন করুন",urgentSeeAll:"সব দেখুন →",urgentHelpBtn:"বিস্তারিত দেখুন ও সাহায্য করুন",timeLeftH:"বাকি {n} ঘণ্টা",profEditShort:"প্রোফাইল এডিট",profShareShort:"প্রোফাইল শেয়ার",photoCardShort:"ফটোকার্ড বানান",footFbPage:"ফেসবুক পেজ",footFbGroup:"ফেসবুক গ্রুপ"});
-Object.assign(T.en,{homeMonthlyT:"Monthly Summary",homeReqTotal:"Total blood requests",homeReqManaged:"Successfully managed",homeMonthlyNote:"Figures come from the monthly report",svcFindT:"Find Donors & Members",svcFindD:"Find ready donors by group and area.",svcReqT:"Send a Blood Request",svcReqD:"Post an urgent or scheduled request for a patient.",svcJoinT:"Become a Donor / Member",svcJoinD:"Join as a volunteer; your data is also saved to Google Sheet.",svcFindBtn:"Search",svcReqBtn:"Request",svcJoinBtn:"Apply",urgentSeeAll:"See all →",urgentHelpBtn:"View details & help",timeLeftH:"{n} hours left",profEditShort:"Edit Profile",profShareShort:"Share Profile",photoCardShort:"Make Photocard",footFbPage:"Facebook Page",footFbGroup:"Facebook Group"});
+Object.assign(T.bn,{mrTitle:"মাসিক রিপোর্ট ম্যানুয়ালি যোগ / এডিট",mrNote:"মাস, সাল, মোট অনুরোধ, ব্যবস্থা করা ও আপডেট নেই বসান। Save করলেই home-এর মাসিক হিসাব ও selector live update হবে। একই মাস আবার save করলে আগেরটা edit হবে, duplicate হবে না।",mrTotal:"মোট অনুরোধ",mrManaged:"ব্যবস্থা করা হয়েছে",mrNoUpdate:"আপডেট নেই / দেওয়া যায়নি",mrSave:"মাসিক রিপোর্ট Save করুন",mrSaved:"✅ মাসিক রিপোর্ট save হয়েছে, home-এ live update হয়েছে।",mrBad:"সঠিক মাস ও সংখ্যা দিন। ব্যবস্থা+আপডেট নেই মোটের বেশি হতে পারবে না।",mrList:"Save করা মাসিক রিপোর্ট",mrNone:"এখনো কোনো manual মাসিক রিপোর্ট নেই।",homeMonthlyT:"মাসিক হিসাব",homeReqTotal:"মোট রক্তের অনুরোধ",homeReqManaged:"সফলভাবে ব্যবস্থা করা হয়েছে",homeMonthlyNote:"হিসাব মাসিক রিপোর্ট থেকে আসে",homeMonthPick:"আগের মাসের হিসাব দেখুন",evShowMore:"আরও আগের পোস্ট দেখুন",evShowAll:"সব পোস্ট দেখুন",evShowing:"{shown}/{total}টি পোস্ট দেখানো হচ্ছে",svcFindT:"রক্তদাতা ও সদস্য খুঁজুন",svcFindD:"গ্রুপ ও এলাকা দিয়ে প্রস্তুত দাতা খুঁজুন।",svcReqT:"রক্তের অনুরোধ পাঠান",svcReqD:"রোগীর জন্য জরুরি বা নির্ধারিত রক্তের আবেদন দিন।",svcJoinT:"নতুন ডোনার / সদস্য হোন",svcJoinD:"স্বেচ্ছাসেবী হিসেবে যুক্ত হোন; তথ্য Google Sheet-এও থাকবে।",svcFindBtn:"খুঁজুন",svcReqBtn:"অনুরোধ দিন",svcJoinBtn:"আবেদন করুন",urgentSeeAll:"সব দেখুন →",urgentHelpBtn:"বিস্তারিত দেখুন ও সাহায্য করুন",timeLeftH:"বাকি {n} ঘণ্টা",profEditShort:"প্রোফাইল এডিট",profShareShort:"প্রোফাইল শেয়ার",photoCardShort:"ফটোকার্ড বানান",footFbPage:"ফেসবুক পেজ",footFbGroup:"ফেসবুক গ্রুপ"});
+Object.assign(T.en,{mrTitle:"Add / Edit Monthly Report Manually",mrNote:"Enter month, year, total requests, managed and no-update. Saving updates the home monthly summary and selector live. Saving the same month again edits it, no duplicate.",mrTotal:"Total requests",mrManaged:"Managed",mrNoUpdate:"No update / not given",mrSave:"Save Monthly Report",mrSaved:"✅ Monthly report saved and home updated live.",mrBad:"Enter a valid month and numbers. Managed + no-update cannot exceed total.",mrList:"Saved Monthly Reports",mrNone:"No manual monthly report yet.",homeMonthlyT:"Monthly Summary",homeReqTotal:"Total blood requests",homeReqManaged:"Successfully managed",homeMonthlyNote:"Figures come from the monthly report",homeMonthPick:"View a previous month",evShowMore:"Show older posts",evShowAll:"Show all posts",evShowing:"Showing {shown} of {total} posts",svcFindT:"Find Donors & Members",svcFindD:"Find ready donors by group and area.",svcReqT:"Send a Blood Request",svcReqD:"Post an urgent or scheduled request for a patient.",svcJoinT:"Become a Donor / Member",svcJoinD:"Join as a volunteer; your data is also saved to Google Sheet.",svcFindBtn:"Search",svcReqBtn:"Request",svcJoinBtn:"Apply",urgentSeeAll:"See all →",urgentHelpBtn:"View details & help",timeLeftH:"{n} hours left",profEditShort:"Edit Profile",profShareShort:"Share Profile",photoCardShort:"Make Photocard",footFbPage:"Facebook Page",footFbGroup:"Facebook Group"});
+Object.assign(T.bn,{liveReqStatsT:"লাইভ হিসাব",statApproved:"অনুমোদিত আবেদন",statNotGiven:"দেওয়া যায়নি / আপডেট নেই",statPct:"সফলতার হার",respAccepted:"{n} জন Accept করেছেন",respNone:"এখনো কেউ Accept করেননি",respMore:"আরও {n} জন",liveAutoNote:"নতুন Accept/অনুমোদন হলেই তালিকা ও হিসাব নিজে নিজে update হবে (live)।"});
+Object.assign(T.en,{liveReqStatsT:"Live Summary",statApproved:"Approved requests",statNotGiven:"Not given / no update",statPct:"Success rate",respAccepted:"{n} accepted",respNone:"No one has accepted yet",respMore:"{n} more",liveAutoNote:"The list and figures update automatically (live) when someone accepts or a request is approved."});
 Object.assign(T.bn,{pcLayout:"কার্ডের ধরন বেছে নিন",pcLayoutId:"🪪 আইডি স্টাইল",pcLayoutPremium:"✨ প্রিমিয়াম শেয়ার",bcPromoNote:"প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।",bcPromoCard:"প্রচার কার্ড · অফিসিয়াল সদস্য কার্ড নয়",phoneIdxBackfill:"পুরনো সদস্যদের phoneIndex তৈরি করুন",phoneIdxDone:"{n} জনের phoneIndex তৈরি হয়েছে।",phoneIdxNone:"সব সদস্যের phoneIndex আগেই আছে।",repOther:"অন্যান্য / হিসাব বাকি"});
 Object.assign(T.en,{pcLayout:"Choose card style",pcLayoutId:"🪪 ID Style",pcLayoutPremium:"✨ Premium Share",bcPromoNote:"Promotional card — this is NOT an official verified member card. The official card is available from your profile only after verification and approval.",bcPromoCard:"Promotional card · Not an official member card",phoneIdxBackfill:"Create phoneIndex for existing members",phoneIdxDone:"phoneIndex created for {n} member(s).",phoneIdxNone:"All members already have a phoneIndex.",repOther:"Other / unaccounted"});
 Object.assign(T.bn,{gateSub:"ওয়েবসাইটে ঢুকতে প্রথমে লগইন করুন। লগইনের পর আপনার প্রোফাইল ও অনন্য আইডি তৈরি হবে।",gateEmailOtp:"ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)",gateRegH:"আপনার প্রোফাইল তৈরি করুন",gateRegSub:"তথ্যগুলো দিন ও সম্মতি দিন — প্রোফাইল ও অনন্য ভলান্টিয়ার আইডি অটো তৈরি হয়ে যাবে।",gateCreate:"প্রোফাইল ও আইডি তৈরি করুন",gateChecking:"লগইন যাচাই হচ্ছে…",gateNeedGoogle:"নতুন প্রোফাইল ও আইডি তৈরি করতে Google দিয়ে লগইন করুন।",gateCreated:"✅ প্রোফাইল তৈরি হয়েছে। আপনার আইডি: {id}",gatePending:"যাচাই বাকি — স্টাফ অনুমোদনের পর তালিকায় দেখা যাবে",gateNeedAll:"নাম, ফোন, রক্তের গ্রুপ, লিঙ্গ ও বিভাগ/জেলা/উপজেলা দিন।",gateFail:"প্রোফাইল তৈরি করা যায়নি। আবার চেষ্টা করুন।"});
@@ -2725,8 +2734,15 @@ function stopCounterListeners(){
 }
 function renderStats(animate=true){
  const set=(id,v)=>{const el=$(id);if(!el)return;if(animate)animateNum(el,v);else el.textContent=num(v)};
- set("stDonors",statsCache.donors);set("stDonations",statsCache.donations);
- set("aboutDonors",statsCache.donors);set("aboutDonations",statsCache.donations);
+ /* 22.8.9: never show 0 when data exists — donations include official
+    historical managed (Nov 2026: 72); donors include committee. */
+ const histManaged=(typeof HISTORICAL_REPORTS!=="undefined"?HISTORICAL_REPORTS:[]).reduce((a,h)=>a+(Number(h.managed)||0),0);
+ const teamN=(typeof allTeam!=="undefined"&&allTeam.length)?allTeam.length:16;
+ const donVal=Math.max(Number(statsCache.donations)||0,histManaged);
+ const donorVal=Math.max(Number(statsCache.donors)||0,(typeof allDonors!=="undefined"?allDonors.length:0));
+ const donorShown=donorVal>0?donorVal+teamN:teamN;
+ set("stDonors",donorShown);set("stDonations",donVal);
+ set("aboutDonors",donorShown);set("aboutDonations",donVal);
  renderVisitorStats();
 }
 async function loadStats(){
@@ -2739,6 +2755,8 @@ async function loadStats(){
  }catch(e){try{donations=(await getDocs(collection(db,"donations"))).size}catch(e2){donations=0}}
  const baseline=Number(S.baselineDonations)||0;
  if(typeof donations==="number")donations+=baseline;
+ const histManaged=(typeof HISTORICAL_REPORTS!=="undefined"?HISTORICAL_REPORTS:[]).reduce((a,h)=>a+(Number(h.managed)||0),0);
+ if(typeof donations!=="number"||donations<histManaged)donations=Math.max(Number(donations)||0,histManaged);
  statsCache.donors=donors;statsCache.donations=donations;renderStats(true);
  if(window.requestIdleCallback)requestIdleCallback(()=>initPresence(),{timeout:4000});else setTimeout(initPresence,2500);
 }
@@ -2876,9 +2894,47 @@ $("scompat").onchange=renderDonors;
 $("clearSearch").onclick=()=>{$("sq").value="";["sg","sv","savail","stype"].forEach(id=>$(id).value="");fillDistricts("sv","sd",true);$("sd").value="";fillUpazilas();$("su").value="";$("scompat").checked=false;renderDonors()};
 
 /* ================= Urgent requests ================= */
-async function loadRequests(){
- try{const sn=await getDocs(query(collection(db,"requests"),where("approved","==",true),limit(200)));allRequests=sn.docs.map(d=>({id:d.id,...d.data()}))}catch(e){allRequests=[]}
+/* 22.8.9: live auto listing — onSnapshot on approved requests and on
+   public responder summaries (name/group/area only, NO phone/email).
+   Private urgentAccepts (with phone) stays requester+staff only. */
+let _reqUnsub=null,_accUnsub=null,_liveUid="",_adminReqTimer=null;
+function acceptsFor(id){return (allAccepts||[]).filter(a=>a.requestId===id).sort((a,b)=>(a.at||0)-(b.at||0))}
+function reqStatsCalc(list){
+ const total=list.length;
+ const managed=list.filter(r=>r.status==="awaiting-verification"||r.status==="completed"||(r.closed===true&&r.viaCbf===true)).length;
+ const notGiven=list.filter(r=>{const st=reqState(r);return st==="expired"||st==="closed"}).length;
+ const open=list.filter(r=>reqState(r)==="open").length;
+ return{total,approved:total,managed,notGiven,open,pct:total?Math.round(managed/total*1000)/10:0}}
+function renderReqLiveStats(){
+ const box=$("reqLiveStats");if(!box)return;
+ const st=reqStatsCalc(allRequests||[]);
+ const cell=(v,l)=>`<div class="stat"><b>${num(v)}</b><span>${l}</span></div>`;
+ box.innerHTML=cell(st.total,t("homeReqTotal"))+cell(st.approved,t("statApproved"))
+  +cell(st.managed,t("homeReqManaged"))+cell(st.notGiven,t("statNotGiven"))
+  +`<div class="stat"><b>${num(st.pct)}%</b><span>${t("statPct")}</span></div>`;
+}
+function stopReqLive(){[_reqUnsub,_accUnsub].forEach(u=>{try{if(u)u()}catch(e){}});_reqUnsub=_accUnsub=null;_liveUid=""}
+function _liveRefresh(){
  renderRequests();renderMyUrgent();
+ if(typeof role!=="undefined"&&role&&typeof adminCurrentTab!=="undefined"&&adminCurrentTab==="reqs"&&currentRoute==="admin"){
+  clearTimeout(_adminReqTimer);_adminReqTimer=setTimeout(()=>{try{adminTab("reqs")}catch(e){}},900)}
+ if(currentRoute==="myrequests"){clearTimeout(_adminReqTimer);_adminReqTimer=setTimeout(()=>{try{renderMyRequests()}catch(e){}},900)}
+}
+async function loadRequests(){
+ if(!currentUser){renderRequests();renderMyUrgent();return}
+ if(_liveUid===currentUser.uid&&_reqUnsub){renderRequests();return}
+ stopReqLive();_liveUid=currentUser.uid;
+ try{
+  _reqUnsub=onSnapshot(query(collection(db,"requests"),where("approved","==",true),limit(200)),
+   sn=>{allRequests=sn.docs.map(d=>({id:d.id,...d.data()}));_liveRefresh()},
+   async()=>{try{const sn=await getDocs(query(collection(db,"requests"),where("approved","==",true),limit(200)));allRequests=sn.docs.map(d=>({id:d.id,...d.data()}))}catch(e){allRequests=[]}renderRequests();renderMyUrgent()});
+  _accUnsub=onSnapshot(query(collection(db,"urgentAcceptPublic"),limit(500)),
+   sn=>{allAccepts=sn.docs.map(d=>({id:d.id,...d.data()}));_liveRefresh()},
+   ()=>{allAccepts=[];renderRequests()});
+ }catch(e){
+  try{const sn=await getDocs(query(collection(db,"requests"),where("approved","==",true),limit(200)));allRequests=sn.docs.map(d=>({id:d.id,...d.data()}))}catch(e2){allRequests=[]}
+  renderRequests();renderMyUrgent();
+ }
 }
 const URG_RANK={critical:0,today:1,planned:2};
 function reqState(r){
@@ -2912,7 +2968,8 @@ function reqCard(r,withClose){
   :st==="done"?`<span class="badge green">${t("reqGot")}</span>`:`<span class="badge">${t("reqExpired")}</span>`;
  if(compactHome){const base=r.deadline?new Date(r.deadline).getTime():((r.createdAt&&r.createdAt.seconds)?r.createdAt.seconds*1000:NaN);
   const hrs=isNaN(base)?"":Math.max(0,Math.ceil((base+72*3600000-Date.now())/3600000));
-  return `<div class="card hover homeReqCard"><p class="hrLine"><span class="dGroup">${esc(r.group)}</span> ${urgBadge}${hrs!==""?` <span class="badge amber">⏰ ${t("timeLeftH",{n:num(hrs)})}</span>`:""}</p>
+  const accN=acceptsFor(r.id).length;
+  return `<div class="card hover homeReqCard"><p class="hrLine"><span class="dGroup">${esc(r.group)}</span> ${urgBadge}${hrs!==""?` <span class="badge amber">⏰ ${t("timeLeftH",{n:num(hrs)})}</span>`:""}${accN?` <span class="badge green">✅ ${t("respAccepted",{n:num(accN)})}</span>`:""}</p>
   <p class="hrLine">🏥 ${esc(r.hospital||"")} · ${t("bagsNeeded",{n:num(r.bags||1)})}</p>
   <p class="hrLine">${st==="open"&&r.contact?` <a class="btn green sm" href="tel:${esc(String(r.contact).replace(/[^\d+]/g,""))}">📞 ${t("callNow")}</a>`:""}</p></div>`}
  return `<div class="card hover${st!=="open"?" reqDoneCard":""}">
@@ -2923,6 +2980,9 @@ function reqCard(r,withClose){
   ${r.address?`<p class="muted">🧭 ${esc(r.address)}</p>`:""}
   ${st==="open"&&r.contact?`<a class="btn sm" href="tel:${esc(String(r.contact).replace(/[^\d+]/g,""))}">📞 ${t("callNow")} ${esc(num(r.contact))}</a>`:""}
   ${st==="open"?` <button type="button" class="btn green sm" data-req-accept="${esc(r.id)}">${t("reqAcceptBtn")}</button>`:""}
+  ${(()=>{const acc=acceptsFor(r.id);if(!acc.length)return st==="open"?`<p class="muted small respBox">${t("respNone")}</p>`:"";
+   const chips=acc.slice(0,6).map(a=>`<span class="respChip">✅ ${esc(a.name||"")}${a.group?` · ${esc(a.group)}`:""}${[a.upazila,a.area,a.district?place(a.district):""].filter(Boolean).length?` · 📍 ${esc([...new Set([a.upazila,a.area,a.district?place(a.district):""].filter(Boolean))].join(", "))}`:""}</span>`).join("");
+   return `<div class="respBox"><span class="badge green">✅ ${t("respAccepted",{n:num(acc.length)})}</span><div class="respChips">${chips}${acc.length>6?`<span class="respChip">${t("respMore",{n:num(acc.length-6)})}</span>`:""}</div></div>`})()}
   <div class="shareRow"><button type="button" class="btn ghost sm" data-share-req="${esc(r.id)}">${t("share")}</button>
   <a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t("urgentShareText",{group:r.group,bags:num(r.bags||1),hospital:r.hospital||"",contact:r.contact||""})+" "+siteLink("#/urgent"))}">${t("waShare")}</a>
   <button type="button" class="btn ghost sm reportBtn" data-report="request:${esc(r.id)}:${esc(r.group)} · ${esc(r.hospital||"")}">🚩 ${t("reportT")}</button></div>
@@ -2938,27 +2998,39 @@ const HISTORICAL_REPORTS=[{month:"2026-11",totalRequests:195,managed:72,noUpdate
    fulfilled (awaiting-verification/completed/via-CBF closed) in that
    month + historical managed for the same month. No manual-monthly
    donations are added here, so the November 72 cannot double-count. */
+let homeMonthSel="";
+function effectiveMonthlyReports(){const map={};(typeof HISTORICAL_REPORTS!=="undefined"?HISTORICAL_REPORTS:[]).forEach(h=>map[h.month]={...h});(allMonthlyReports||[]).forEach(h=>{if(h.month)map[h.month]={month:h.month,totalRequests:+h.totalRequests||0,managed:+h.managed||0,noUpdate:+h.noUpdate||0}});return Object.values(map).sort((a,b)=>a.month.localeCompare(b.month))}
+let _mrUnsub=null;
+function loadMonthlyReports(){try{if(_mrUnsub)_mrUnsub();_mrUnsub=onSnapshot(collection(db,"monthlyReports"),sn=>{allMonthlyReports=sn.docs.map(d=>({id:d.id,...d.data()}));renderHomeMonthly()},()=>{})}catch(e){}}
 function renderHomeMonthly(){
  const box=$("homeMonthly");if(!box)return;
- const hist=(typeof HISTORICAL_REPORTS!=="undefined"?HISTORICAL_REPORTS:[]);
+ const hist=effectiveMonthlyReports();
  const monthOf=v=>{const d=v&&v.seconds?new Date(v.seconds*1000):v?new Date(v):null;return d&&!isNaN(d)?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"):""};
  const months=new Set(hist.map(h=>h.month));
  (allRequests||[]).forEach(r=>{const m=monthOf(r.createdAt);if(m)months.add(m)});
  const cur=new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0");
  const sorted=[...months].filter(m=>m<=cur).sort();
- const month=sorted.length?sorted[sorted.length-1]:cur;
+ const month=(homeMonthSel&&sorted.includes(homeMonthSel))?homeMonthSel:(sorted.length?sorted[sorted.length-1]:cur);
  const h=hist.find(x=>x.month===month);
  const inMonth=(allRequests||[]).filter(r=>monthOf(r.createdAt)===month);
  const total=inMonth.length+(h?h.totalRequests:0);
  const managed=inMonth.filter(r=>r.status==="awaiting-verification"||r.status==="completed"||(r.closed===true&&r.viaCbf===true)).length+(h?h.managed:0);
+ const notGiven=inMonth.filter(r=>{const st=reqState(r);return st==="expired"||st==="closed"}).length+(h?(h.noUpdate||0):0);
+ const pct=total?Math.round(managed/total*1000)/10:0;
  const label=new Date(month+"-02T00:00:00").toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{month:"long",year:"numeric"});
- box.innerHTML=`<h3>📊 ${t("homeMonthlyT")} · ${esc(num(label))}</h3>
+ const opts=sorted.slice().reverse().map(m=>`<option value="${m}"${m===month?" selected":""}>${esc(num(new Date(m+"-02T00:00:00").toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{month:"long",year:"numeric"})))}</option>`).join("");
+ box.innerHTML=`<div class="homeMonthlyHead"><h3>📊 ${t("homeMonthlyT")} · ${esc(num(label))}</h3>
+ <select id="homeMonthSel" class="homeMonthSel" aria-label="${t("homeMonthPick")}" title="${t("homeMonthPick")}">${opts}</select></div>
  <div class="homeMonthlyGrid"><div class="stat"><b>${num(total)}</b><span>${t("homeReqTotal")}</span></div>
- <div class="stat"><b>${num(managed)}</b><span>${t("homeReqManaged")}</span></div></div>
- <p class="muted small">${t("homeMonthlyNote")}</p>`;
+ <div class="stat"><b>${num(managed)}</b><span>${t("homeReqManaged")}</span></div>
+ <div class="stat"><b>${num(notGiven)}</b><span>${t("statNotGiven")}</span></div>
+ <div class="stat"><b>${num(pct)}%</b><span>${t("statPct")}</span></div></div>
+ <div class="homePctBar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(100,pct)}%"></i></div>
+ <p class="muted small">${t("homeMonthlyNote")} · ${t("liveAutoNote")}</p>`;
+ const sel=$("homeMonthSel");if(sel)sel.onchange=()=>{homeMonthSel=sel.value;renderHomeMonthly()};
 }
 function renderRequests(){
- fillReqAreas();
+ fillReqAreas();renderReqLiveStats();
  const empty=`<div class="empty">${emptySvg}${t("noRequests")}</div>`;
  const open=reqSorted(allRequests.filter(r=>reqState(r)==="open"));
  const done=reqSorted(allRequests.filter(r=>reqState(r)!=="open")).slice(0,12);
@@ -3035,6 +3107,12 @@ function bindReqAccept(root){
      group:String(me.group||"").slice(0,5),reqGroup:r.group||"",hospital:String(r.hospital||"").slice(0,200),
      requesterEmail:String(r.requesterEmail||"").toLowerCase().slice(0,120),
      status:"accepted",at:Date.now(),createdAt:serverTimestamp()});
+    try{await setDoc(doc(db,"urgentAcceptPublic",r.id+"__"+currentUser.uid),{
+     requestId:r.id,uid:currentUser.uid,
+     name:String(me.name||socialName()||"").slice(0,120),group:String(me.group||"").slice(0,5),
+     division:String(me.division||"").slice(0,40),district:String(me.district||"").slice(0,60),
+     upazila:String(me.upazila||"").slice(0,80),area:String(me.area||"").slice(0,80),
+     status:"accepted",at:Date.now(),createdAt:serverTimestamp()})}catch(e){}
     toast(t("reqAcceptDone"))}
    catch(e){b.disabled=false;toast(t("reqAcceptFail"),true)}}})}
 async function renderMatchedUrgent(){
@@ -4486,7 +4564,7 @@ function renderMemberPostForms(){
 
 /* ================= Events (Facebook-style posts) ================= */
 async function loadEvents(){
- try{const sn=await getDocs(query(collection(db,"events"),limit(100)));allEvents=sn.docs.map(d=>({id:d.id,...d.data()})).filter(e=>!e.status||e.status==="approved");_eventsLoaded=true}catch(e){allEvents=[]}
+ try{const sn=await getDocs(query(collection(db,"events"),limit(500)));allEvents=sn.docs.map(d=>({id:d.id,...d.data()})).filter(e=>!e.status||e.status==="approved");_eventsLoaded=true}catch(e){allEvents=[]}
  renderEvents();renderBlog();loadPostSocial();
  if(currentRoute==="profile")renderProfile();
 }
@@ -4495,11 +4573,13 @@ function eventImages(e){
  const list=[...arr,...(e.image?[e.image]:[])].map(safeImg).filter(Boolean);
  return [...new Set(list)].slice(0,10)}
 const captionHtml=str=>esc(str).replace(/(^|\s)#([^\s#]{1,60})/g,'$1<span class="hashTag">#$2</span>');
+let eventShown=10;
 function renderEvents(){
  const today=new Date().toISOString().slice(0,10);
  const list=visibleEvents().filter(e=>eventFilter==="all"||(eventFilter==="upcoming"?(e.date||"")>=today:(e.date||"")<today))
   .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0)));
- $("eventList").innerHTML=list.length?list.map(e=>{
+ const shownList=list.slice(0,eventShown);
+ $("eventList").innerHTML=list.length?shownList.map(e=>{
   const imgs=eventImages(e),title=loc(e,"title"),cap=loc(e,"desc");
   const meta=[fmtDate(e.date)].filter(Boolean).join(" · ");
   const gallery=imgs.length?`<div class="fbGallery n${Math.min(imgs.length,4)}">${imgs.map((src,i)=>
@@ -4518,13 +4598,18 @@ function renderEvents(){
    ${postSocialHtml(e.id,`<button type="button" data-share-event="${esc(e.id)}">↗ ${t("share")}</button><a href="${esc(fbUrl(S.fbPage,DEFAULT_FB_PAGE))}" target="_blank" rel="noopener">f ${t("fbPageLbl")}</a>`)}
   </article>`}).join("")
  :`<div class="empty"><span class="ic">📅</span>${t("noEvents")}</div>`;
+ if(list.length>shownList.length){const row=document.createElement("div");row.className="eventMoreRow";
+  row.innerHTML=`<span class="muted small">${t("evShowing",{shown:num(shownList.length),total:num(list.length)})}</span><button type="button" class="btn ghost sm" id="evMoreBtn">${t("evShowMore")}</button><button type="button" class="btn ghost sm" id="evAllBtn">${t("evShowAll")}</button>`;
+  $("eventList").appendChild(row);
+  $("evMoreBtn").onclick=()=>{eventShown+=10;renderEvents()};
+  $("evAllBtn").onclick=()=>{eventShown=list.length;renderEvents()};}
  $("eventList").querySelectorAll("[data-share-event]").forEach(b=>b.onclick=()=>{
   const e=allEvents.find(y=>y.id===b.dataset.shareEvent);if(!e)return;
   shareText(t("evShareText",{title:loc(e,"title")})+(loc(e,"desc")?"\n"+loc(e,"desc").slice(0,300):""),"#/events")});
  refreshSocial();
  renderNoticeBanner();checkAnnounceNotifications();
 }
-$("eventTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{eventFilter=b.dataset.ev;$("eventTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderEvents()});
+$("eventTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{eventFilter=b.dataset.ev;eventShown=10;$("eventTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderEvents()});
 
 
 /* ===== v71: home search + blood card / thalassemia / volunteers /
@@ -4882,7 +4967,7 @@ $("loginPhone").addEventListener("keydown",e=>{if(e.key==="Enter")sendPhoneOtp()
 $("phoneOtpCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyPhoneOtp()});
 $("phoneOtpCode").addEventListener("input",e=>{e.target.value=enDigits(e.target.value).replace(/\D/g,"").slice(0,6)});
 
-const doLogout=async()=>{authGateState="checking";ownProfile=null;applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();adminCurrentTab="donors";otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
+const doLogout=async()=>{authGateState="checking";ownProfile=null;applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();try{stopReqLive()}catch(e){}adminCurrentTab="donors";otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
 $("logoutBtn").onclick=doLogout;$("headLogoutBtn").onclick=doLogout;$("mobileLogoutBtn").onclick=doLogout;
 let authSeq=0;
 async function resolveStaffRole(u){
@@ -5049,7 +5134,7 @@ onAuthStateChanged(auth,async u=>{
  if(role){startCounterListeners();buildAdminTabs()}else stopCounterListeners();
  if(u)logLoginToSheet(u.email||storedMemberEmail()||(u.phoneNumber?normPhone(u.phoneNumber):""),u.isAnonymous?"email-otp":(u.phoneNumber&&!u.email?"phone":"google"));
  try{refreshSocial()}catch(e){}try{renderMemberPostForms();refreshDonorRequestBadge()}catch(e){}
- if(u){try{await Promise.allSettled([loadSettings(),loadStats(),loadTeam(),loadBloodBanks()])}catch(e){}}
+ if(u){try{await Promise.allSettled([loadSettings(),loadStats(),loadTeam(),loadBloodBanks()])}catch(e){}loadRequests();loadMonthlyReports()}else stopReqLive();
  const wasJustLoggedIn=justLoggedIn;justLoggedIn=false;
  await checkProfileGate(u);
  if(seq!==authSeq)return;
@@ -5792,6 +5877,13 @@ async function renderReport(){
  <div class="field"><label>${t("countLbl")}</label><input id="mmCount" type="number" min="1" max="10000" step="1" inputmode="numeric"></div>
  <div class="field"><label>${t("fGroup")}</label><select id="mmGroup"><option value="">${t("allGroups")}</option>${GROUPS.map(g=>`<option>${g}</option>`).join("")}</select></div></div>
  <p style="margin-top:14px"><button type="button" class="btn sm" id="maddMonthly">${t("addMonthly")}</button></p></div>
+ <h3 style="margin-top:22px">${t("mrTitle")}</h3><p class="muted small">${t("mrNote")}</p><div class="row">
+ <div class="field"><label>${t("monthLbl")}</label><input id="mrMonth" type="month"></div>
+ <div class="field"><label>${t("mrTotal")}</label><input id="mrTotal" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
+ <div class="field"><label>${t("mrManaged")}</label><input id="mrManaged" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
+ <div class="field"><label>${t("mrNoUpdate")}</label><input id="mrNoUpdate" type="number" min="0" max="100000" step="1" inputmode="numeric"></div></div>
+ <p style="margin-top:14px"><button type="button" class="btn sm" id="mrSave">${t("mrSave")}</button></p>
+ <div id="mrList"></div>
  <div class="tabs" id="periodTabs">
  <button type="button" data-p="month">${t("monthly")}</button>
  <button type="button" data-p="year">${t("yearly")}</button>
@@ -5820,6 +5912,17 @@ async function renderReport(){
   }catch(e){toast(t("loadFail"),true)}
   $("maddMonthly").disabled=false;
  };
+ const renderMrList=()=>{const el=$("mrList");if(!el)return;const list=effectiveMonthlyReports().slice().reverse();el.innerHTML=`<p><b>${t("mrList")}</b></p>`+(list.length?list.map(h=>`<p class="small">${esc(num(h.month))} · ${t("mrTotal")}: ${num(h.totalRequests)} · ${t("mrManaged")}: ${num(h.managed)} · ${t("mrNoUpdate")}: ${num(h.noUpdate||0)} <button type="button" class="btn ghost sm" data-mredit="${esc(h.month)}">${t("edit")}</button></p>`).join(""):`<p class="muted small">${t("mrNone")}</p>`);
+  el.querySelectorAll("[data-mredit]").forEach(b=>b.onclick=()=>{const h=effectiveMonthlyReports().find(x=>x.month===b.dataset.mredit);if(!h)return;$("mrMonth").value=h.month;$("mrTotal").value=h.totalRequests;$("mrManaged").value=h.managed;$("mrNoUpdate").value=h.noUpdate||0;window.scrollTo({top:0,behavior:"smooth"})})};
+ renderMrList();
+ $("mrSave").onclick=async()=>{const month=val("mrMonth"),total=parseInt(enDigits(val("mrTotal")),10),managed=parseInt(enDigits(val("mrManaged")),10),noUpdate=parseInt(enDigits(val("mrNoUpdate"))||"0",10);
+  if(!/^\d{4}-\d{2}$/.test(month)||month>curMonth||!(total>=0&&total<=100000)||!(managed>=0)||!(noUpdate>=0)||managed+noUpdate>total){toast(t("mrBad"),true);return}
+  $("mrSave").disabled=true;
+  try{await setDoc(doc(db,"monthlyReports",month),{month,totalRequests:total,managed,noUpdate,by:currentUser.email||storedMemberEmail(),updatedAt:serverTimestamp()});
+   const ex=allMonthlyReports.find(x=>x.month===month);if(ex)Object.assign(ex,{totalRequests:total,managed,noUpdate});else allMonthlyReports.push({id:month,month,totalRequests:total,managed,noUpdate});
+   homeMonthSel=month;renderHomeMonthly();renderMrList();reportCache=null;reportPeriod="month";$("reportMonth").value=month;drawReport();logAdmin("monthly-report",month,total+"/"+managed+"/"+noUpdate);toast(t("mrSaved"));
+  }catch(e){toast(t("loadFail"),true)}
+  $("mrSave").disabled=false};
  $("periodTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{reportPeriod=b.dataset.p;drawReport()});
  $("reportMonth").onchange=drawReport;
  $("certMake").onclick=makeCertificate;
@@ -5849,7 +5952,7 @@ async function drawReport(){
  const autoDon=fulfilledAll.filter(r=>!recordedReqIds.has(r.id))
   .map(r=>({id:r.id,date:r.closedAt?new Date(r.closedAt).toISOString().slice(0,10):(r.deadline||"").slice(0,10),
    createdAt:r.createdAt,group:r.group||"",area:r.hospital||"",donorName:"",source:"auto-request",count:1}));
- const histReports=HISTORICAL_REPORTS.filter(h=>reportPeriod==="year"?h.month.startsWith(selY+"-"):h.month===selY+"-"+String(selM).padStart(2,"0"));
+ const histReports=effectiveMonthlyReports().filter(h=>reportPeriod==="year"?h.month.startsWith(selY+"-"):h.month===selY+"-"+String(selM).padStart(2,"0"));
  const histTotal=histReports.reduce((sum,h)=>sum+h.totalRequests,0);
  const histManaged=histReports.reduce((sum,h)=>sum+h.managed,0);
  const histNoUpdate=histReports.reduce((sum,h)=>sum+h.noUpdate,0);
@@ -5928,7 +6031,7 @@ document.addEventListener("click",e=>{const m=$("msgMenu");if(!m.hidden&&!e.targ
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("msgMenu").hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
 /* ================= Init ================= */
 applyLang();
-(async()=>{await loadSettings();loadStats();loadDonors();loadRequests();loadTeam();loadEvents();loadBloodBanks()})();
+(async()=>{await loadSettings();loadStats();loadDonors();loadRequests();loadTeam();loadEvents();loadBloodBanks();loadMonthlyReports()})();
 </script>
 <script>
 /* v86: winter snowfall — lightweight: few flakes, ~30fps, DPR 1,
