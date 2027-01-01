@@ -1468,6 +1468,7 @@ button,a{touch-action:manipulation}
 .peCoreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px}
 .peCoreGrid div{min-width:0}.peCoreGrid b{display:block;font-size:.78rem;opacity:.68}
 .peCoreGrid span{display:block;font-weight:800;overflow-wrap:anywhere}
+/* Version 22.8.44: profile after login instant — committee alias/local match first, all profile lookups parallel first-positive capped, cached profile enters immediately, NO loading/delay text on splash (logo+spinner only), settings not blocking entry, one quick retry only. */
 /* Version 22.8.43: max-fast free (preconnect/modulepreload, async font, idle captcha/snow, gate zero heavy reads, route-lazy bloodbanks, smaller limits, image compress, _headers cache) */
 /* Version 22.8.42: profile instant cached/skeleton, no loading text */
 .profSkel{display:grid;gap:16px}.profSkel .skel{min-height:110px}.profSkel .skel:first-child{min-height:280px}
@@ -2130,14 +2131,14 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <p class="row"><button type="button" class="btn sm" id="drSubmit" data-i18n="drSend">অনুরোধ পাঠান</button>
 <button type="button" class="btn ghost sm" id="drCancel" data-i18n="cancel">বাতিল</button></p>
 </div></div>
-<div id="enterSplash" role="status" aria-live="polite"><div class="enterCard"><img src="logo.jpg" alt="CBF logo" width="72" height="72"><div class="gateSpinner" aria-hidden="true"></div><p data-i18n="gateChecking">লগইন যাচাই হচ্ছে…</p><p id="enterMsg" class="msg" hidden></p><button type="button" class="btn sm" id="enterRetry" hidden>↻</button></div></div>
+<div id="enterSplash" role="status" aria-label="CBF"><div class="enterCard"><img src="logo.jpg" alt="CBF logo" width="72" height="72"><div class="gateSpinner" aria-hidden="true"></div><p id="enterMsg" class="msg" hidden></p><button type="button" class="btn sm" id="enterRetry" hidden>↻</button></div></div>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
 <button class="pillBtn gateLang" id="gateLangBtn" type="button">EN</button>
 <div class="gateCard">
 <img class="gateLogo" src="logo.jpg" alt="CBF logo" width="92" height="92">
 <h1 id="gateTitle" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 <p class="gateSlogan" data-i18n="slogan">রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ</p>
-<div id="gateCheckingPane" role="status" aria-live="polite"><div class="gateSpinner" aria-hidden="true"></div><p class="msg" data-i18n="gateChecking">লগইন যাচাই হচ্ছে…</p></div>
+<div id="gateCheckingPane" role="status" aria-label="CBF"><div class="gateSpinner" aria-hidden="true"></div></div>
 <div id="gateLoginPane">
 <p class="msg" id="gateMsg" role="status"></p>
 <div class="gateSection">
@@ -2852,8 +2853,8 @@ Object.assign(T.en,{peNameBn:"Name (Bengali)",peNameEn:"Name (English)",pcLocked
 Object.assign(T.bn,{locBtn:"📍 আমার লোকেশন দিয়ে ঠিকানা বসান",locAsking:"লোকেশন নেওয়া হচ্ছে… অনুমতি দিন",locDone:"✅ লোকেশন থেকে বিভাগ/জেলা/উপজেলা/এলাকা বসানো হয়েছে — দরকার হলে বদলে নিন",locFail:"লোকেশন পাওয়া যায়নি — অনুমতি দিন অথবা নিজে লিখুন",permTitle:"অনুমতি দিন",permSub:"ভালো সেবার জন্য লোকেশন ও নোটিফিকেশনের অনুমতি দিন। লোকেশন দিয়ে আপনার এলাকার দাতা সহজে মিলবে, নোটিফিকেশনে জরুরি নোটিশ পাবেন।",permAllow:"✅ অনুমতি দিন",permLater:"পরে",pinnedT:"📌 পিন করা পোস্ট",pinBtn:"📌 পিন করুন",unpinBtn:"পিন তুলুন",pinnedBadge:"📌 পিন করা",banDuration:"মেয়াদ",banPermanent:"স্থায়ী (Permanent)",banDays:"{n} দিন",banUntil:"{date} পর্যন্ত",suspendBtn:"⏸️ সাসপেন্ড",restrictBtn:"🔒 রেস্ট্রিক্ট",adminOnly:"এটা শুধু অ্যাডমিন করতে পারবেন",modPowerNote:"মডারেটর: পোস্ট/ফিডব্যাক অনুমোদন ও মোছা। অ্যাডমিন: সবকিছু, সাসপেন্ড/ব্যান/IP ব্যানসহ।",noticeBroadcast:"📢 নোটিশ পাঠান (সবার নোটিফিকেশন)",waIconLbl:"WhatsApp"});
 Object.assign(T.en,{locBtn:"📍 Fill address from my location",locAsking:"Getting location… please allow",locDone:"✅ Division/district/upazila/area filled from location — edit if needed",locFail:"Location not found — allow permission or type it yourself",permTitle:"Allow permissions",permSub:"Allow location and notifications for better service. Location helps match nearby donors, notifications bring urgent notices.",permAllow:"✅ Allow",permLater:"Later",pinnedT:"📌 Pinned Post",pinBtn:"📌 Pin",unpinBtn:"Unpin",pinnedBadge:"📌 Pinned",banDuration:"Duration",banPermanent:"Permanent",banDays:"{n} days",banUntil:"until {date}",suspendBtn:"⏸️ Suspend",restrictBtn:"🔒 Restrict",adminOnly:"Only an admin can do this",modPowerNote:"Moderator: approve/remove posts & feedback. Admin: everything, including suspend/ban/IP ban.",noticeBroadcast:"📢 Send notice (notify everyone)",waIconLbl:"WhatsApp"});
 /* Version 22.8.37: general-member login entry + fast email code */
-Object.assign(T.bn,{gateRetry:"আবার চেষ্টা করুন",gateProfileSlow:"প্রোফাইল লোড হতে দেরি হচ্ছে — আবার চেষ্টা করা হচ্ছে…",gateProfileFail:"লগইন হয়েছে, কিন্তু প্রোফাইল লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।",googlePopupClosed:"Google লগইন বাতিল হয়েছে। আবার Google বাটনে চাপ দিন।",googleDomain:"এই ওয়েবসাইটের ঠিকানা Google লগইনের জন্য অনুমোদিত নয়। সঠিক লিংক থেকে খুলুন।",otpSendingFast:"কোড পাঠানো হচ্ছে… Gmail ইনবক্স ও Spam/Promotions ফোল্ডার দেখুন।",otpSpamNote:"কোড না এলে Spam/Promotions ফোল্ডার দেখুন; ৩০ সেকেন্ড পর আবার পাঠাতে পারবেন।"});
-Object.assign(T.en,{gateRetry:"Try again",gateProfileSlow:"Profile is taking long to load — retrying…",gateProfileFail:"You are logged in, but your profile could not be loaded. Check your internet and try again.",googlePopupClosed:"Google login was cancelled. Please tap the Google button again.",googleDomain:"This website address is not authorised for Google login. Please open the correct link.",otpSendingFast:"Sending the code… Check your Gmail inbox and Spam/Promotions folders.",otpSpamNote:"If the code does not arrive, check Spam/Promotions; you can resend after 30 seconds."});
+Object.assign(T.bn,{gateRetry:"আবার চেষ্টা করুন",gateProfileFail:"লগইন হয়েছে, কিন্তু প্রোফাইল লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।",googlePopupClosed:"Google লগইন বাতিল হয়েছে। আবার Google বাটনে চাপ দিন।",googleDomain:"এই ওয়েবসাইটের ঠিকানা Google লগইনের জন্য অনুমোদিত নয়। সঠিক লিংক থেকে খুলুন।",otpSendingFast:"কোড পাঠানো হচ্ছে… Gmail ইনবক্স ও Spam/Promotions ফোল্ডার দেখুন।",otpSpamNote:"কোড না এলে Spam/Promotions ফোল্ডার দেখুন; ৩০ সেকেন্ড পর আবার পাঠাতে পারবেন।"});
+Object.assign(T.en,{gateRetry:"Try again",gateProfileFail:"You are logged in, but your profile could not be loaded. Check your internet and try again.",googlePopupClosed:"Google login was cancelled. Please tap the Google button again.",googleDomain:"This website address is not authorised for Google login. Please open the correct link.",otpSendingFast:"Sending the code… Check your Gmail inbox and Spam/Promotions folders.",otpSpamNote:"If the code does not arrive, check Spam/Promotions; you can resend after 30 seconds."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","volunteer-apply","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -5856,7 +5857,7 @@ function applyAuthGate(){
  if(rp)rp.hidden=authGateState!=="register";
  const gm=$("gateMsg");
  if(gm){
-  if(authGateState==="checking"){gm.textContent=t("gateChecking");gm.hidden=false}
+  if(authGateState==="checking"){gm.textContent="";gm.hidden=true} /* 22.8.44 no loading text */
   else{
    const cur=gm.textContent.trim();
    const known=[["gateChecking",""],["gateTimeout","gateTimeout"],["gateNeedGoogle","gateNeedGoogle"]];
@@ -5887,34 +5888,36 @@ let _enterMsgLast="";function enterMsgSet(m,retry){if(m&&m===_enterMsgLast&&!ret
 async function findOwnProfile(u){
  const em=String((u&&u.email)||storedMemberEmail()||"").trim().toLowerCase();
  if(isStaffRole())return{kind:"staff"};
- const cm=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
+ /* 22.8.44 instant local match: committee incl. login alias
+    (itzalamin160/1600 -> Al Amin) + already-loaded verified donor.
+    No network wait, no splash text for known members. */
+ const cm=committeeForLogin(em);
  if(cm)return{kind:"committee",profile:cm};
- /* 22.8.40: own donor doc first with a short cap (most members);
-    committee/verified-email lookups then run IN PARALLEL, each
-    capped, instead of three sequential uncapped reads. */
- let firstErr=null,ownTimedOut=false;
- if(u&&!u.isAnonymous&&u.uid){
-  const own=await authTimeout(getDoc(doc(db,"donors",u.uid))
-    .then(sn=>sn.exists()?{kind:"donor",profile:{id:sn.id,...sn.data()}}:null)
-    .catch(e=>{firstErr=e;return null}),3000,"__timeout__");
-  if(own&&own!=="__timeout__")return own;
-  if(own==="__timeout__")ownTimedOut=true;
- }
+ const vd0=em?allDonors.find(x=>String(x.email||"").trim().toLowerCase()===em):null;
+ if(vd0)return{kind:"donor",profile:vd0};
+ /* 22.8.44: ALL lookups IN PARALLEL, first positive wins,
+    overall cap 2.8s (was own-doc 3s THEN committee/verified 3.5s
+    sequential, then 4 retries with delays + slow text). */
+ const cands=[];
+ if(u&&!u.isAnonymous&&u.uid)cands.push(
+   getDoc(doc(db,"donors",u.uid)).then(sn=>sn.exists()?{kind:"donor",profile:{id:sn.id,...sn.data()}}:null));
  if(em){
-  const [com,ver]=await Promise.all([
-   authTimeout(getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)))
-     .then(sn=>sn.empty?null:{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}})
-     .catch(e=>{firstErr=firstErr||e;return null}),3500,null),
-   authTimeout(getDocs(query(collection(db,"donors"),where("email","==",em),where("verified","==",true),limit(1)))
-     .then(sn=>sn.empty?null:{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}})
-     .catch(e=>{firstErr=firstErr||e;return null}),3500,null)]);
-  if(com)return com;if(ver)return ver;
-  const vd=allDonors.find(x=>String(x.email||"").trim().toLowerCase()===em);
-  if(vd)return{kind:"donor",profile:vd};
+  cands.push(getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)))
+    .then(sn=>sn.empty?null:{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}));
+  cands.push(getDocs(query(collection(db,"donors"),where("email","==",em),where("verified","==",true),limit(1)))
+    .then(sn=>sn.empty?null:{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}));
  }
- if(ownTimedOut)return{kind:"timeout"};
- if(firstErr)return{kind:"error",error:firstErr};
- return null;
+ if(!cands.length)return null;
+ return await new Promise(resolve=>{
+  let left=cands.length,firstErr=null,done=false;
+  const finish=v=>{if(!done){done=true;clearTimeout(timer);resolve(v)}};
+  const timer=setTimeout(()=>finish({kind:"timeout"}),2800);
+  cands.forEach(pr=>Promise.resolve(pr).then(v=>{
+    if(v)finish(v);
+    else if(--left===0)finish(firstErr?{kind:"error",error:firstErr}:null);
+  }).catch(e=>{firstErr=firstErr||e;
+    if(--left===0)finish({kind:"error",error:firstErr})}));
+ });
 }
 /* 22.8.38: volunteer form (public, no login) -> later registration with
    the SAME Gmail auto-copies the application into the profile, no
@@ -5982,16 +5985,20 @@ async function checkProfileGate(u){
  /* 22.8.40: authenticated user NEVER sees login/checking gate again:
     persistent entering splash until home/register; if already in
     (background re-verify from cache) stay in, no flicker. */
- if(authGateState!=="in")setAuthGate("entering");
- /* 22.8.37: retry profile lookup (slow phone/network) instead of
-    bouncing a logged-in general member back to the login gate */
- let found=await authTimeout(findOwnProfile(u),4500,{kind:"timeout"});
+ /* 22.8.44: cached profile enters INSTANTLY; server lookup below
+    only re-verifies in background, splash never blocks it. */
+ const _cached=cachedOwnProfile(u);
+ if(_cached&&authGateState!=="register"){ownProfile=_cached.profile;enterMsgSet("",false);
+  if(authGateState!=="in"){setAuthGate("in");
+   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route()}}
+ else if(authGateState!=="in")setAuthGate("entering");
+ /* 22.8.44: one quick retry only, NO loading/delay text. */
+ let found=await authTimeout(findOwnProfile(u),3200,{kind:"timeout"});
  if(seq!==profileCheckSeq)return;
- for(let attempt=0;found&&(found.kind==="timeout"||found.kind==="error")&&attempt<4;attempt++){
-  enterMsgSet(t("gateProfileSlow"),false);
-  await new Promise(r=>setTimeout(r,[500,900,1400,2000][attempt]));
+ if(found&&(found.kind==="timeout"||found.kind==="error")&&!_cached){
+  await new Promise(r=>setTimeout(r,250));
   if(seq!==profileCheckSeq)return;
-  found=await authTimeout(findOwnProfile(u),4500,{kind:"timeout"});
+  found=await authTimeout(findOwnProfile(u),3200,{kind:"timeout"});
   if(seq!==profileCheckSeq)return;
  }
  if(found&&(found.kind==="timeout"||found.kind==="error")){
@@ -6149,17 +6156,18 @@ onAuthStateChanged(auth,async u=>{
   if(authGateState!=="in"&&authGateState!=="register")setAuthGate("entering");
   const _c=cachedOwnProfile(u);
   if(_c&&authGateState!=="register"){ownProfile=_c.profile;enterMsgSet("",false);setAuthGate("in");
-   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route()}}
+   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route()}
+  try{renderMyProfile()}catch(e){} /* 22.8.44 profile pre-rendered instant */}
  /* 22.8.40: ban check, staff role and settings run IN PARALLEL
     with short caps (was sequential 5s+8s+2.5s before profile). */
  const _em=(u&&u.email||"").toLowerCase();
  const _googleProvider=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
  const _staffP=(u&&!u.isAnonymous&&u.email&&(u.emailVerified||_googleProvider))
-   ?authTimeout(resolveStaffRole(u),3500,null):Promise.resolve(null);
+   ?authTimeout(resolveStaffRole(u),2000,null):Promise.resolve(null);
  const _banP=(u&&!u.isAnonymous&&u.email&&_em!==ADMIN)
-   ?authTimeout(isBanned("email",_em),3000,false):Promise.resolve(false);
+   ?authTimeout(isBanned("email",_em),1800,false):Promise.resolve(false);
  const _phoneBanP=(u&&u.phoneNumber&&!u.email)
-   ?authTimeout(isBanned("phone",normPhone(u.phoneNumber)),3000,false):Promise.resolve(false);
+   ?authTimeout(isBanned("phone",normPhone(u.phoneNumber)),1800,false):Promise.resolve(false);
  const _settingsP=u?authTimeout(loadSettings(),2000,null):Promise.resolve(null);
  if(!u)stopReqLive();
  const [_banned,_phoneBanned,_role]=await Promise.all([_banP,_phoneBanP,_staffP]);
@@ -6180,7 +6188,7 @@ onAuthStateChanged(auth,async u=>{
  if(role){startCounterListeners();buildAdminTabs()}else stopCounterListeners();
  if(u)logLoginToSheet(u.email||storedMemberEmail()||(u.phoneNumber?normPhone(u.phoneNumber):""),u.isAnonymous?"email-otp":(u.phoneNumber&&!u.email?"phone":"google"));
  try{refreshSocial()}catch(e){}try{renderMemberPostForms();refreshDonorRequestBadge()}catch(e){}
- await _settingsP; /* capped 2s, ran parallel with ban/staff above */
+ /* 22.8.44: settings load in background, never blocks profile entry */
  const wasJustLoggedIn=justLoggedIn;justLoggedIn=false;
  await checkProfileGate(u);
  if(seq!==authSeq)return;
