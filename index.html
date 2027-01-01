@@ -1231,6 +1231,25 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 @media(max-width:860px){#page-bloodcard .bcMaker{grid-template-columns:1fr}#page-bloodcard .card{padding:18px}.pcDesigns{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:430px){.pcDesigns{grid-template-columns:repeat(2,1fr)}header .headProfile .nm{display:none}}
 .profRow{padding:11px 12px;border-radius:12px}.profRow:nth-child(even){background:rgba(216,31,54,.055)}html[data-theme="dark"] .profRow:nth-child(even),html[data-theme="midnight"] .profRow:nth-child(even){background:rgba(255,255,255,.06)}.promoNote{background:linear-gradient(135deg,#fff3cd,#ffe3e8);color:#6d1020;border:1.5px dashed #d81f36;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;margin:0 0 16px}
+/* ===== Version 2.1 photocard: 2 layouts x 10 original backgrounds ===== */
+.pcLayoutToggle{display:flex;gap:8px;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
+.pcLayoutBtn{border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:#fff;border-radius:999px;padding:9px 18px;font-weight:900;cursor:pointer}
+.pcLayoutBtn.sel{background:linear-gradient(135deg,#f5b301,#d81f36);border-color:#f5b301;box-shadow:0 10px 24px rgba(0,0,0,.30)}
+.pcDesigns{display:grid;grid-template-columns:repeat(5,1fr)}
+.pcDesign .sw{display:block;height:40px}
+#pcPreview,#bcPreview{width:100%;max-width:560px;aspect-ratio:1200/750;border-radius:20px}
+@media(max-width:560px){.pcDesigns{grid-template-columns:repeat(3,1fr)}}
+/* Version 2.1 developer card: photo top-center, details below */
+.footCredit{display:block;text-align:center;max-width:420px;margin:16px auto;padding:18px 16px 14px;border-radius:22px;background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(245,179,1,.45);box-shadow:0 16px 36px rgba(0,0,0,.22)}
+.footCredit img{width:96px;height:120px;object-fit:contain;object-position:center top;border-radius:16px;background:#fff;border:3px solid #f5b301;box-shadow:0 12px 26px rgba(0,0,0,.30);display:block;margin:0 auto 10px}
+.footCredit .devName{display:block;font-size:1.12rem;font-weight:900}
+.footCredit .devLine{display:block;margin-top:3px;opacity:.94}
+.devCard{max-width:520px;margin:0 auto;text-align:center;padding:0 0 26px!important;overflow:hidden;border-radius:28px!important;box-shadow:0 26px 56px rgba(60,4,20,.28)}
+.devCover{height:120px;background:linear-gradient(128deg,#160a24,#8c0a20 62%,#d81f36);position:relative}
+.devCover img{position:absolute;right:16px;top:14px;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.8);opacity:.95}
+.devPhoto{width:min(230px,72vw);height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center top;border-radius:22px;border:5px solid #fff;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.30);margin:-78px auto 0;display:block;position:relative}
+.devCard h3{margin:16px 12px 4px;font-size:1.65rem}
+.devCard .devStack{padding:0 24px}
 </style>
 </head>
 <body class="maintenance">
@@ -1590,13 +1609,17 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 <div class="field"><label for="bcRole" data-i18n="peRole">পদবী</label><input id="bcRole" maxlength="80"></div>
 <div class="field"><label for="bcBlood" data-i18n="peBlood">রক্তের গ্রুপ</label><select id="bcBlood"><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
 <div class="field"><label for="bcPhone" data-i18n="pePhone">মোবাইল নম্বর</label><input id="bcPhone" inputmode="tel" maxlength="14"></div>
-<div class="field"><label for="bcArea" data-i18n="bcArea">এলাকা / থানা</label><input id="bcArea" maxlength="120"></div>
+<div class="field"><label for="bcDivision" data-i18n="fDivision">বিভাগ</label><select id="bcDivision"></select></div>
+<div class="field"><label for="bcDistrict" data-i18n="fDistrict">জেলা</label><select id="bcDistrict"></select></div>
+<div class="field"><label for="bcUpazila" data-i18n="fUpazila">উপজেলা / থানা</label><input id="bcUpazila" list="bcUpazilaList" maxlength="80"><datalist id="bcUpazilaList"></datalist></div>
+<div class="field"><label for="bcArea" data-i18n="peArea">এলাকা</label><input id="bcArea" maxlength="120"></div>
 <div class="field"><label for="bcLast" data-i18n="peLast">শেষ রক্তদানের তারিখ ও সাল</label><input id="bcLast" type="date"></div></div>
 <label for="bcPhotoFile" data-i18n="pePhoto">ছবি (পাসপোর্ট সাইজ)</label>
 <p class="row"><input type="file" id="bcPhotoFile" accept="image/*"></p>
-</div><div class="pcPreviewWrap"><p style="margin:0;font-weight:900" data-i18n="pcDesign">🎨 ফটোকার্ডের ডিজাইন বেছে নিন</p>
+<div class="field"><label for="bcZoom" data-i18n="pcZoom">ছবি জুম</label><input type="range" id="bcZoom" min="100" max="220" step="5" value="100"></div>
+</div><div class="pcPreviewWrap"><p style="margin:0;font-weight:900" data-i18n="pcLayout">কার্ডের ধরন বেছে নিন</p><div class="pcLayoutToggle"><button type="button" class="pcLayoutBtn sel" data-bc-layout="id" data-i18n="pcLayoutId">🪪 আইডি স্টাইল</button><button type="button" class="pcLayoutBtn" data-bc-layout="premium" data-i18n="pcLayoutPremium">✨ প্রিমিয়াম শেয়ার</button></div><p style="margin:8px 0 0;font-weight:900" data-i18n="pcDesign">🎨 ফটোকার্ডের ডিজাইন বেছে নিন</p>
 <div class="pcDesigns" id="bcDesigns"></div>
-<canvas id="bcPreview" width="540" height="675"></canvas>
+<canvas id="bcPreview" width="600" height="375"></canvas>
 <p class="muted small" data-i18n="pcLive">লাইভ প্রিভিউ — তথ্য বদলালেই কার্ড বদলে যাবে</p><p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="bcDownload" data-i18n="pcDownload">⬇️ ফটোকার্ড ডাউনলোড (PNG)</button></p></div></div></div>
 <div class="bloodCardMock" hidden><div class="bcTop"><img src="logo.jpg" alt=""><div><b data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</b><div class="small">CHATTOGRAM BLOOD FOUNDATION · CBF</div></div><div class="bcGroup" style="margin-left:auto">🩸</div></div>
 <p style="margin:18px 0 4px" data-i18n="bloodCardMockName">আপনার নাম</p>
@@ -1668,9 +1691,10 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 <div class="pageHead"><span class="kicker" data-i18n="navDeveloper">ডেভেলপার</span>
 <h2 data-i18n="devPageH">ওয়েবসাইট ডেভেলপার</h2>
 <p class="sub" data-i18n="devPageSub">এই ওয়েবসাইটটি যিনি তৈরি ও পরিচালনা করেন</p></div>
-<div class="card" style="max-width:640px;margin:0 auto;text-align:center;padding:28px 22px">
-<img src="alamin.jpg?v=chest3" alt="আল আমিন হাসান অনিক / Al Amin Hasan Anik" width="220" height="275" loading="lazy" decoding="async" style="width:min(220px,70vw);height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center top;border-radius:20px;border:4px solid var(--accentSoft,#ffd7de);box-shadow:0 10px 28px rgba(0,0,0,.18)">
-<h3 style="margin:16px 0 4px;font-size:1.5rem" data-i18n="devName">আল আমিন হাসান অনিক</h3>
+<div class="card devCard">
+<div class="devCover"><img src="logo.jpg" alt=""></div>
+<img class="devPhoto" src="alamin.jpg?v=chest3" alt="আল আমিন হাসান অনিক / Al Amin Hasan Anik" width="230" height="288" loading="lazy" decoding="async">
+<div class="devStack"><h3 data-i18n="devName">আল আমিন হাসান অনিক</h3>
 <div style="font-weight:800;color:var(--accent2,#c8102e)" data-i18n="devCreditShort">Developed by আল আমিন হাসান অনিক</div>
 <p class="muted" style="margin:8px 0 0" data-i18n="devRole">সহ-সাংগঠনিক সম্পাদক, কেন্দ্রীয় কার্যনির্বাহী কমিটি</p>
 <p style="margin:6px 0 0;font-weight:700" data-i18n="devSkills">ওয়েব ডেভেলপার ও অ্যাপ ডেভেলপার</p>
@@ -1679,7 +1703,7 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 <a class="btn" href="tel:+8801890249777">📞 <span data-i18n="devPhone">০১৮৯০-২৪৯৭৭৭</span></a>
 <a class="btn ghost" href="https://wa.me/8801890249777" target="_blank" rel="noopener">🟢 WhatsApp</a>
 <a class="btn ghost" href="mailto:itzalamin160@gmail.com">✉️ itzalamin160@gmail.com</a>
-</p>
+</p></div>
 </div>
 </div></section>
 
@@ -1745,8 +1769,7 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 <footer><div class="wrap footSimple">
 <p class="footLine footWarn">⚠️ <span data-i18n="warning">রক্তের জন্য কাউকে টাকা দেবেন না। রক্ত কেনাবেচা অপরাধ।</span></p>
 <p class="footLine"><span data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</span> (CBF) · <span data-i18n="orgMeta">অরাজনৈতিক ও অলাভজনক সংগঠন · প্রতিষ্ঠিত ১৩ আগস্ট ২০২৪</span> · <a target="_blank" rel="noopener" href="https://www.facebook.com/share/1JHr4XCpnv/" data-i18n="footFbPage">ফেসবুক পেজ</a> · <a target="_blank" rel="noopener" href="https://www.facebook.com/groups/633423752150098/" data-i18n="footFbGroup">ফেসবুক গ্রুপ</a></p>
-<div class="footLine footCredit"><img src="alamin.jpg?v=chest3" alt="আল আমিন হাসান অনিক" width="36" height="45" loading="lazy"><span><span data-i18n="devCredit">ওয়েবসাইট তৈরি ও পরিচালনায়: আল আমিন হাসান অনিক</span> · <span data-i18n="devRole">সহ-সাংগঠনিক সম্পাদক, কেন্দ্রীয় কার্যনির্বাহী কমিটি</span> · 📞 <a href="tel:+8801890249777">০১৮৯০-২৪৯৭৭৭</a> · ✉️ <a href="mailto:itzalamin160@gmail.com">itzalamin160@gmail.com</a></span></div>
-<p class="footLine footLinks"><a href="#/privacy" data-i18n="privacyTerms">গোপনীয়তা নীতি ও শর্তাবলি</a> · <a href="#/developer" data-i18n="navDeveloper">ডেভেলপার</a> · <a href="#/verify" data-i18n="verifyMember">সদস্য যাচাই করুন</a> · <a href="#" id="footFeedback" data-i18n="fbLink">মতামত / সমস্যা জানান</a></p>
+<p class="footLine footLinks"><a href="#/privacy" data-i18n="privacyTerms">গোপনীয়তা নীতি ও শর্তাবলি</a> · <a href="#/verify" data-i18n="verifyMember">সদস্য যাচাই করুন</a> · <a href="#" id="footFeedback" data-i18n="fbLink">মতামত / সমস্যা জানান</a></p>
 <div id="footContact" class="footLine small">…</div>
 <p class="footLine"><span id="whoFoot" class="small" style="display:none"></span> <button class="pillBtn" id="loginBtn" type="button" data-i18n="memberLogin">সদস্য লগইন</button>
 <button class="pillBtn" id="notifyBtnFoot" type="button" aria-pressed="false">🔕 <span data-i18n="notifyOn">নোটিফিকেশন চালু করুন</span></button>
@@ -2327,9 +2350,9 @@ const fmtDate=v=>{if(!v)return "";const d=new Date(v);if(isNaN(d))return num(Str
 function toast(msg,err){const d=document.createElement("div");d.className="toast"+(err?" err":"");d.textContent=msg;$("toastBox").appendChild(d);setTimeout(()=>{d.style.opacity="0";d.style.transition=".4s";setTimeout(()=>d.remove(),420)},3600)}
 
 /* ================= Router ================= */
-Object.assign(T.bn,{all:"সব",devCredit:"ওয়েবসাইট তৈরি ও পরিচালনায়: আল আমিন হাসান অনিক",devRole:"সহ-সাংগঠনিক সম্পাদক, কেন্দ্রীয় কার্যনির্বাহী কমিটি",footLegal:"নীতি ও শর্ত",privacyTerms:"গোপনীয়তা নীতি ও শর্তাবলি",verifyMember:"সদস্য যাচাই করুন",verifySub:"সদস্য কার্ডের QR কোড স্ক্যান করুন অথবা ভলান্টিয়ার আইডি (যেমন CBF-2001) লিখে যাচাই করুন।",verifyBtn2:"যাচাই করুন",verifyOk:"✅ যাচাইকৃত সক্রিয় সদস্য",verifyBad:"❌ এই নম্বরটি পাওয়া যায়নি বা সদস্যপদ বাতিল করা হয়েছে",verifyNeed:"ভলান্টিয়ার আইডি দিন।",consentTerms:"আমি গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত",readTerms:"পড়ুন",needTerms:"গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত হয়ে টিক দিন।",dupPhone:"এই ফোন নম্বরটি দিয়ে আগে থেকেই একটি নিবন্ধন রয়েছে; অনুগ্রহ করে লগইন করুন",fUrgency:"জরুরি মাত্রা",urgCritical:"🔴 অত্যন্ত জরুরি (কয়েক ঘণ্টার মধ্যে)",urgToday:"🟠 আজকের মধ্যে",urgPlanned:"🔵 নির্ধারিত / আগামীকাল",fAreaThana:"থানা / এলাকা",allAreas:"সব এলাকা",phAreaThana:"যেমন: আগ্রাবাদ, চকবাজার",fHospitalSearch:"হাসপাতাল খুঁজুন",phHospitalSearch:"হাসপাতালের নাম লিখুন",reqGot:"✅ রক্ত পাওয়া গেছে",reqExpired:"মেয়াদোত্তীর্ণ",reqDoneT:"সম্পন্ন / মেয়াদোত্তীর্ণ আবেদন",closeGreen:"✅ রক্ত পাওয়া গেছে / বন্ধ করুন",viaCbfQ:"আমাদের সংগঠনের মাধ্যমে রক্ত মিলেছে কি?\n\nOK = হ্যাঁ, CBF-এর মাধ্যমে\nCancel = না, অন্যভাবে",myUrgentT:"আমার জরুরি আবেদন",nextDonate:"আপনি আবার রক্ত দিতে পারবেন: {date} (আর {n} দিন বাকি)",restProgress:"বিশ্রামের অগ্রগতি: {done}/{total} দিন",memberCardT:"ডিজিটাল সদস্য কার্ড",memberCardDl:"সদস্য কার্ড PNG ডাউনলোড",certDl2:"প্রশংসাপত্র ডাউনলোড",joinedLbl:"যোগদানের তারিখ",helplineLbl:"জরুরি হেল্পলাইন",donationCountLbl:"মোট রক্তদান",reportT:"রিপোর্ট করুন",reportReason:"কারণ",repFake:"ভুয়া বা মিথ্যা অনুরোধ",repMoney:"রক্তের বিনিময়ে টাকা দাবি",repWrongPhone:"ভুল ফোন নম্বর বা বন্ধ",repMisconduct:"অসদাচরণ",reportNote:"বিস্তারিত বিবরণ *",reportNeed:"অনুগ্রহ করে বিস্তারিত বিবরণ লিখুন (কমপক্ষে ১০ অক্ষর)।",reportEvidence:"প্রমাণের ছবি (থাকলে)",reportEvidenceHint:"স্ক্রিনশট বা ছবি যোগ করুন — ঐচ্ছিক",reportPhotoBad:"ছবিটি পড়া যায়নি। অন্য ছবি দিন।",reportDone:"✅ রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ।",reportFail:"রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।",tabLogs:"কার্যক্রম লগ",logActor:"অ্যাডমিন",logAction:"কাজের ধরন",logTarget:"লক্ষ্য",logDetail:"বিবরণ",logTime:"সময়",logNone:"কোনো লগ নেই।",logSearchPh:"নাম / ইমেইল / কাজ খুঁজুন",reportsT:"🚩 রিপোর্টসমূহ",reportCount:"{n}টি রিপোর্ট",aboutHowT:"আমাদের কাজের ধরন",aboutHow1:"রোগীর স্বজন আবেদন করেন বা তালিকা থেকে দাতা খোঁজেন।",aboutHow2:"আমাদের টিম আবেদন যাচাই করে প্রস্তুত ও উপযুক্ত দাতা মিলিয়ে দেয়।",aboutHow3:"দাতা হাসপাতালে রক্ত দেন; রক্ত পাওয়ার পর আবেদন বন্ধ ও হিসাব হালনাগাদ হয়।",aboutHow4:"সব সেবা সম্পূর্ণ বিনামূল্যে — রক্তের বিনিময়ে টাকা সম্পূর্ণ নিষিদ্ধ।",leadershipT:"নেতৃত্ব পরিচিতি",fSubject:"বিষয়",subBlood:"রক্তের প্রয়োজন",subMember:"সদস্যপদ",subComplaint:"অভিযোগ",subSuggestion:"পরামর্শ"});
+Object.assign(T.bn,{all:"সব",devCredit:"ওয়েবসাইট তৈরি ও পরিচালনায়: আল আমিন হাসান অনিক",devCreditLbl:"ওয়েবসাইট তৈরি ও পরিচালনায়",devRole:"সহ-সাংগঠনিক সম্পাদক, কেন্দ্রীয় কার্যনির্বাহী কমিটি",footLegal:"নীতি ও শর্ত",privacyTerms:"গোপনীয়তা নীতি ও শর্তাবলি",verifyMember:"সদস্য যাচাই করুন",verifySub:"সদস্য কার্ডের QR কোড স্ক্যান করুন অথবা ভলান্টিয়ার আইডি (যেমন CBF-2001) লিখে যাচাই করুন।",verifyBtn2:"যাচাই করুন",verifyOk:"✅ যাচাইকৃত সক্রিয় সদস্য",verifyBad:"❌ এই নম্বরটি পাওয়া যায়নি বা সদস্যপদ বাতিল করা হয়েছে",verifyNeed:"ভলান্টিয়ার আইডি দিন।",consentTerms:"আমি গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত",readTerms:"পড়ুন",needTerms:"গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত হয়ে টিক দিন।",dupPhone:"এই ফোন নম্বরটি দিয়ে আগে থেকেই একটি নিবন্ধন রয়েছে; অনুগ্রহ করে লগইন করুন",fUrgency:"জরুরি মাত্রা",urgCritical:"🔴 অত্যন্ত জরুরি (কয়েক ঘণ্টার মধ্যে)",urgToday:"🟠 আজকের মধ্যে",urgPlanned:"🔵 নির্ধারিত / আগামীকাল",fAreaThana:"থানা / এলাকা",allAreas:"সব এলাকা",phAreaThana:"যেমন: আগ্রাবাদ, চকবাজার",fHospitalSearch:"হাসপাতাল খুঁজুন",phHospitalSearch:"হাসপাতালের নাম লিখুন",reqGot:"✅ রক্ত পাওয়া গেছে",reqExpired:"মেয়াদোত্তীর্ণ",reqDoneT:"সম্পন্ন / মেয়াদোত্তীর্ণ আবেদন",closeGreen:"✅ রক্ত পাওয়া গেছে / বন্ধ করুন",viaCbfQ:"আমাদের সংগঠনের মাধ্যমে রক্ত মিলেছে কি?\n\nOK = হ্যাঁ, CBF-এর মাধ্যমে\nCancel = না, অন্যভাবে",myUrgentT:"আমার জরুরি আবেদন",nextDonate:"আপনি আবার রক্ত দিতে পারবেন: {date} (আর {n} দিন বাকি)",restProgress:"বিশ্রামের অগ্রগতি: {done}/{total} দিন",memberCardT:"ডিজিটাল সদস্য কার্ড",memberCardDl:"সদস্য কার্ড PNG ডাউনলোড",certDl2:"প্রশংসাপত্র ডাউনলোড",joinedLbl:"যোগদানের তারিখ",helplineLbl:"জরুরি হেল্পলাইন",donationCountLbl:"মোট রক্তদান",reportT:"রিপোর্ট করুন",reportReason:"কারণ",repFake:"ভুয়া বা মিথ্যা অনুরোধ",repMoney:"রক্তের বিনিময়ে টাকা দাবি",repWrongPhone:"ভুল ফোন নম্বর বা বন্ধ",repMisconduct:"অসদাচরণ",reportNote:"বিস্তারিত বিবরণ *",reportNeed:"অনুগ্রহ করে বিস্তারিত বিবরণ লিখুন (কমপক্ষে ১০ অক্ষর)।",reportEvidence:"প্রমাণের ছবি (থাকলে)",reportEvidenceHint:"স্ক্রিনশট বা ছবি যোগ করুন — ঐচ্ছিক",reportPhotoBad:"ছবিটি পড়া যায়নি। অন্য ছবি দিন।",reportDone:"✅ রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ।",reportFail:"রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।",tabLogs:"কার্যক্রম লগ",logActor:"অ্যাডমিন",logAction:"কাজের ধরন",logTarget:"লক্ষ্য",logDetail:"বিবরণ",logTime:"সময়",logNone:"কোনো লগ নেই।",logSearchPh:"নাম / ইমেইল / কাজ খুঁজুন",reportsT:"🚩 রিপোর্টসমূহ",reportCount:"{n}টি রিপোর্ট",aboutHowT:"আমাদের কাজের ধরন",aboutHow1:"রোগীর স্বজন আবেদন করেন বা তালিকা থেকে দাতা খোঁজেন।",aboutHow2:"আমাদের টিম আবেদন যাচাই করে প্রস্তুত ও উপযুক্ত দাতা মিলিয়ে দেয়।",aboutHow3:"দাতা হাসপাতালে রক্ত দেন; রক্ত পাওয়ার পর আবেদন বন্ধ ও হিসাব হালনাগাদ হয়।",aboutHow4:"সব সেবা সম্পূর্ণ বিনামূল্যে — রক্তের বিনিময়ে টাকা সম্পূর্ণ নিষিদ্ধ।",leadershipT:"নেতৃত্ব পরিচিতি",fSubject:"বিষয়",subBlood:"রক্তের প্রয়োজন",subMember:"সদস্যপদ",subComplaint:"অভিযোগ",subSuggestion:"পরামর্শ"});
 Object.assign(T.bn,{navMore:"আরও",navMenuShow:"মেনু দেখান",navMenuHide:"মেনু লুকান",navMyRequests:"আমার অনুরোধ",myReqH:"রক্তের অনুরোধ",myReqSub:"আপনার কাছে আসা অনুরোধ গ্রহণ/বাতিল করুন এবং নিজের পাঠানো অনুরোধের অবস্থা দেখুন",drTitle:"রক্তের অনুরোধ পাঠান",drName:"আপনার নাম",drPhone:"আপনার মোবাইল নম্বর",drHospital:"হাসপাতাল / জায়গা",drDate:"কবে লাগবে",drMsg:"বার্তা (ঐচ্ছিক)",drNote:"অনুরোধটি দাতা/কমিটি সদস্য ও স্টাফ দেখতে পাবেন। গ্রহণ করলে আপনার নম্বরে যোগাযোগ করা হবে।",drSend:"অনুরোধ পাঠান",drBtn:"🩸 অনুরোধ পাঠান",drLogin:"অনুরোধ পাঠাতে আগে লগইন করুন।",drNeed:"নাম, সঠিক মোবাইল নম্বর ও হাসপাতাল/জায়গা দিন।",drDone:"✅ অনুরোধ পাঠানো হয়েছে। দাতা গ্রহণ করলেই এখানে দেখতে পাবেন।",drFail:"অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।",drIncoming:"📥 আমার কাছে আসা অনুরোধ",drSent:"📤 আমার পাঠানো অনুরোধ",drNoneIn:"এখনো কোনো অনুরোধ আসেনি।",drNoneSent:"আপনি এখনো কোনো অনুরোধ পাঠাননি।",drAccept:"✅ গ্রহণ করুন",drDecline:"❌ বাতিল করুন",drCancelReq:"অনুরোধ বাতিল করুন",drPending:"অপেক্ষায়",drAccepted:"গ্রহণ করা হয়েছে",drDeclined:"বাতিল করা হয়েছে",drCancelled:"বাতিল",drExpired:"মেয়াদ শেষ",drTo:"যাঁকে পাঠানো হয়েছে",drFrom:"যিনি পাঠিয়েছেন",drAcceptedOk:"✅ অনুরোধ গ্রহণ করা হয়েছে।",drDeclinedOk:"অনুরোধ বাতিল করা হয়েছে।",drStaffNote:"স্টাফ হিসেবে সব অনুরোধ দেখতে পাচ্ছেন — দাতার সঙ্গে কথা বলে গ্রহণ/বাতিল করতে পারবেন।",tabDonorReqs:"🩸 দাতা অনুরোধ",mpTitle:"✍️ পোস্ট করুন",mpSub:"সদস্যের পোস্ট স্টাফ অনুমোদনের পর প্রকাশ হবে। স্টাফ সরাসরি ইভেন্ট/নোটিশ প্রকাশ করতে পারবেন।",mpLogin:"পোস্ট করতে আগে লগইন করুন।",mpNeed:"শিরোনাম ও ক্যাপশন/বিবরণ দিন।",mpDone:"✅ পোস্ট পাঠানো হয়েছে — স্টাফ অনুমোদনের পর প্রকাশ হবে।",mpDoneStaff:"✅ পোস্ট সরাসরি প্রকাশ হয়েছে।",mpFail:"পোস্ট পাঠানো যায়নি। আবার চেষ্টা করুন।",mpSubmit:"অনুমোদনের জন্য পাঠান",mpSubmitStaff:"সরাসরি প্রকাশ করুন",mpMine:"আমার পোস্ট",mpPending:"অনুমোদনের অপেক্ষায়",mpApproved:"প্রকাশিত",mpRejected:"বাতিল",mpApprove:"✅ অনুমোদন ও প্রকাশ",mpReject:"❌ বাতিল",mpPendingT:"সদস্যের পোস্ট — অনুমোদনের অপেক্ষায়",mpNone:"অনুমোদনের অপেক্ষায় কোনো সদস্য পোস্ট নেই।",mpAnnounce:"📢 Announce/Highlight করে প্রকাশ করুন",authorMember:"সদস্য",authorStaff:"স্টাফ",pcLive:"লাইভ প্রিভিউ — তথ্য বদলালেই কার্ড বদলে যাবে",peArea:"এলাকা",placeMismatch:"জেলা ও বিভাগ মিলছে না — ঠিক করে আবার চেষ্টা করুন।",mDivision:"বিভাগ (পাবলিক)",mDistrict:"জেলা (পাবলিক)",mUpazila:"উপজেলা / থানা (পাবলিক)",cancel:"বাতিল"});
-Object.assign(T.en,{all:"All",devCredit:"Website developed & maintained by Al Amin Hasan Anik",devRole:"Assistant Organizational Secretary, Central Executive Committee",footLegal:"Policy & Terms",privacyTerms:"Privacy Policy & Terms",verifyMember:"Verify a Member",verifySub:"Scan the QR code on a member card or enter a volunteer ID (e.g. CBF-2001) to verify.",verifyBtn2:"Verify",verifyOk:"✅ Verified active member",verifyBad:"❌ This number was not found or the membership has been cancelled",verifyNeed:"Please enter a volunteer ID.",consentTerms:"I agree to the Privacy Policy and Terms",readTerms:"Read",needTerms:"Please tick that you agree to the Privacy Policy and Terms.",dupPhone:"A registration already exists with this phone number; please log in",fUrgency:"Urgency level",urgCritical:"🔴 Extremely urgent (within a few hours)",urgToday:"🟠 Within today",urgPlanned:"🔵 Scheduled / tomorrow",fAreaThana:"Thana / Area",allAreas:"All areas",phAreaThana:"e.g. Agrabad, Chawkbazar",fHospitalSearch:"Search hospital",phHospitalSearch:"Type a hospital name",reqGot:"✅ Blood received",reqExpired:"Expired",reqDoneT:"Completed / expired requests",closeGreen:"✅ Blood received / Close",viaCbfQ:"Was the blood arranged through our organisation?\n\nOK = Yes, through CBF\nCancel = No, another way",myUrgentT:"My Urgent Requests",nextDonate:"You can donate again on: {date} ({n} days left)",restProgress:"Rest progress: {done}/{total} days",memberCardT:"Digital Member Card",memberCardDl:"Download Member Card PNG",certDl2:"Download Certificate",joinedLbl:"Joined",helplineLbl:"Emergency helpline",donationCountLbl:"Total donations",reportT:"Report",reportReason:"Reason",repFake:"Fake or false request",repMoney:"Money demanded for blood",repWrongPhone:"Wrong or switched-off phone number",repMisconduct:"Misconduct",reportNote:"Detailed description *",reportNeed:"Please write a detailed description (at least 10 characters).",reportEvidence:"Evidence photo (if any)",reportEvidenceHint:"Attach a screenshot or photo — optional",reportPhotoBad:"That photo could not be read. Try another.",reportDone:"✅ Report sent. Thank you.",reportFail:"Report could not be sent. Please try again.",tabLogs:"Activity Log",logActor:"Admin",logAction:"Action",logTarget:"Target",logDetail:"Detail",logTime:"Time",logNone:"No logs yet.",logSearchPh:"Search name / email / action",reportsT:"🚩 Reports",reportCount:"{n} reports",aboutHowT:"How We Work",aboutHow1:"The patient's family posts a request or searches the donor list.",aboutHow2:"Our team verifies the request and matches a ready, suitable donor.",aboutHow3:"The donor gives blood at the hospital; the request is then closed and records updated.",aboutHow4:"Every service is completely free — money for blood is strictly forbidden.",leadershipT:"Leadership",fSubject:"Subject",subBlood:"Blood needed",subMember:"Membership",subComplaint:"Complaint",subSuggestion:"Suggestion"});
+Object.assign(T.en,{all:"All",devCredit:"Website developed & maintained by Al Amin Hasan Anik",devCreditLbl:"Website developed & maintained by",devRole:"Assistant Organizational Secretary, Central Executive Committee",footLegal:"Policy & Terms",privacyTerms:"Privacy Policy & Terms",verifyMember:"Verify a Member",verifySub:"Scan the QR code on a member card or enter a volunteer ID (e.g. CBF-2001) to verify.",verifyBtn2:"Verify",verifyOk:"✅ Verified active member",verifyBad:"❌ This number was not found or the membership has been cancelled",verifyNeed:"Please enter a volunteer ID.",consentTerms:"I agree to the Privacy Policy and Terms",readTerms:"Read",needTerms:"Please tick that you agree to the Privacy Policy and Terms.",dupPhone:"A registration already exists with this phone number; please log in",fUrgency:"Urgency level",urgCritical:"🔴 Extremely urgent (within a few hours)",urgToday:"🟠 Within today",urgPlanned:"🔵 Scheduled / tomorrow",fAreaThana:"Thana / Area",allAreas:"All areas",phAreaThana:"e.g. Agrabad, Chawkbazar",fHospitalSearch:"Search hospital",phHospitalSearch:"Type a hospital name",reqGot:"✅ Blood received",reqExpired:"Expired",reqDoneT:"Completed / expired requests",closeGreen:"✅ Blood received / Close",viaCbfQ:"Was the blood arranged through our organisation?\n\nOK = Yes, through CBF\nCancel = No, another way",myUrgentT:"My Urgent Requests",nextDonate:"You can donate again on: {date} ({n} days left)",restProgress:"Rest progress: {done}/{total} days",memberCardT:"Digital Member Card",memberCardDl:"Download Member Card PNG",certDl2:"Download Certificate",joinedLbl:"Joined",helplineLbl:"Emergency helpline",donationCountLbl:"Total donations",reportT:"Report",reportReason:"Reason",repFake:"Fake or false request",repMoney:"Money demanded for blood",repWrongPhone:"Wrong or switched-off phone number",repMisconduct:"Misconduct",reportNote:"Detailed description *",reportNeed:"Please write a detailed description (at least 10 characters).",reportEvidence:"Evidence photo (if any)",reportEvidenceHint:"Attach a screenshot or photo — optional",reportPhotoBad:"That photo could not be read. Try another.",reportDone:"✅ Report sent. Thank you.",reportFail:"Report could not be sent. Please try again.",tabLogs:"Activity Log",logActor:"Admin",logAction:"Action",logTarget:"Target",logDetail:"Detail",logTime:"Time",logNone:"No logs yet.",logSearchPh:"Search name / email / action",reportsT:"🚩 Reports",reportCount:"{n} reports",aboutHowT:"How We Work",aboutHow1:"The patient's family posts a request or searches the donor list.",aboutHow2:"Our team verifies the request and matches a ready, suitable donor.",aboutHow3:"The donor gives blood at the hospital; the request is then closed and records updated.",aboutHow4:"Every service is completely free — money for blood is strictly forbidden.",leadershipT:"Leadership",fSubject:"Subject",subBlood:"Blood needed",subMember:"Membership",subComplaint:"Complaint",subSuggestion:"Suggestion"});
 Object.assign(T.en,{navMore:"More",navMenuShow:"Show menu",navMenuHide:"Hide menu",navMyRequests:"My Requests",myReqH:"Blood Requests",myReqSub:"Accept or decline requests sent to you and see the status of requests you sent",drTitle:"Send a Blood Request",drName:"Your name",drPhone:"Your mobile number",drHospital:"Hospital / place",drDate:"When is it needed",drMsg:"Message (optional)",drNote:"The donor/committee member and staff will see this request. If accepted, you will be contacted on your number.",drSend:"Send Request",drBtn:"🩸 Send Request",drLogin:"Please log in first to send a request.",drNeed:"Please give your name, a valid mobile number and the hospital/place.",drDone:"✅ Request sent. You will see here when the donor accepts.",drFail:"Request could not be sent. Please try again.",drIncoming:"📥 Requests to Me",drSent:"📤 Requests I Sent",drNoneIn:"No requests have come to you yet.",drNoneSent:"You have not sent any request yet.",drAccept:"✅ Accept",drDecline:"❌ Decline",drCancelReq:"Cancel request",drPending:"Pending",drAccepted:"Accepted",drDeclined:"Declined",drCancelled:"Cancelled",drExpired:"Expired",drTo:"Sent to",drFrom:"Sent by",drAcceptedOk:"✅ Request accepted.",drDeclinedOk:"Request declined.",drStaffNote:"As staff you can see every request — talk to the donor, then accept or decline.",tabDonorReqs:"🩸 Donor Requests",mpTitle:"✍️ Make a Post",mpSub:"Member posts are published after staff approval. Staff can publish events/notices directly.",mpLogin:"Please log in first to post.",mpNeed:"Please give a title and caption/description.",mpDone:"✅ Post sent — it will be published after staff approval.",mpDoneStaff:"✅ Post published directly.",mpFail:"Post could not be sent. Please try again.",mpSubmit:"Send for Approval",mpSubmitStaff:"Publish Directly",mpMine:"My Posts",mpPending:"Awaiting approval",mpApproved:"Published",mpRejected:"Rejected",mpApprove:"✅ Approve & Publish",mpReject:"❌ Reject",mpPendingT:"Member Posts — Awaiting Approval",mpNone:"No member posts are awaiting approval.",mpAnnounce:"📢 Publish with Announce/Highlight",authorMember:"Member",authorStaff:"Staff",pcLive:"Live preview — the card updates as you type",peArea:"Area",placeMismatch:"District and division do not match — please fix and try again.",mDivision:"Division (public)",mDistrict:"District (public)",mUpazila:"Upazila / Thana (public)",cancel:"Cancel"});
 Object.assign(T.bn,{themePick:"থিম বেছে নিন (৫টি)",themeCrimson:"রক্তিম লাল",themeSunset:"সূর্যাস্ত কমলা",themeMidnight:"মধ্যরাত সোনালি",themeWhite:"সাদা",themeDark:"ডার্ক",visNowPublic:"এখন ওয়েবসাইট পাবলিক আছে — সবাই দেখতে পারছেন",visNowPrivate:"এখন ওয়েবসাইট প্রাইভেট আছে — সাধারণ মানুষ দেখতে পারছেন না",visCurrent:"বর্তমান অবস্থা",evSchedule:"শিডিউল (পরে প্রকাশ, ঐচ্ছিক)",evScheduleHint:"ফাঁকা রাখলে এখনই প্রকাশ হবে। ভবিষ্যতের তারিখ-সময় দিলে ওই সময়ের আগে পোস্টটি সাধারণ মানুষ দেখতে পাবেন না।",evPhotoUpload:"ছবি সরাসরি আপলোড করুন (সর্বোচ্চ ৪টি)",evPhotoHint:"ফোন/কম্পিউটার থেকে ছবি বেছে নিন — লিংক লাগবে না। ছবি ছোট করে পোস্টের সঙ্গেই সংরক্ষণ হবে।",evPhotoTooBig:"ছবি অনেক বড় — ছোট ছবি দিন।",evScheduled:"⏰ শিডিউল করা",evAutoDate:"তারিখ অটো বসবে (যেদিন পোস্ট করবেন)",bcMakerT:"নিজের ব্লাড কার্ড বানান",bcMakerSub:"প্রোফাইলের তথ্য উপরে বসান, তারপর পছন্দের থিম বেছে নিন — লাইভ প্রিভিউ দেখে PNG ডাউনলোড করুন। লগইন ছাড়াই যে কেউ বানাতে পারবেন।",bcArea:"এলাকা / থানা",volCommitteeH:"আমাদের কমিটি",volCommitteeSub:"কমিটির সদস্যরা — প্রোফাইলে চাপ দিলেই বিস্তারিত দেখা যাবে।",counterLoading:"লোড হচ্ছে…",counterFail:"সংখ্যা আনা যায়নি — ইন্টারনেট দেখুন",themeAdminT:"ওয়েবসাইটের থিম (সবার জন্য)",themeAdminSub:"আপনি যে থিম সিলেক্ট করবেন, সব ভিজিটর সেটাই দেখবেন। সাধারণ ব্যবহারকারী নিজে থিম বদলাতে/কাস্টমাইজ করতে পারবেন না।",themeSaved:"থিম সবার জন্য সেট হয়েছে",themeCurrent:"বর্তমান থিম"});
 Object.assign(T.en,{themePick:"Choose a theme (5)",themeCrimson:"Crimson Red",themeSunset:"Sunset Orange",themeMidnight:"Midnight Gold",themeWhite:"White",themeDark:"Dark",visNowPublic:"The website is PUBLIC now — everyone can see it",visNowPrivate:"The website is PRIVATE now — the public cannot see it",visCurrent:"Current state",evSchedule:"Schedule (publish later, optional)",evScheduleHint:"Leave empty to publish now. With a future date-time, the public will not see this post before that time.",evPhotoUpload:"Upload photos directly (max 4)",evPhotoHint:"Pick photos from your phone/computer — no link needed. Photos are resized and saved with the post.",evPhotoTooBig:"Photo is too large — please use a smaller photo.",evScheduled:"⏰ Scheduled",evAutoDate:"Date is set automatically (the day you post)",bcMakerT:"Make your own blood card",bcMakerSub:"Put your profile details at the top, then pick a theme you like — check the live preview and download the PNG. Anyone can make one, no login needed.",bcArea:"Area / Thana",volCommitteeH:"Our Committee",volCommitteeSub:"Committee members — tap a profile for details.",counterLoading:"Loading…",counterFail:"Could not load the count — check your connection",themeAdminT:"Website Theme (for everyone)",themeAdminSub:"The theme you select is what every visitor will see. Ordinary users cannot change or customize the theme themselves.",themeSaved:"Theme set for everyone",themeCurrent:"Current theme"});
@@ -2339,8 +2362,8 @@ Object.assign(T.bn,{navDeveloper:"ডেভেলপার",devPageH:"ওয়�
 Object.assign(T.en,{navDeveloper:"Developer",devPageH:"Website Developer",devPageSub:"The person who built and maintains this website",devName:"Al Amin Hasan Anik",devCreditShort:"Developed by Al Amin Hasan Anik",devSkills:"Web Developer & App Developer",devAbout:"He built and maintains this Chattogram Blood Foundation (CBF) website — so donor search, urgent requests, and committee and member information reach everyone easily.",devPhone:"01890-249777"});
 Object.assign(T.bn,{homeMonthlyT:"মাসিক হিসাব",homeReqTotal:"মোট রক্তের অনুরোধ",homeReqManaged:"সফলভাবে ব্যবস্থা করা হয়েছে",homeMonthlyNote:"হিসাব মাসিক রিপোর্ট থেকে আসে",svcFindT:"রক্তদাতা ও সদস্য খুঁজুন",svcFindD:"গ্রুপ ও এলাকা দিয়ে প্রস্তুত দাতা খুঁজুন।",svcReqT:"রক্তের অনুরোধ পাঠান",svcReqD:"রোগীর জন্য জরুরি বা নির্ধারিত রক্তের আবেদন দিন।",svcJoinT:"নতুন ডোনার / সদস্য হোন",svcJoinD:"স্বেচ্ছাসেবী হিসেবে যুক্ত হোন; তথ্য Google Sheet-এও থাকবে।",svcFindBtn:"খুঁজুন",svcReqBtn:"অনুরোধ দিন",svcJoinBtn:"আবেদন করুন",urgentSeeAll:"সব দেখুন →",urgentHelpBtn:"বিস্তারিত দেখুন ও সাহায্য করুন",timeLeftH:"বাকি {n} ঘণ্টা",profEditShort:"প্রোফাইল এডিট",profShareShort:"প্রোফাইল শেয়ার",photoCardShort:"ফটোকার্ড বানান",footFbPage:"ফেসবুক পেজ",footFbGroup:"ফেসবুক গ্রুপ"});
 Object.assign(T.en,{homeMonthlyT:"Monthly Summary",homeReqTotal:"Total blood requests",homeReqManaged:"Successfully managed",homeMonthlyNote:"Figures come from the monthly report",svcFindT:"Find Donors & Members",svcFindD:"Find ready donors by group and area.",svcReqT:"Send a Blood Request",svcReqD:"Post an urgent or scheduled request for a patient.",svcJoinT:"Become a Donor / Member",svcJoinD:"Join as a volunteer; your data is also saved to Google Sheet.",svcFindBtn:"Search",svcReqBtn:"Request",svcJoinBtn:"Apply",urgentSeeAll:"See all →",urgentHelpBtn:"View details & help",timeLeftH:"{n} hours left",profEditShort:"Edit Profile",profShareShort:"Share Profile",photoCardShort:"Make Photocard",footFbPage:"Facebook Page",footFbGroup:"Facebook Group"});
-Object.assign(T.bn,{bcPromoNote:"প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।",bcPromoCard:"প্রচার কার্ড · অফিসিয়াল সদস্য কার্ড নয়",phoneIdxBackfill:"পুরনো সদস্যদের phoneIndex তৈরি করুন",phoneIdxDone:"{n} জনের phoneIndex তৈরি হয়েছে।",phoneIdxNone:"সব সদস্যের phoneIndex আগেই আছে।",repOther:"অন্যান্য / হিসাব বাকি"});
-Object.assign(T.en,{bcPromoNote:"Promotional card — this is NOT an official verified member card. The official card is available from your profile only after verification and approval.",bcPromoCard:"Promotional card · Not an official member card",phoneIdxBackfill:"Create phoneIndex for existing members",phoneIdxDone:"phoneIndex created for {n} member(s).",phoneIdxNone:"All members already have a phoneIndex.",repOther:"Other / unaccounted"});
+Object.assign(T.bn,{pcLayout:"কার্ডের ধরন বেছে নিন",pcLayoutId:"🪪 আইডি স্টাইল",pcLayoutPremium:"✨ প্রিমিয়াম শেয়ার",bcPromoNote:"প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।",bcPromoCard:"প্রচার কার্ড · অফিসিয়াল সদস্য কার্ড নয়",phoneIdxBackfill:"পুরনো সদস্যদের phoneIndex তৈরি করুন",phoneIdxDone:"{n} জনের phoneIndex তৈরি হয়েছে।",phoneIdxNone:"সব সদস্যের phoneIndex আগেই আছে।",repOther:"অন্যান্য / হিসাব বাকি"});
+Object.assign(T.en,{pcLayout:"Choose card style",pcLayoutId:"🪪 ID Style",pcLayoutPremium:"✨ Premium Share",bcPromoNote:"Promotional card — this is NOT an official verified member card. The official card is available from your profile only after verification and approval.",bcPromoCard:"Promotional card · Not an official member card",phoneIdxBackfill:"Create phoneIndex for existing members",phoneIdxDone:"phoneIndex created for {n} member(s).",phoneIdxNone:"All members already have a phoneIndex.",repOther:"Other / unaccounted"});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -3206,18 +3229,16 @@ function bindProfileRating(type,id){
    profile saves to Firestore; anyone else's edits stay on this device
    and feed the photo card. Uploaded photos are never uploaded. */
 const PC_DESIGNS=[
- {id:"classic",bn:"লাল ক্লাসিক",en:"Red Classic",bg1:"#fff5f6",bg2:"#ffe3e8",header:"#a80e2e",header2:"#d81f36",accent:"#d81f36",deep:"#7a0a20",text:"#333333",shape:"round"},
- {id:"navy",bn:"নেভি সোনালি",en:"Navy Gold",bg1:"#0a2450",bg2:"#123a7d",header:"#081a3a",header2:"#123a7d",accent:"#e8b64c",deep:"#ffffff",text:"#eaf1ff",shape:"circle"},
- {id:"dark",bn:"ডার্ক প্রিমিয়াম",en:"Dark Premium",bg1:"#141414",bg2:"#2b0d13",header:"#000000",header2:"#3d0a16",accent:"#e01e37",deep:"#ffffff",text:"#f3e9ea",shape:"arch"},
- {id:"green",bn:"সবুজ সাদা",en:"Green White",bg1:"#f2fbf5",bg2:"#d9f2e2",header:"#006a4e",header2:"#00966a",accent:"#d81f36",deep:"#04503a",text:"#26332c",shape:"round"},
- {id:"purple",bn:"বেগুনি গোলাপি",en:"Purple Pink",bg1:"#2a1052",bg2:"#7b1e5e",header:"#1d0a3d",header2:"#5b1a78",accent:"#ff5c8a",deep:"#ffffff",text:"#f7eaf4",shape:"circle"},
- {id:"teal",bn:"টিল নীল",en:"Teal Blue",bg1:"#eefbfb",bg2:"#d3f0f2",header:"#045a63",header2:"#0a8a96",accent:"#e01e37",deep:"#043f46",text:"#22383b",shape:"arch"},
- {id:"maroon",bn:"মেরুন ক্রিম",en:"Maroon Cream",bg1:"#fdf6ec",bg2:"#f3e2c7",header:"#5e1224",header2:"#8a1c34",accent:"#b8860b",deep:"#5e1224",text:"#3d2c22",shape:"round"},
- {id:"white",bn:"সাদা মিনিমাল",en:"White Minimal",bg1:"#ffffff",bg2:"#f4f4f6",header:"#ffffff",header2:"#f4f4f6",accent:"#d81f36",deep:"#16161a",text:"#3c3c44",shape:"circle",headerText:"#a80e2e"},
- {id:"banner",bn:"ব্যানার লাল-নেভি",en:"Banner Red Navy",bg1:"#160a24",bg2:"#6d081c",header:"#12061c",header2:"#8c0a20",accent:"#f5b301",deep:"#ffffff",text:"#f7e8ea",shape:"arch"},
- {id:"sunset",bn:"সূর্যাস্ত কমলা",en:"Sunset Orange",bg1:"#fdf6ec",bg2:"#f7ddba",header:"#9a3412",header2:"#ea580c",accent:"#c2410c",deep:"#7c2d12",text:"#4a2c17",shape:"round"},
- {id:"midnight",bn:"মধ্যরাত সোনালি",en:"Midnight Gold",bg1:"#08080d",bg2:"#1c1917",header:"#000000",header2:"#292524",accent:"#f5b301",deep:"#f5c451",text:"#f5ecd7",shape:"circle"},
- {id:"ocean",bn:"সাগর নীল",en:"Ocean Blue",bg1:"#eef8fc",bg2:"#cfeaf5",header:"#082f49",header2:"#0369a1",accent:"#0284c7",deep:"#0b3b5c",text:"#17384a",shape:"arch"}
+ {id:"crimson-silk",bn:"রক্তিম সিল্ক",en:"Crimson Silk",bg1:"#fff7f7",bg2:"#ffd9de",accent:"#c8102e",accent2:"#7a0a20",deep:"#5c0716",text:"#3a2027",light:1,pattern:"silk"},
+ {id:"navy-gold",bn:"নেভি সোনালি প্রিমিয়াম",en:"Navy Gold Premium",bg1:"#071a3a",bg2:"#123a7d",accent:"#e8b64c",accent2:"#c8102e",deep:"#ffffff",text:"#eaf1ff",light:0,pattern:"gold"},
+ {id:"teal-medical",bn:"টিল মেডিকেল",en:"Teal Medical",bg1:"#e9fbf8",bg2:"#bfeeea",accent:"#0a8a96",accent2:"#c8102e",deep:"#043f46",text:"#22383b",light:1,pattern:"medical"},
+ {id:"white-marble",bn:"সাদা মার্বেল লাল",en:"White Marble Red",bg1:"#ffffff",bg2:"#f1ecec",accent:"#c8102e",accent2:"#8a8f98",deep:"#16161a",text:"#3c3c44",light:1,pattern:"marble"},
+ {id:"bridge-dusk",bn:"চট্টগ্রাম সেতু সন্ধ্যা",en:"Chattogram Bridge Dusk",bg1:"#1b1035",bg2:"#8c1d3f",accent:"#ffb703",accent2:"#ff5c8a",deep:"#ffffff",text:"#fff1f4",light:0,pattern:"bridge"},
+ {id:"magenta-network",bn:"ম্যাজেন্টা নেটওয়ার্ক",en:"Magenta Network",bg1:"#2a1052",bg2:"#8e1e6e",accent:"#ff5c8a",accent2:"#b388ff",deep:"#ffffff",text:"#fbeef7",light:0,pattern:"network"},
+ {id:"orange-red",bn:"কমলা লাল",en:"Orange Red",bg1:"#fff4e5",bg2:"#ffd2a8",accent:"#ea580c",accent2:"#c8102e",deep:"#7c2d12",text:"#4a2c17",light:1,pattern:"wave"},
+ {id:"indigo",bn:"ইন্ডিগো",en:"Indigo",bg1:"#11113a",bg2:"#3730a3",accent:"#818cf8",accent2:"#ff5c8a",deep:"#ffffff",text:"#eef0ff",light:0,pattern:"network"},
+ {id:"green",bn:"সবুজ",en:"Green",bg1:"#ecfdf3",bg2:"#bbf0cf",accent:"#00966a",accent2:"#c8102e",deep:"#04503a",text:"#26332c",light:1,pattern:"medical"},
+ {id:"silver-formal",bn:"সিলভার ফরমাল",en:"Silver Formal",bg1:"#f8f9fb",bg2:"#d7dbe2",accent:"#5b6472",accent2:"#c8102e",deep:"#1f2430",text:"#333a47",light:1,pattern:"marble"}
 ];
 function pcDesignById(id){return PC_DESIGNS.find(d=>d.id===id)||PC_DESIGNS[0]}
 function profileEditHtml(p){
@@ -3250,14 +3271,14 @@ function profileEditHtml(p){
   <p class="muted small">${t("pePhotoLocal")}</p>
   <p class="row"><button type="button" class="btn sm" id="peSave">${t("peSave")}</button></p>
  </div>
- <div class="pcPreviewWrap"><p style="margin:0;font-weight:900">${t("pcDesign")}</p>
- <div class="pcDesigns" id="pcDesigns">${PC_DESIGNS.map(d=>`<button type="button" class="pcDesign" data-pc-design="${d.id}" aria-pressed="false"><span class="sw" style="background:linear-gradient(135deg,${d.header} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("")}</div>
- <canvas id="pcPreview" width="540" height="675" aria-label="${t("pcLive")}"></canvas>
+ <div class="pcPreviewWrap"><p style="margin:0;font-weight:900">${t("pcLayout")}</p><div class="pcLayoutToggle"><button type="button" class="pcLayoutBtn" data-pc-layout="id">${t("pcLayoutId")}</button><button type="button" class="pcLayoutBtn" data-pc-layout="premium">${t("pcLayoutPremium")}</button></div><p style="margin:8px 0 0;font-weight:900">${t("pcDesign")}</p>
+ <div class="pcDesigns" id="pcDesigns">${PC_DESIGNS.map(d=>`<button type="button" class="pcDesign" data-pc-design="${d.id}" aria-pressed="false"><span class="sw" style="background:linear-gradient(135deg,${d.bg1} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("")}</div>
+ <canvas id="pcPreview" width="600" height="375" aria-label="${t("pcLive")}"></canvas>
  <p class="muted small">${t("pcLive")}</p>
  <p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="pcDownload">${t("pcDownload")}</button></p></div>
  </div></div></div>`;
 }
-let _pePhotoData="",_pePhotoRemoved=false,_pcDesign="classic",_pcImgCache={};
+let _pePhotoData="",_pePhotoRemoved=false,_pcDesign="crimson-silk",_pcLayout="id",_pcImgCache={};
 function pcLoadImg(src){if(!src)return Promise.resolve(null);
  if(_pcImgCache[src])return _pcImgCache[src];
  _pcImgCache[src]=new Promise(res=>{const im=new Image();
@@ -3265,79 +3286,160 @@ function pcLoadImg(src){if(!src)return Promise.resolve(null);
   im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
  return _pcImgCache[src]}
 function drawPhotoCard(cv,d,logo,photo){
- const x=cv.getContext("2d"),W=cv.width,H=cv.height,k=W/1080;
- const D=pcDesignById(d.design);
+ /* Version 2.1: original CBF landscape photocard, 2 layouts x 10
+    canvas-drawn backgrounds. Coordinate space 1200x750. */
+ const x=cv.getContext("2d"),W=cv.width,k=W/1200;
+ const D=pcDesignById(d.design),premium=d.layout==="premium";
+ const F="'Noto Sans Bengali','Hind Siliguri',sans-serif";
  x.save();x.scale(k,k);
- const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,D.bg1);g.addColorStop(1,D.bg2);
- x.fillStyle=g;x.fillRect(0,0,1080,1350);
- /* decorative soft circles */
- x.globalAlpha=.14;x.fillStyle=D.accent;
- x.beginPath();x.arc(985,300,210,0,Math.PI*2);x.fill();
- x.beginPath();x.arc(60,1120,170,0,Math.PI*2);x.fill();
- x.globalAlpha=1;
- const hg=x.createLinearGradient(0,0,1080,210);hg.addColorStop(0,D.header);hg.addColorStop(1,D.header2);
- x.fillStyle=hg;x.fillRect(0,0,1080,210);
- x.fillStyle=D.accent;x.fillRect(0,210,1080,10);
- x.strokeStyle=D.accent;x.lineWidth=14;x.strokeRect(18,18,1044,1314);
- x.strokeStyle=D.id==="white"?"rgba(168,14,46,.25)":"rgba(255,255,255,.35)";x.lineWidth=3;x.strokeRect(42,42,996,1266);
- x.textAlign="center";
- if(logo){x.save();x.beginPath();x.arc(540,92,62,0,Math.PI*2);x.clip();
-  x.drawImage(logo,478,30,124,124);x.restore();
-  x.strokeStyle=D.accent;x.lineWidth=5;x.beginPath();x.arc(540,92,62,0,Math.PI*2);x.stroke()}
- x.fillStyle=D.headerText||"#fff";x.font="bold 44px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
- x.fillText(t("orgName")+" (CBF)",540,192);
- /* photo: passport 4:5, shape per design, zoom + vertical position */
- const circle=D.shape==="circle";
- const pw=circle?520:480,ph=circle?520:600,px=540-pw/2,py=circle?265:245;
- const photoPath=()=>{x.beginPath();
-  if(circle)x.arc(540,py+ph/2,pw/2,0,Math.PI*2);
-  else if(D.shape==="arch"){x.moveTo(px,py+ph);x.lineTo(px,py+pw/2);
-   x.arc(540,py+pw/2,pw/2,Math.PI,0);x.lineTo(px+pw,py+ph);x.closePath()}
-  else if(x.roundRect)x.roundRect(px,py,pw,ph,36);else x.rect(px,py,pw,ph)};
- x.save();photoPath();x.clip();x.fillStyle=D.bg1;x.fillRect(px,py,pw,ph);
- if(photo){const zoom=Math.max(1,Math.min(2.2,(+d.zoom||100)/100));
-  /* faded cover backdrop fills frame; sharp photo is CONTAIN so head/arms never cut at zoom 100 */
-  const bsc=Math.max(pw/photo.width,ph/photo.height);
-  x.save();x.globalAlpha=.38;try{x.filter="blur(18px) saturate(1.2)"}catch(e){}
-  x.drawImage(photo,px+(pw-photo.width*bsc)/2,py+(ph-photo.height*bsc)/2,photo.width*bsc,photo.height*bsc);
-  x.restore();x.fillStyle="rgba(10,4,16,.22)";x.fillRect(px,py,pw,ph);
-  const sc=Math.min(pw/photo.width,ph/photo.height)*zoom;
-  const w=photo.width*sc,h=photo.height*sc;
-  const posY=Math.max(0,Math.min(100,+d.posY||0))/100;
-  x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=28;x.shadowOffsetY=10;
-  x.drawImage(photo,px+(pw-w)/2,py+(ph-h)*posY,w,h);x.restore();
-  const shine=x.createLinearGradient(px,py,px+pw,py+ph);
-  shine.addColorStop(0,"rgba(255,255,255,.20)");shine.addColorStop(.45,"rgba(255,255,255,0)");
-  x.fillStyle=shine;x.fillRect(px,py,pw,ph);
- }else{x.font="220px sans-serif";x.fillText("🩸",540,py+ph/2+80)}
- x.restore();
- x.strokeStyle=D.accent;x.lineWidth=8;photoPath();x.stroke();
- let y=circle?875:925;
- x.fillStyle=D.deep;x.font="bold 58px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
- y=wrapCanvasText(x,d.name||"—",540,y,960,66,2);
- if(d.role){x.fillStyle=D.accent;x.font="bold 40px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
-  y=wrapCanvasText(x,d.role,540,y+2,940,50,1)}
- if(d.blood){x.fillStyle=D.accent;const label="🩸 "+t("pcBlood")+": "+d.blood;
-  x.font="bold 46px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
-  const w=x.measureText(label).width+70;
-  x.beginPath();if(x.roundRect)x.roundRect(540-w/2,y-52,w,74,37);else x.rect(540-w/2,y-52,w,74);x.fill();
-  x.fillStyle="#fff";x.fillText(label,540,y);y+=58}
- x.fillStyle=D.text;x.font="38px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
+ const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
+ const g=x.createLinearGradient(0,0,1200,750);g.addColorStop(0,D.bg1);g.addColorStop(1,D.bg2);
+ x.fillStyle=g;x.fillRect(0,0,1200,750);
+ /* --- original background patterns --- */
+ x.save();
+ if(D.pattern==="silk"||D.pattern==="wave"){
+  for(let i=0;i<5;i++){x.globalAlpha=.16-i*.02;x.fillStyle=i%2?D.accent2:D.accent;
+   x.beginPath();x.moveTo(0,560+i*42);
+   x.bezierCurveTo(320,470+i*42,760,650+i*30,1200,520+i*46);
+   x.lineTo(1200,750);x.lineTo(0,750);x.closePath();x.fill()}
+  x.globalAlpha=.20;x.fillStyle=D.accent;x.beginPath();x.arc(1120,60,190,0,Math.PI*2);x.fill();
+ }else if(D.pattern==="gold"){
+  x.globalAlpha=.16;x.strokeStyle=D.accent;x.lineWidth=3;
+  for(let i=0;i<7;i++){x.beginPath();x.arc(1080,700,90+i*62,Math.PI,Math.PI*1.55);x.stroke()}
+  x.globalAlpha=.5;x.fillStyle=D.accent;
+  for(let i=0;i<26;i++){const px=(i*173)%1200,py=(i*97)%700;x.beginPath();x.arc(px,py,2.4,0,Math.PI*2);x.fill()}
+ }else if(D.pattern==="medical"){
+  x.globalAlpha=.13;x.fillStyle=D.accent;
+  for(let i=0;i<8;i++){const px=90+i*150,py=i%2?640:70;
+   x.fillRect(px-11,py-34,22,68);x.fillRect(px-34,py-11,68,22)}
+  x.globalAlpha=.18;x.beginPath();x.arc(1140,690,200,0,Math.PI*2);x.fill();
+  x.globalAlpha=.35;x.strokeStyle=D.accent2;x.lineWidth=5;x.beginPath();
+  x.moveTo(0,700);x.lineTo(430,700);x.lineTo(480,650);x.lineTo(540,735);x.lineTo(590,700);x.lineTo(1200,700);x.stroke();
+ }else if(D.pattern==="marble"){
+  x.globalAlpha=.35;x.strokeStyle=D.accent2;x.lineWidth=2;
+  for(let i=0;i<9;i++){x.beginPath();x.moveTo(-40,60+i*82);
+   x.bezierCurveTo(340,10+i*82,700,130+i*76,1240,40+i*84);x.stroke()}
+  x.globalAlpha=.14;x.fillStyle=D.accent;x.beginPath();x.arc(60,720,210,0,Math.PI*2);x.fill();
+ }else if(D.pattern==="bridge"){
+  /* original bridge silhouette: deck, two pylons, cable lines, sun */
+  x.globalAlpha=.9;const sg=x.createRadialGradient(950,215,10,950,215,150);
+  sg.addColorStop(0,"rgba(255,183,3,.95)");sg.addColorStop(1,"rgba(255,183,3,0)");
+  x.fillStyle=sg;x.beginPath();x.arc(950,215,150,0,Math.PI*2);x.fill();
+  x.globalAlpha=.55;x.fillStyle="#0d0820";
+  x.fillRect(0,612,1200,14);x.fillRect(250,330,20,296);x.fillRect(880,300,20,326);
+  x.strokeStyle="#0d0820";x.lineWidth=4;
+  for(let i=0;i<7;i++){x.beginPath();x.moveTo(260,345);x.lineTo(40+i*34,612);x.stroke();
+   x.beginPath();x.moveTo(260,345);x.lineTo(300+i*36,612);x.stroke();
+   x.beginPath();x.moveTo(890,315);x.lineTo(640+i*36,612);x.stroke();
+   x.beginPath();x.moveTo(890,315);x.lineTo(930+i*38,612);x.stroke()}
+  x.globalAlpha=.30;x.fillRect(0,626,1200,124);
+ }else{ /* network */
+  const pts=[];for(let i=0;i<22;i++)pts.push([(i*211+70)%1160+20,(i*137+50)%650+40]);
+  x.globalAlpha=.30;x.strokeStyle=D.accent2;x.lineWidth=2;
+  pts.forEach((p,i)=>{const q=pts[(i+5)%pts.length];x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()});
+  x.globalAlpha=.75;x.fillStyle=D.accent;
+  pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],4,0,Math.PI*2);x.fill()});
+ }
+ x.restore();x.globalAlpha=1;
  const addr=d.address||profilePlace(d);
- if(addr)y=wrapCanvasText(x,"📍 "+addr,540,y+18,940,48,2);
- if(d.phone){x.fillText("📱 "+num(d.phone),540,y+18);y+=58}
- if(d.last){x.fillText(t("lastDonationLbl")+": "+fmtDate(d.last),540,y+18);y+=58}
- x.fillStyle=D.accent;x.font="bold 36px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
- x.fillText(t("slogan"),540,d.promo?1252:1288);
- if(d.promo){x.font="bold 30px 'Noto Sans Bengali','Hind Siliguri',sans-serif";x.fillStyle=D.deep;
-  x.fillText(t("bcPromoCard"),540,1300)}
+ const fit=(txt,maxW,size,weight)=>{let s=size;x.font=(weight||"bold")+" "+s+"px "+F;
+  while(x.measureText(txt).width>maxW&&s>20){s-=2;x.font=(weight||"bold")+" "+s+"px "+F}return s};
+ const drawLogo=(cx,cy,r)=>{if(!logo)return;x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();
+  x.fillStyle="#fff";x.fillRect(cx-r,cy-r,r*2,r*2);x.drawImage(logo,cx-r,cy-r,r*2,r*2);x.restore();
+  x.strokeStyle=D.accent;x.lineWidth=4;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke()};
+ const drawPhoto=(cx,cy,r)=>{
+  x.save();x.shadowColor="rgba(0,0,0,.40)";x.shadowBlur=30;x.shadowOffsetY=12;
+  x.fillStyle="#fff";x.beginPath();x.arc(cx,cy,r+9,0,Math.PI*2);x.fill();x.restore();
+  x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();
+  x.fillStyle=D.bg2;x.fillRect(cx-r,cy-r,r*2,r*2);
+  if(photo){const zoom=Math.max(1,Math.min(2.2,(+d.zoom||100)/100));
+   const bsc=Math.max(r*2/photo.width,r*2/photo.height);
+   x.save();x.globalAlpha=.40;try{x.filter="blur(16px) saturate(1.2)"}catch(e){}
+   x.drawImage(photo,cx-photo.width*bsc/2,cy-photo.height*bsc/2,photo.width*bsc,photo.height*bsc);x.restore();
+   const sc=Math.min(r*2/photo.width,r*2/photo.height)*zoom;
+   const w=photo.width*sc,h=photo.height*sc;
+   const posY=Math.max(0,Math.min(100,+d.posY||0))/100;
+   x.drawImage(photo,cx-w/2,cy-r+(r*2-h)*posY,w,h);
+  }else{x.font=(r*0.9)+"px sans-serif";x.textAlign="center";x.fillText("🩸",cx,cy+r*0.32)}
+  x.restore();
+  x.strokeStyle=D.accent;x.lineWidth=6;x.beginPath();x.arc(cx,cy,r+9,0,Math.PI*2);x.stroke()};
+ const bloodBadge=(cx,cy,r)=>{if(!d.blood)return;
+  const bg=x.createRadialGradient(cx-r*.3,cy-r*.3,8,cx,cy,r);
+  bg.addColorStop(0,"#ff4d5e");bg.addColorStop(1,"#a80e2e");
+  x.save();x.shadowColor="rgba(168,14,46,.45)";x.shadowBlur=24;x.shadowOffsetY=8;
+  x.fillStyle=bg;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();x.restore();
+  x.strokeStyle="#fff";x.lineWidth=5;x.beginPath();x.arc(cx,cy,r-3,0,Math.PI*2);x.stroke();
+  x.fillStyle="#fff";x.textAlign="center";
+  x.font="bold "+Math.round(r*.52)+"px "+F;x.fillText(d.blood,cx,cy+r*.10);
+  x.font="bold "+Math.round(r*.24)+"px "+F;x.fillText(t("pcBlood"),cx,cy+r*.48)};
+ const chip=(cx,cy,txt,maxW)=>{fit(txt,maxW-56,33,"bold");
+  const w=Math.min(maxW,x.measureText(txt).width+56);
+  x.fillStyle=D.light?"rgba(255,255,255,.82)":"rgba(255,255,255,.16)";
+  rr(cx,cy-30,w,60,30);x.fill();
+  x.strokeStyle=D.accent;x.lineWidth=2.5;rr(cx,cy-30,w,60,30);x.stroke();
+  x.fillStyle=D.deep;x.textAlign="left";x.fillText(txt,cx+28,cy+12);return w};
+ x.strokeStyle=D.accent;x.lineWidth=10;x.strokeRect(14,14,1172,722);
+ if(!premium){
+  /* ===== Layout A: ID style, clean ===== */
+  const hg=x.createLinearGradient(0,0,1200,0);hg.addColorStop(0,D.accent2);hg.addColorStop(1,D.accent);
+  x.fillStyle=hg;x.fillRect(14,14,1172,104);
+  drawLogo(82,66,40);
+  x.textAlign="left";x.fillStyle="#fff";
+  fit(t("orgName"),620,44);x.fillText(t("orgName"),140,62);
+  x.font="30px "+F;x.globalAlpha=.92;fit(t("slogan"),620,30,"normal");x.fillText(t("slogan"),140,100);x.globalAlpha=1;
+  if(d.promo){x.font="bold 25px "+F;const pw=x.measureText(t("bcPromoCard")).width+44;
+   x.fillStyle="rgba(255,255,255,.92)";rr(1160-pw,40,pw,52,26);x.fill();
+   x.fillStyle="#a80e2e";x.textAlign="center";x.fillText(t("bcPromoCard"),1160-pw/2,74)}
+  drawPhoto(215,345,140);
+  bloodBadge(1052,268,82);
+  x.textAlign="left";x.fillStyle=D.deep;
+  fit(d.name||"—",560,56);x.fillText(d.name||"—",405,238);
+  let y=292;
+  if(d.role){x.fillStyle=D.accent;fit(d.role,560,36);x.fillText(d.role,405,y);y+=26}
+  const rows=[[t("pcBlood"),d.blood||"—"],[t("pePhone"),d.phone?num(d.phone):"—"],
+   [t("addressLbl"),addr||"—"]];
+  if(d.last)rows.push([t("lastDonationLbl"),fmtDate(d.last)]);
+  y+=34;
+  rows.forEach(r=>{x.fillStyle=D.light?"rgba(255,255,255,.75)":"rgba(255,255,255,.13)";
+   rr(405,y-40,745,62,16);x.fill();
+   x.fillStyle=D.accent;x.font="bold 30px "+F;x.fillText(r[0]+":",430,y);
+   x.fillStyle=D.text;fit(r[1],745-x.measureText(r[0]+":").width-90,34,"bold");
+   x.fillText(r[1],452+x.measureText(r[0]+":").width,y);y+=76});
+  x.fillStyle=D.accent2;x.fillRect(14,678,1172,58);
+  x.fillStyle="#fff";x.textAlign="center";x.font="bold 30px "+F;
+  x.fillText("blackhunter404x.github.io/ctg-blood-fdn",600,716);
+ }else{
+  /* ===== Layout B: Premium share, rich ===== */
+  drawLogo(78,78,46);
+  x.textAlign="left";x.fillStyle=D.deep;
+  fit(t("orgName"),640,42);x.fillText(t("orgName"),140,72);
+  x.font="28px "+F;x.globalAlpha=.9;fit(t("slogan"),640,28,"normal");x.fillText(t("slogan"),140,108);x.globalAlpha=1;
+  drawPhoto(255,400,185);
+  bloodBadge(255,628,58);
+  x.textAlign="left";x.fillStyle=D.deep;
+  fit(d.name||"—",640,62);x.fillText(d.name||"—",500,240);
+  let y=300;
+  if(d.role){x.fillStyle=D.accent;fit(d.role,640,38);x.fillText(d.role,500,y);y+=30}
+  y+=52;
+  if(d.blood){chip(500,y,"🩸 "+t("pcBlood")+": "+d.blood,640);y+=84}
+  if(d.phone){chip(500,y,"📱 "+num(d.phone),640);y+=84}
+  if(addr){chip(500,y,"📍 "+addr,640);y+=84}
+  if(d.last){chip(500,y,"🗓️ "+t("lastDonationLbl")+": "+fmtDate(d.last),640);y+=84}
+  x.fillStyle=D.deep;x.textAlign="center";x.font="bold 27px "+F;
+  x.fillText("blackhunter404x.github.io/ctg-blood-fdn"+(d.promo?"   ·   "+t("bcPromoCard"):""),600,712);
+ }
  x.restore();
 }
+
 function bindProfileEdit(p){
  const tg=$("peToggle"),form=$("peForm");if(!tg||!form)return;
  _pePhotoData="";_pePhotoRemoved=false;
  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-pe-"+p.type+"-"+p.id)||"{}")}catch(e){return{}}})();
  _pcDesign=pcDesignById(saved.design||(()=>{try{return localStorage.getItem("cbf-pc-design")}catch(e){return""}})()).id;
+ _pcLayout=(saved.layout==="premium"||(()=>{try{return localStorage.getItem("cbf-pc-layout")}catch(e){return""}})()==="premium")?"premium":"id";
+ document.querySelectorAll("[data-pc-layout]").forEach(b=>{const on=b.dataset.pcLayout===_pcLayout;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on));
+  b.onclick=()=>{_pcLayout=b.dataset.pcLayout;try{localStorage.setItem("cbf-pc-layout",_pcLayout)}catch(e){}
+   document.querySelectorAll("[data-pc-layout]").forEach(o=>{const oo=o.dataset.pcLayout===_pcLayout;o.classList.toggle("sel",oo);o.setAttribute("aria-pressed",String(oo))});preview()}});
  document.querySelectorAll("[data-pc-design]").forEach(b=>{
   const on=b.dataset.pcDesign===_pcDesign;
   b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");
@@ -3350,7 +3452,7 @@ function bindProfileEdit(p){
  fillPlaceFields("peDivision","peDistrict","peUpazilaList",
   saved.division!==undefined?saved.division:(p.division||""),
   saved.district!==undefined?saved.district:(p.district||""));
- const read=()=>({name:val("peName").slice(0,80),role:val("peRole").slice(0,80),profession:val("peProfession").slice(0,120),design:_pcDesign,zoom:+val("peZoom")||100,posY:+val("pePosY")||0,blood:GROUPS.includes(val("peBlood"))?val("peBlood"):"",
+ const read=()=>({name:val("peName").slice(0,80),role:val("peRole").slice(0,80),profession:val("peProfession").slice(0,120),design:_pcDesign,layout:_pcLayout,zoom:+val("peZoom")||100,posY:+val("pePosY")||0,blood:GROUPS.includes(val("peBlood"))?val("peBlood"):"",
   phone:normPhone(val("pePhone")),division:val("peDivision"),district:val("peDistrict"),
   upazila:val("peUpazila").slice(0,80),area:val("peArea").slice(0,120),last:val("peLast")});
  let pcTimer=null;
@@ -3399,7 +3501,7 @@ function bindProfileEdit(p){
  preview();
 }
 async function makePhotoCard(d){
- const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
+ const cv=document.createElement("canvas");cv.width=1200;cv.height=750;
  const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(d.photo||"")]);
  drawPhotoCard(cv,d,logo,photo);
  let out=await new Promise(res=>{try{cv.toBlob(res,"image/png")}catch(e){res(null)}});
@@ -3426,26 +3528,33 @@ function wrapCanvasText(x,text,cx,y,maxW,lineH,maxLines){
 /* ===== v87: blood card maker on the Blood Card page — themes are
    visible/selectable for everyone; staff/super-admin get their own
    committee info prefilled (Al Amin: O+, Chattogram, Bandar). ===== */
-let _bcDesign="classic",_bcPhotoData="";
+let _bcDesign="crimson-silk",_bcLayout="id",_bcPhotoData="";
 function renderBloodCard(){
  const box=$("bcDesigns");if(!box)return;
  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-bc")||"{}")}catch(e){return{}}})();
- _bcDesign=pcDesignById(saved.design||_bcDesign).id;
+ _bcDesign=pcDesignById(saved.design||_bcDesign).id;_bcLayout=saved.layout==="premium"?"premium":"id";
  const em=myEmail();
  let me=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").toLowerCase()===em);
  if(!me&&isSuper)me=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>x.phone==="01890249777");
  const pre=me?{name:loc(me,"name"),role:loc(me,"role"),blood:me.bloodGroup||"",phone:me.phone||"",
-   area:profilePlace(me),last:me.lastDonation||"",photo:me.photo||""}:null;
+   area:(lang==="en"?(me.areaEn||me.area):me.area)||"",division:me.division||"",district:me.district||"",upazila:me.upazila||"",last:me.lastDonation||"",photo:me.photo||""}:null;
  const setIf=(id,v)=>{const el=$(id);if(el&&v&&!el.dataset.touched)el.value=v};
  if(pre){setIf("bcName",pre.name);setIf("bcRole",pre.role);setIf("bcBlood",pre.blood);
   setIf("bcPhone",pre.phone);setIf("bcArea",pre.area);setIf("bcLast",pre.last)}
  else{setIf("bcName",saved.name);setIf("bcRole",saved.role);setIf("bcBlood",saved.blood);
   setIf("bcPhone",saved.phone);setIf("bcArea",saved.area);setIf("bcLast",saved.last)}
- box.innerHTML=PC_DESIGNS.map(d=>`<button type="button" class="pcDesign${d.id===_bcDesign?" sel":""}" data-bc-design="${d.id}" aria-pressed="${d.id===_bcDesign}"><span class="sw" style="background:linear-gradient(135deg,${d.header} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("");
- const read=()=>({name:val("bcName").slice(0,80),role:val("bcRole").slice(0,80),
+ fillPlaceFields("bcDivision","bcDistrict","bcUpazilaList",(pre&&pre.division)||saved.division||"",(pre&&pre.district)||saved.district||"");
+ setIf("bcUpazila",(pre&&pre.upazila)||saved.upazila);
+ document.querySelectorAll("[data-bc-layout]").forEach(b=>{const on=b.dataset.bcLayout===_bcLayout;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on));
+  if(!b.dataset.bcBound){b.dataset.bcBound="1";b.onclick=()=>{_bcLayout=b.dataset.bcLayout;
+   document.querySelectorAll("[data-bc-layout]").forEach(o=>{const oo=o.dataset.bcLayout===_bcLayout;o.classList.toggle("sel",oo);o.setAttribute("aria-pressed",String(oo))});preview()}}});
+ box.innerHTML=PC_DESIGNS.map(d=>`<button type="button" class="pcDesign${d.id===_bcDesign?" sel":""}" data-bc-design="${d.id}" aria-pressed="${d.id===_bcDesign}"><span class="sw" style="background:linear-gradient(135deg,${d.bg1} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("");
+ const read=()=>{const d={name:val("bcName").slice(0,80),role:val("bcRole").slice(0,80),
   blood:GROUPS.includes(val("bcBlood"))?val("bcBlood"):"",phone:normPhone(val("bcPhone")),
-  address:val("bcArea").slice(0,120),area:val("bcArea").slice(0,120),last:val("bcLast"),
-  design:_bcDesign,zoom:100,posY:0,promo:true,photo:_bcPhotoData||(pre?pre.photo:"")});
+  division:val("bcDivision"),district:val("bcDistrict"),upazila:val("bcUpazila").slice(0,80),
+  area:val("bcArea").slice(0,120),last:val("bcLast"),
+  design:_bcDesign,layout:_bcLayout,zoom:+val("bcZoom")||100,posY:0,promo:true,photo:_bcPhotoData||(pre?pre.photo:"")};
+  d.address=profilePlace(d);return d};
  let timer=null;
  const preview=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
    const cv=$("bcPreview");if(!cv)return;const d=read();
@@ -3457,7 +3566,7 @@ function renderBloodCard(){
   box.querySelectorAll("[data-bc-design]").forEach(o=>{const on=o.dataset.bcDesign===_bcDesign;
    o.classList.toggle("sel",on);o.setAttribute("aria-pressed",String(on))});
   preview()});
- ["bcName","bcRole","bcBlood","bcPhone","bcArea","bcLast"].forEach(id=>{
+ ["bcName","bcRole","bcBlood","bcPhone","bcArea","bcLast","bcDivision","bcDistrict","bcUpazila","bcZoom"].forEach(id=>{
   const el=$(id);if(el&&!el.dataset.bcBound){el.dataset.bcBound="1";
    el.addEventListener("input",()=>{el.dataset.touched="1";preview()});
    el.addEventListener("change",()=>{el.dataset.touched="1";preview()})}});
