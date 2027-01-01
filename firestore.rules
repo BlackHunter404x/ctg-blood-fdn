@@ -120,25 +120,36 @@ service cloud.firestore {
                     && getAfter(/databases/$(database)/documents/counters/volunteer).data.next
                          == request.resource.data.volunteerSerial + 1;
       allow update, delete: if isStaff();
-      // 22.8.24: owner updates ALL own profile fields directly,
-      // NO admin approval (name, group, phone, email, photo,
-      // profession, place, last donation, hide, platelet).
-      // verified/status/volunteerId/volunteerSerial/uid/gender/
-      // createdAt are NOT in this list, so the owner can never
-      // change verification, badge or ID. Email must stay a real
-      // Gmail; phone must stay a valid BD mobile (or empty).
+      // 22.8.30: owner updates own donor-necessary profile fields
+      // directly, NO admin approval (name BN/EN, group, phone,
+      // email, photo, profession, place, last donation, hide).
+      // General/volunteer verified badge + photocard only after
+      // STAFF verification approval: verified/status/badge/
+      // volunteerId/volunteerSerial/uid/gender/createdAt are NOT
+      // owner-changeable (explicit equality below too), so the
+      // owner can never self-verify. Previously stored bio/
+      // education/facebook data is kept but no longer owner-edited.
+      // Email must stay a real Gmail; phone a valid BD mobile.
       allow update: if signedIn()
                     && resource.data.get('uid', '') == request.auth.uid
                     && request.resource.data.diff(resource.data)
                          .affectedKeys()
-                         .hasOnly(['name', 'group', 'phone', 'email',
-                                   'photo', 'profession', 'division',
-                                   'district', 'upazila', 'area', 'last',
-                                   'hide', 'platelet', 'lastPlatelet',
-                                   'bio', 'education', 'facebook'])
+                         .hasOnly(['name', 'nameEn', 'group', 'phone',
+                                    'email', 'photo', 'profession',
+                                   'division', 'district', 'upazila',
+                                    'area', 'last', 'hide', 'platelet',
+                                    'lastPlatelet'])
+                    && request.resource.data.get('verified', false)
+                       == resource.data.get('verified', false)
+                    && request.resource.data.get('status', '')
+                       == resource.data.get('status', '')
+                    && request.resource.data.get('badge', '')
+                       == resource.data.get('badge', '')
                     && request.resource.data.name is string
                     && request.resource.data.name.size() >= 1
                     && request.resource.data.name.size() <= 80
+                    && request.resource.data.get('nameEn', '') is string
+                    && request.resource.data.get('nameEn', '').size() <= 80
                     && request.resource.data.group in
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
                     && (request.resource.data.get('phone', '') == ''
@@ -163,16 +174,7 @@ service cloud.firestore {
                         || request.resource.data.get('last', '')
                              .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
                     && request.resource.data.get('hide', false) is bool
-                    && request.resource.data.get('platelet', false) is bool
-                    && request.resource.data.get('bio', '') is string
-                    && request.resource.data.get('bio', '').size() <= 600
-                    && request.resource.data.get('education', '') is string
-                    && request.resource.data.get('education', '').size() <= 160
-                    && request.resource.data.get('facebook', '') is string
-                    && request.resource.data.get('facebook', '').size() <= 200
-                    && (request.resource.data.get('facebook', '') == ''
-                        || request.resource.data.get('facebook', '')
-                             .matches('https://(www\\.)?(facebook\\.com|fb\\.com)/.*'));
+                    && request.resource.data.get('platelet', false) is bool;
     }
     // দাতার ব্যক্তিগত তথ্য (ফোন, বর্তমান ও স্থায়ী ঠিকানা, NID/জন্মনিবন্ধন, জন্মতারিখ,
     // পেশা, জরুরি যোগাযোগ): জমা সবার জন্য, পড়া/মোছা শুধু স্টাফ — কখনো প্রকাশ নয়
@@ -211,9 +213,11 @@ service cloud.firestore {
                     && okStr('deviceInfo', 220)
                     && request.resource.data.get('consent', false) is bool;
       allow delete: if isStaff();
-      // 22.8.24: owner may read own private doc (needed for the
-      // atomic phoneIndex swap) and update own phone/email/DOB/NID
-      // directly, no approval. uid itself can never change.
+      // 22.8.30: owner may read own private doc (needed for the
+      // atomic phoneIndex swap) and update own phone/email/
+      // occupation/present place directly, no approval. Stored
+      // DOB/NID/backup/emergency data is kept, not owner-edited
+      // from profile edit. uid itself can never change.
       allow read: if isStaff()
                   || (signedIn()
                       && resource.data.get('uid', '') == request.auth.uid);
@@ -224,9 +228,7 @@ service cloud.firestore {
                            == resource.data.get('uid', '')
                         && request.resource.data.diff(resource.data)
                              .affectedKeys()
-                             .hasOnly(['phone', 'email', 'dob', 'nid',
-                                       'occupation', 'emergencyName',
-                                       'emergencyPhone', 'backupPhone',
+                             .hasOnly(['phone', 'email', 'occupation',
                                        'presentDivision',
                                        'presentDistrict', 'presentUpazila',
                                        'presentArea', 'presentLine'])
@@ -235,10 +237,7 @@ service cloud.firestore {
                              .matches('01[3-9][0-9]{8}')
                         && (request.resource.data.get('email', '') == ''
                             || isGmail(request.resource.data.email))
-                        && okStr('dob', 10) && okStr('nid', 30)
-                        && okStr('backupPhone', 14)
-                        && okStr('emergencyName', 80)
-                        && okStr('emergencyPhone', 14));
+                        && okStr('occupation', 80));
     }
 
     // Version 22.8.4 verification applications: document data staff-only,
@@ -572,12 +571,14 @@ service cloud.firestore {
       allow update: if isStaff()
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '');
-      // 22.8.24: committee owner updates own profile directly,
-      // NO admin approval (name, bloodGroup, phone, email, photo,
-      // profession, place, last donation, bio, facebook).
-      // role/roleEn/category/order/verified/badge/volunteerId are
-      // NOT in this list, so the owner can never change them.
-      // Email must stay a real Gmail; phone a valid BD mobile.
+      // 22.8.30: committee members are AUTO verified (badge always
+      // shown in UI, no verification step). Committee owner updates
+      // own donor-necessary profile fields directly, NO approval
+      // (name BN/EN, bloodGroup, phone, email, photo, profession,
+      // place, last donation). Stored bio/education/facebook data
+      // is kept but no longer owner-edited. role/roleEn/category/
+      // order/verified/badge/volunteerId are NOT owner-changeable
+      // (explicit equality below too). Email real Gmail only.
       allow update: if signedIn()
                     && resource.data.get('email', '') == request.auth.token.email
                     && isGmail(request.auth.token.email)
@@ -587,9 +588,15 @@ service cloud.firestore {
                                    'phone', 'email', 'photo',
                                    'profession', 'professionEn',
                                    'division', 'district', 'upazila',
-                                   'area', 'areaEn', 'lastDonation',
-                                   'bio', 'bioEn', 'facebook',
-                                   'education', 'educationEn'])
+                                    'area', 'areaEn', 'lastDonation'])
+                    && request.resource.data.get('badge', '')
+                       == resource.data.get('badge', '')
+                    && request.resource.data.get('verified', false)
+                       == resource.data.get('verified', false)
+                    && request.resource.data.get('role', '')
+                       == resource.data.get('role', '')
+                    && request.resource.data.get('roleEn', '')
+                       == resource.data.get('roleEn', '')
                     && request.resource.data.get('name', '') is string
                     && request.resource.data.get('name', '').size() <= 80
                     && request.resource.data.get('nameEn', '') is string
@@ -603,63 +610,16 @@ service cloud.firestore {
                     && (request.resource.data.get('email', '') == ''
                         || isGmail(request.resource.data.email))
                     && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 260000
-                    && request.resource.data.get('bio', '') is string
-                    && request.resource.data.get('bio', '').size() <= 600
-                    && request.resource.data.get('bioEn', '') is string
-                    && request.resource.data.get('bioEn', '').size() <= 600
-                    && request.resource.data.get('education', '') is string
-                    && request.resource.data.get('education', '').size() <= 160
-                    && request.resource.data.get('educationEn', '') is string
-                    && request.resource.data.get('educationEn', '').size() <= 160
-                    && request.resource.data.get('facebook', '') is string
-                    && request.resource.data.get('facebook', '').size() <= 200
-                    && (request.resource.data.get('facebook', '') == ''
-                        || request.resource.data.get('facebook', '')
-                             .matches('https://(www\\.)?(facebook\\.com|fb\\.com)/.*'));
+                    && request.resource.data.get('photo', '').size() <= 260000;
       allow delete: if isStaff();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়
     match /committeePrivate/{id} {
       allow delete: if isStaff();
-      // 22.8.24: committee owner may set own DOB/NID directly
-      // (no approval); volunteerId stays staff-only, never owner.
+      // 22.8.30: committeePrivate is staff-only. Profile edit no
+      // longer writes DOB/NID/backup/emergency (stored data kept);
+      // volunteerId was and stays staff-only, never owner.
       allow read: if isStaff();
-      allow create: if signedIn()
-                    && isGmail(request.auth.token.email)
-                    && exists(/databases/$(database)/documents/committee/$(id))
-                    && get(/databases/$(database)/documents/committee/$(id))
-                         .data.get('email', '') == request.auth.token.email
-                    && request.resource.data.keys().hasOnly(['dob', 'nid', 'backupPhone', 'emergencyName', 'emergencyPhone'])
-                    && request.resource.data.get('dob', '') is string
-                    && request.resource.data.get('dob', '').size() <= 10
-                    && request.resource.data.get('nid', '') is string
-                    && request.resource.data.get('nid', '').size() <= 30
-                    && request.resource.data.get('backupPhone', '') is string
-                    && request.resource.data.get('backupPhone', '').size() <= 14
-                    && request.resource.data.get('emergencyName', '') is string
-                    && request.resource.data.get('emergencyName', '').size() <= 80
-                    && request.resource.data.get('emergencyPhone', '') is string
-                    && request.resource.data.get('emergencyPhone', '').size() <= 14;
-      allow update: if signedIn()
-                    && isGmail(request.auth.token.email)
-                    && exists(/databases/$(database)/documents/committee/$(id))
-                    && get(/databases/$(database)/documents/committee/$(id))
-                         .data.get('email', '') == request.auth.token.email
-                    && request.resource.data.diff(resource.data)
-                         .affectedKeys().hasOnly(['dob', 'nid', 'backupPhone', 'emergencyName', 'emergencyPhone'])
-                    && request.resource.data.get('volunteerId', '')
-                       == resource.data.get('volunteerId', '')
-                    && request.resource.data.get('dob', '') is string
-                    && request.resource.data.get('dob', '').size() <= 10
-                    && request.resource.data.get('nid', '') is string
-                    && request.resource.data.get('nid', '').size() <= 30
-                    && request.resource.data.get('backupPhone', '') is string
-                    && request.resource.data.get('backupPhone', '').size() <= 14
-                    && request.resource.data.get('emergencyName', '') is string
-                    && request.resource.data.get('emergencyName', '').size() <= 80
-                    && request.resource.data.get('emergencyPhone', '') is string
-                    && request.resource.data.get('emergencyPhone', '').size() <= 14;
       allow create, update: if isStaff()
                     && request.resource.data.keys()
                          .hasOnly(['volunteerId', 'dob', 'nid', 'backupPhone',

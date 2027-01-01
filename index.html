@@ -1422,6 +1422,9 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 <body class="maintenance authChecking">
 <style>
 /* Version 22.8.29: profile edit for everyone + photo crop */
+/* Version 22.8.30: committee auto-verified; general/volunteer verified
+   badge + photocard only after staff verification approval; profile
+   edit keeps only donor-necessary fields. */
 .peCropFrame{width:180px;aspect-ratio:4/5;overflow:hidden;border:3px solid #c8102e;border-radius:14px;background:#f6e8ec;touch-action:none;cursor:grab;position:relative;flex:0 0 auto}
 .peCropFrame.square{aspect-ratio:1/1}
 .peCropFrame img{width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:center}
@@ -2683,8 +2686,11 @@ function fillPlaceFields(divId,distId,listId,divVal,distVal){
 function authorLineHtml(e){
  const name=String((e&&e.authorName)||"").trim();
  if(!name)return `<b>${esc(t("orgName"))} <span class="fbTick" aria-hidden="true">✓</span></b>`;
- const badge=e.authorBadge==="committee"?vBadge("committee",16):vBadge("member",16);
- const kind=e.authorBadge==="committee"?t("authorStaff"):t("authorMember");
+ const _ae=String((e&&e.authorEmail)||"").trim().toLowerCase();
+ const _cm=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>_ae&&String(x.email||"").trim().toLowerCase()===_ae);
+ const _vd=!_cm&&allDonors.find(x=>_ae&&x.verified===true&&String(x.email||"").trim().toLowerCase()===_ae);
+ const badge=_cm?committeeBadge(_cm,16):_vd?donorBadge(_vd,16):"";
+ const kind=_cm||e.authorBadge==="committee"?t("authorStaff"):t("authorMember");
  return `<b class="authorLine">${esc(name)}${badge}</b> <span class="badge ${e.authorBadge==="committee"?"red":""}">${esc(kind)}</span>`}
 const fmtDateTime=v=>{if(!v)return "";const d=new Date(v);if(isNaN(d))return "";return num(d.toLocaleString(lang==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}))};
 const fmtDate=v=>{if(!v)return "";const d=new Date(v);if(isNaN(d))return num(String(v).replace("T"," "));return num(d.toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"}))};
@@ -2721,8 +2727,8 @@ Object.assign(T.en,{vaNoticeK:"Notice",vaApplyBtn:"Apply Now",vaKicker:"Voluntee
 /* Version 22.8.23 registration/profile rules */
 Object.assign(T.bn,{forgotBtn:"পাসওয়ার্ড ভুলে গেছেন?",forgotNeedGmail:"নতুন পাসওয়ার্ডের লিংক পেতে আপনার নিবন্ধিত Gmail ঠিকানাটি দিন।",forgotSent:"✅ ওই Gmail-এ নতুন পাসওয়ার্ড বসানোর লিংক পাঠানো হয়েছে (স্প্যাম ফোল্ডারসহ দেখুন)। Google দিয়ে খোলা অ্যাকাউন্টে পাসওয়ার্ড না থাকলে Google লগইন বা ইমেইল OTP দিয়েই ঢুকুন।",forgotFail:"লিংক পাঠানো যায়নি। Gmail ঠিকানা ঠিক আছে কিনা দেখে আবার চেষ্টা করুন, অথবা Google লগইন / ইমেইল OTP ব্যবহার করুন।",gmailOnly:"শুধু আসল, যাচাইকৃত Gmail (@gmail.com) দিয়ে নিবন্ধন করা যাবে। Temp/disposable বা অন্য ইমেইল চলবে না — নিজের Gmail দিয়ে আবার চেষ্টা করুন।",dupPhoneForgot:"এই মোবাইল নম্বর দিয়ে আগে থেকেই একটি অ্যাকাউন্ট আছে — এক নম্বরে একটি অ্যাকাউন্টই হবে। নতুন অ্যাকাউন্ট না খুলে আগের অ্যাকাউন্টে লগইন করুন; পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ ব্যবহার করুন।",tabAlerts:"🚨 সতর্কতা",alertsNone:"কোনো সতর্কতা নেই।",alertSameIp:"একই IP থেকে একাধিক অ্যাকাউন্ট",alertSameDevice:"একই ডিভাইস থেকে একাধিক অ্যাকাউন্ট",alertImeiNote:"ওয়েবসাইট থেকে ফোনের IMEI নেওয়া যায় না (ব্রাউজার অনুমতি দেয় না) — তাই IP + ডিভাইস ফিঙ্গারপ্রিন্ট দিয়ে মিল ধরা হয়।",alertResolve:"সমাধান হয়েছে",alertResolved:"সমাধান হয়েছে",changeFrom:"আগের",changeTo:"নতুন",peMajorNote:"নিজের প্রোফাইলের সব তথ্য নিজেই বদলাতে পারবেন — কোনো অনুমোদন লাগবে না, সেভ করলেই সঙ্গে সঙ্গে সবার কাছে আপডেট দেখাবে।",peEmail:"ইমেইল",peDob:"জন্মতারিখ",peNid:"NID / আইডি নম্বর (ঐচ্ছিক)",peSavedOwn:"✅ প্রোফাইল আপডেট হয়েছে।",joinPrefillNote:"অ্যাকাউন্ট খোলার সময় দেওয়া তথ্য এখানে অটো বসে গেছে — দরকার হলে বদলে নিতে পারবেন, আবার টাইপ করতে হবে না।"});
 Object.assign(T.en,{forgotBtn:"Forgot password?",forgotNeedGmail:"Enter your registered Gmail address to get a new-password link.",forgotSent:"✅ A new-password link was sent to that Gmail (check spam too). If your account was opened with Google and has no password, log in with Google or email OTP instead.",forgotFail:"Could not send the link. Check the Gmail address and try again, or use Google login / email OTP.",gmailOnly:"Registration is only with a real, verified Gmail (@gmail.com). Temp/disposable or other email is not allowed — please try again with your own Gmail.",dupPhoneForgot:"An account already exists with this mobile number — one number, one account. Do not open a new account; log in to the existing one, or use 'Forgot password?' if you forgot the password.",tabAlerts:"🚨 Alerts",alertsNone:"No alerts.",alertSameIp:"Multiple accounts from the same IP",alertSameDevice:"Multiple accounts from the same device",alertImeiNote:"A website cannot read a phone IMEI (browsers do not allow it) — matching uses IP + device fingerprint instead.",alertResolve:"Mark resolved",alertResolved:"Resolved",changeFrom:"Current",changeTo:"Requested",peMajorNote:"You can update all your own profile details yourself — no approval needed; saving updates it for everyone immediately.",peEmail:"Email",peDob:"Date of birth",peNid:"NID / ID number (optional)",peSavedOwn:"✅ Profile updated.",joinPrefillNote:"The details you gave when opening the account are filled in automatically — edit if needed, no need to type again."});
-Object.assign(T.bn,{peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। অতিরিক্ত তথ্য ঐচ্ছিক; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না। জরুরি/ব্যাকআপ নম্বর গোপন থাকবে।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)"});
-Object.assign(T.en,{peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Extra details are optional; saving updates automatically, no approval needed. Emergency/backup numbers stay private.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)"});
+Object.assign(T.bn,{peNameBn:"নাম (বাংলা)",peNameEn:"নাম (English)",pcLockedVerified:"🔒 Verified হওয়ার পর ফটোকার্ড বানাতে পারবেন। কমিটি সদস্যরা অটো verified।",peVerifyNote:"প্রোফাইলের তথ্য সেভ করলেই অটো আপডেট হবে — অনুমোদন লাগবে না। তবে verified badge ও ফটোকার্ড স্টাফ যাচাই অনুমোদনের পরই পাবেন; কমিটি সদস্যরা অটো verified।",peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। শুধু রক্তদাতার প্রয়োজনীয় তথ্য রাখা হয়েছে; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)"});
+Object.assign(T.en,{peNameBn:"Name (Bengali)",peNameEn:"Name (English)",pcLockedVerified:"🔒 You can make a photo card after you are verified. Committee members are auto-verified.",peVerifyNote:"Profile information updates automatically when saved — no approval needed. The verified badge and photo card are available only after staff verification approval; committee members are auto-verified.",peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Only donor-necessary details are kept here; saving updates automatically, no approval needed.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)"});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","volunteer-apply","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -3039,6 +3045,21 @@ async function initPresence(){
 /* ================= Verified badges ================= */
 const vBadge=(kind,size)=>{const gold=kind==="committee",blue=kind==="blue";const s=size||16;if(gold)return `<span class="vBadge gold" title="${t("committeeMember")}" role="img" aria-label="${t("committeeMember")}"><img src="badge-red.png" width="20" height="20" alt="" aria-hidden="true" loading="lazy"></span>`;if(!blue)return `<span class="vBadge" title="${t("verifiedMember")}" role="img" aria-label="${t("verifiedMember")}"><img src="badge-member.png" width="20" height="20" alt="" aria-hidden="true" loading="lazy"></span>`;return `<span class="vBadge blue" title="${t("verifiedMember")}" role="img" aria-label="${t("verifiedMember")}"><svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d9bf0" stroke="#0f6fb8" stroke-width=".7" d="M12.00 0.70C13.07 0.70 14.09 1.80 15.20 2.16C16.31 2.52 17.78 2.23 18.64 2.86C19.50 3.48 19.69 4.97 20.37 5.92C21.06 6.86 22.42 7.49 22.75 8.51C23.08 9.52 22.35 10.84 22.35 12.00C22.35 13.16 23.08 14.48 22.75 15.49C22.42 16.51 21.06 17.14 20.37 18.08C19.69 19.03 19.50 20.52 18.64 21.14C17.78 21.77 16.31 21.48 15.20 21.84C14.09 22.20 13.07 23.30 12.00 23.30C10.93 23.30 9.91 22.20 8.80 21.84C7.69 21.48 6.22 21.77 5.36 21.14C4.50 20.52 4.31 19.03 3.63 18.08C2.94 17.14 1.58 16.51 1.25 15.49C0.92 14.48 1.65 13.16 1.65 12.00C1.65 10.84 0.92 9.52 1.25 8.51C1.58 7.49 2.94 6.86 3.63 5.92C4.31 4.97 4.50 3.48 5.36 2.86C6.22 2.23 7.69 2.52 8.80 2.16C9.91 1.80 10.93 0.70 12.00 0.70Z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.6 12.4l2.9 2.9 5.9-6.1"/></svg></span>`};
 const badgeStyleLabel=b=>t(b==="none"?"badgeStyleNone":b==="member"?"badgeStyleMember":b==="blue"?"badgeStyleBlue":"badgeStyleCommittee");
+/* Version 22.8.30 verification rules:
+   - Committee members are AUTO verified: badge always shows (even if
+     stored badge is "none"/missing), no verification step needed.
+   - General members/volunteers: badge shows ONLY when verified===true
+     (staff approval). Stored badge style alone never shows it.
+   - Photocard: committee always; general/volunteer only if verified. */
+const committeeBadgeKind=m=>m&&m.badge==="blue"?"blue":m&&m.badge==="member"?"member":"committee";
+const committeeBadge=(m,size)=>vBadge(committeeBadgeKind(m),size);
+const donorBadge=(d,size)=>d&&d.verified===true?vBadge(d.badge==="blue"?"blue":(d.badge==="committee"||d.badge==="gold")?"committee":"member",size):"";
+const photocardAllowed=(m,d)=>!!m||!!(d&&d.verified===true);
+function myPhotocardAllowed(){
+ const em=myEmail();if(!em)return false;
+ if((typeof allTeam!=="undefined"?allTeam:[]).some(x=>String(x.email||"").trim().toLowerCase()===em))return true;
+ if(ownProfile&&ownProfile.verified===true&&String(ownProfile.email||"").trim().toLowerCase()===em)return true;
+ return allDonors.some(x=>x.verified===true&&String(x.email||"").trim().toLowerCase()===em)}
 /* ================= Donors ================= */
 function restDays(d){return d&&d.gender==="f"?120:90}
 function donorReady(d){const total=restDays(d);if(!d.last)return{ready:true,left:0,total,done:total,next:""};
@@ -3059,7 +3080,7 @@ async function loadDonors(force){
  if(!force&&allDonors.length&&Date.now()-_donorsAt<30000){renderDonors();renderVolunteers();return}
  try{const sn=await getDocs(query(collection(db,"donors"),where("verified","==",true),limit(500)));allDonors=sn.docs.map(d=>({id:d.id,...d.data()}));_donorsAt=Date.now()}
  catch(e){allDonors=[]}
- renderDonors();renderVolunteers();if(currentProfileId.startsWith("vol:"))renderProfile();if(currentRoute==="me")renderMyProfile();
+ renderDonors();renderVolunteers();renderBloodCard();if(currentProfileId.startsWith("vol:"))renderProfile();if(currentRoute==="me")renderMyProfile();
 }
 /* v60: ONE public page for everyone — Member + Find Donor merged.
    One search bar (name / phone / volunteer ID) + blood-group matching
@@ -3117,7 +3138,7 @@ function renderDonors(){
   const area=profilePlace(x);
   const initial=esc(String(x.name||"🩸").trim().charAt(0));
   return `<div class="card hover donorCard"><div class="donorTop"><span class="dAvatar" aria-hidden="true">${initial}</span>
-  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}"${x.platelet&&!pr.ready?' style="text-decoration:line-through"':""}>${esc(x.name)}</a>${x.badge==="none"?"":vBadge((x.badge==="committee"||x.badge==="gold")?"committee":x.badge==="blue"?"blue":"member",17)}</h3>${bloodCardBadge(x.group)}</div>
+  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}"${x.platelet&&!pr.ready?' style="text-decoration:line-through"':""}>${esc(x.name)}</a>${donorBadge(x,17)}</h3>${bloodCardBadge(x.group)}</div>
   <p class="dMeta">📍 ${esc(area)}</p>
   ${x.volunteerId?`<p class="dMeta">🪪 ${t("volIdLbl")}: <b>${esc(num(x.volunteerId))}</b></p>`:""}
   <p class="dMeta">${t("lastDonationLbl")}: ${x.last?esc(fmtDate(x.last)):t("neverDonated")}</p>
@@ -3129,7 +3150,7 @@ function renderDonors(){
   const prof="#/profile/"+encodeURIComponent(m.id);
   const contact=phOk?`<button type="button" class="btn ghost sm" data-phone="${esc(ph)}">📞 ${esc(num(ph.slice(0,5)+"••••••"))} — ${t("showNumber")}</button>`:"";
   return `<div class="card hover donorCard"><div class="donorTop">${m.photo?`<img class="dAvatar" src="${esc(safeImg(m.photo))}" alt="" loading="lazy" style="object-fit:contain;object-position:center top;background:#fdeef1">`:`<span class="dAvatar" aria-hidden="true">🩸</span>`}
-  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
+  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${committeeBadge(m,17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
   <p style="margin:2px 0"><span class="badge red">${t("committeeLbl")}</span> <span class="badge">${esc(loc(m,"role"))}</span></p>
   ${profilePlace(m)?`<p class="dMeta">📍 ${esc(profilePlace(m))}</p>`:""}
   <div class="dActions">${contact}<a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div></div>`};
@@ -3625,7 +3646,7 @@ async function loadTeam(){
   }
  }catch(e){/* keep fallback already on screen */}
  teamLoaded=true;
- renderTeam();renderProfile();renderDonors();renderVolunteers();if(currentRoute==="me")renderMyProfile();
+ renderTeam();renderProfile();renderDonors();renderVolunteers();renderBloodCard();if(currentRoute==="me")renderMyProfile();
 }
 /* Display order: 1 President, 2-3 Advisors, 4 Vice President (Sabbir),
    then everyone else in saved order — regardless of saved order numbers. */
@@ -3648,7 +3669,7 @@ function renderTeam(){
   const prof="#/profile/"+encodeURIComponent(m.id);
   return `<div class="card hover ${women?"hl":""}" style="text-align:center">
   <a class="profLink" href="${esc(prof)}">${m.photo?`<img class="avatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:`<div class="avatar" style="display:grid;place-items:center;font-size:2.2rem">🩸</div>`}
-  <h3>${esc(loc(m,"name"))}${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",18)}</h3></a><p><span class="badge ${women?"red":""}">${esc(loc(m,"role"))}</span></p>
+  <h3>${esc(loc(m,"name"))}${committeeBadge(m,18)}</h3></a><p><span class="badge ${women?"red":""}">${esc(loc(m,"role"))}</span></p>
   <p class="teamBlood">${bloodCardBadge(m.bloodGroup)}</p>
   <p class="muted small">${esc(loc(m,"cat"))}${m.tenure?" · "+t("tenure")+": "+esc(num(m.tenure)):""}</p>
   ${profilePlace(m)?`<p class="muted small">📍 ${esc(profilePlace(m))}</p>`:""}
@@ -3743,32 +3764,25 @@ function profileEditHtml(p){
  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-pe-"+p.type+"-"+p.id)||"{}")}catch(e){return{}}})();
  const v=k=>esc(saved[k]!==undefined?saved[k]:(p[k]||""));
  const sel=(id,label)=>`<div class="field"><label for="${id}">${t(label)}</label><select id="${id}"></select></div>`;
+ const canPc=p.canPhotocard===true;
  return `<div class="card profDetails"><h3>${t("profEditT")}</h3>
  <p class="muted small">${t("profEditSub")}</p>
  <p class="row"><button type="button" class="btn ghost sm" id="peToggle">${t("profEditBtn")}</button>
- <button type="button" class="btn sm" id="pcMake">${t("photoCardBtn")}</button></p>
+ ${canPc?`<button type="button" class="btn sm" id="pcMake">${t("photoCardBtn")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</p>
  <div id="peForm" hidden><div class="peGrid"><div>
   <div class="row">
-   <div class="field"><label for="peName">${t("peName")}</label><input id="peName" maxlength="80" value="${v("name")}"></div>
+   <div class="field"><label for="peNameBn">${t("peNameBn")}</label><input id="peNameBn" maxlength="80" value="${esc(saved.nameBn!==undefined?saved.nameBn:(saved.name!==undefined?saved.name:(p.nameBn||p.name||"")))}"></div>
+   <div class="field"><label for="peNameEn">${t("peNameEn")}</label><input id="peNameEn" maxlength="80" value="${v("nameEn")}"></div>
    <div class="field"><label for="peRole">🔒 ${t("peRoleLocked")}</label><input id="peRole" class="peLocked" maxlength="80" value="${v("role")}" readonly aria-readonly="true"></div>
    <div class="field"><label for="peProfession">${t("peProfession")}</label><input id="peProfession" maxlength="120" value="${v("profession")}"></div>
    <div class="field"><label for="peBlood">${t("peBlood")}</label><select id="peBlood"><option value="">—</option>${GROUPS.map(g=>`<option ${g===(saved.blood||p.blood)?"selected":""}>${g}</option>`).join("")}</select></div>
    <div class="field"><label for="pePhone">${t("pePhone")}</label><input id="pePhone" inputmode="tel" maxlength="14" value="${v("phone")}"></div>
    <div class="field"><label for="peLast">${t("peLast")}</label><input id="peLast" type="date" value="${v("last")}"></div>
    <div class="field"><label for="peEmail">${t("peEmail")}</label><input id="peEmail" type="email" maxlength="120" value="${v("email")}"></div>
-   <div class="field"><label for="peDob">${t("peDob")}</label><input id="peDob" type="date" value="${v("dob")}"></div>
-   <div class="field"><label for="peNid">${t("peNid")}</label><input id="peNid" maxlength="30" value="${v("nid")}"></div>
-   <div class="field"><label for="peEducation">${t("peEducation")}</label><input id="peEducation" maxlength="160" value="${v("education")}"></div>
-   <div class="field"><label for="peFacebook">${t("peFacebook")}</label><input id="peFacebook" type="url" maxlength="200" placeholder="https://facebook.com/..." value="${v("facebook")}"></div>
-   <div class="field"><label for="peBackup">${t("peBackup")}</label><input id="peBackup" inputmode="tel" maxlength="14" value="${v("backupPhone")}"></div>
-   <div class="field"><label for="peEmergencyName">${t("peEmergencyName")}</label><input id="peEmergencyName" maxlength="80" value="${v("emergencyName")}"></div>
-   <div class="field"><label for="peEmergencyPhone">${t("peEmergencyPhone")}</label><input id="peEmergencyPhone" inputmode="tel" maxlength="14" value="${v("emergencyPhone")}"></div>
   </div>
-  <div class="field"><label for="peBio">${t("peBio")}</label><textarea id="peBio" maxlength="600" rows="3">${v("bio")}</textarea></div>
-  <p class="row"><label><input type="checkbox" id="peHide" ${saved.hide!==undefined?(saved.hide?"checked":""):(p.hide?"checked":"")}> ${t("peHide")}</label>
-  <label><input type="checkbox" id="pePlatelet" ${saved.platelet!==undefined?(saved.platelet?"checked":""):(p.platelet?"checked":"")}> ${t("pePlatelet")}</label></p>
+  ${p.type==="volunteer"?`<p class="row"><label><input type="checkbox" id="peHide" ${saved.hide!==undefined?(saved.hide?"checked":""):(p.hide?"checked":"")}> ${t("peHide")}</label></p>`:""}
   <p class="muted small">${t("peExtraNote")}</p>
-  <p class="muted small">🔒 ${t("peMajorNote")}</p>
+  <p class="muted small">🔒 ${t("peVerifyNote")}</p>
   <div class="row">${sel("peDivision","fDivision")}${sel("peDistrict","fDistrict")}
    <div class="field"><label for="peUpazila">${t("fUpazila")}</label><input id="peUpazila" list="peUpazilaList" maxlength="80" value="${v("upazila")}"><datalist id="peUpazilaList"></datalist></div>
    <div class="field"><label for="peArea">${t("peArea")}</label><input id="peArea" maxlength="120" value="${v("area")}"></div>
@@ -3784,11 +3798,11 @@ function profileEditHtml(p){
   <p class="muted small">${t("pePhotoLocal")}</p>
   <p class="row"><button type="button" class="btn sm" id="peSave">${t("peSave")}</button></p>
  </div>
- <div class="pcPreviewWrap"><p style="margin:0;font-weight:900">${t("pcLayout")}</p><div class="pcLayoutToggle"><button type="button" class="pcLayoutBtn" data-pc-layout="id">${t("pcLayoutId")}</button><button type="button" class="pcLayoutBtn" data-pc-layout="premium">${t("pcLayoutPremium")}</button></div><p style="margin:8px 0 0;font-weight:900">${t("pcDesign")}</p>
+ ${canPc?`<div class="pcPreviewWrap"><p style="margin:0;font-weight:900">${t("pcLayout")}</p><div class="pcLayoutToggle"><button type="button" class="pcLayoutBtn" data-pc-layout="id">${t("pcLayoutId")}</button><button type="button" class="pcLayoutBtn" data-pc-layout="premium">${t("pcLayoutPremium")}</button></div><p style="margin:8px 0 0;font-weight:900">${t("pcDesign")}</p>
  <div class="pcDesigns" id="pcDesigns">${PC_DESIGNS.map(d=>`<button type="button" class="pcDesign" data-pc-design="${d.id}" aria-pressed="false"><span class="sw" style="background:linear-gradient(135deg,${d.bg1} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("")}</div>
  <canvas id="pcPreview" width="600" height="375" aria-label="${t("pcLive")}"></canvas>
  <p class="muted small">${t("pcLive")}</p>
- <p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="pcDownload">${t("pcDownload")}</button></p></div>
+ <p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="pcDownload">${t("pcDownload")}</button></p></div>`:`<div class="pcPreviewWrap"><p class="muted">${t("pcLockedVerified")}</p></div>`}
  </div></div></div>`;
 }
 let _pePhotoData="",_pePhotoRemoved=false,_peCropAspect="passport",_peCropTouched=false,_pcDesign="crimson-silk",_pcLayout="id",_pcImgCache={};
@@ -3993,22 +4007,21 @@ function bindProfileEdit(p){
    if($("pePosX"))$("pePosX").value=nx;if($("pePosY"))$("pePosY").value=ny;_peCropTouched=true;applyCropPreview()});
   cropFrame.addEventListener("pointerup",()=>{drag=null;preview()});}
  ["peZoom","pePosX","pePosY"].forEach(id=>{const el=$(id);if(el)el.addEventListener("input",()=>{_peCropTouched=true;applyCropPreview()})});
- const read=()=>({name:val("peName").slice(0,80),role:val("peRole").slice(0,80),profession:val("peProfession").slice(0,120),design:_pcDesign,layout:_pcLayout,zoom:+val("peZoom")||100,posY:+val("pePosY")||0,blood:GROUPS.includes(val("peBlood"))?val("peBlood"):"",
+ const read=()=>{const nameBn=val("peNameBn").slice(0,80),nameEn=val("peNameEn").slice(0,80);
+  return{name:lang==="en"?(nameEn||nameBn):(nameBn||nameEn),nameBn,nameEn,role:val("peRole").slice(0,80),profession:val("peProfession").slice(0,120),design:_pcDesign,layout:_pcLayout,zoom:+val("peZoom")||100,posY:+val("pePosY")||0,blood:GROUPS.includes(val("peBlood"))?val("peBlood"):"",
   phone:normPhone(val("pePhone")),division:val("peDivision"),district:val("peDistrict"),
   upazila:val("peUpazila").slice(0,80),area:val("peArea").slice(0,120),last:val("peLast"),
-  email:val("peEmail").toLowerCase().slice(0,120),dob:val("peDob"),nid:enDigits(val("peNid")).slice(0,30),
-  bio:val("peBio").slice(0,600),education:val("peEducation").slice(0,160),facebook:val("peFacebook").slice(0,200),
-  backupPhone:normPhone(val("peBackup")),emergencyName:val("peEmergencyName").slice(0,80),emergencyPhone:normPhone(val("peEmergencyPhone")),
-  hide:!!($("peHide")&&$("peHide").checked),platelet:!!($("pePlatelet")&&$("pePlatelet").checked),
-  posX:+val("pePosX")||50,crop:_peCropAspect});
+  email:val("peEmail").toLowerCase().slice(0,120),
+  hide:!!($("peHide")&&$("peHide").checked),
+  posX:+val("pePosX")||50,crop:_peCropAspect}};
  let pcTimer=null;
  const preview=()=>{clearTimeout(pcTimer);pcTimer=setTimeout(async()=>{
    const cv=$("pcPreview");if(!cv)return;
    const d=read();d.address=profilePlace(d);
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(_pePhotoRemoved?"":(_pePhotoData||p.photo||""))]);
    if($("pcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},90)};
- tg.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden){preview();$("peName").focus()}};
- ["peName","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY","peBio","peEducation","peFacebook"].forEach(id=>{
+ tg.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden){preview();$("peNameBn").focus()}};
+ ["peNameBn","peNameEn","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY"].forEach(id=>{
   const el=$(id);if(el){el.addEventListener("input",preview);el.addEventListener("change",preview)}});
  const file=$("pePhotoFile");
  if(file)file.onchange=()=>{const f=file.files&&file.files[0];if(!f)return;
@@ -4020,23 +4033,21 @@ function bindProfileEdit(p){
   const fi=$("pePhotoFile");if(fi)fi.value="";preview()};
  const save=async()=>{
   const d=read();
+  if(!d.nameBn){toast(t("peNameBn"),true);return false}
   if(d.phone&&!isBdMobile(d.phone)){toast(t("phoneBad"),true);return false}
-  if((d.backupPhone&&!isBdMobile(d.backupPhone))||(d.emergencyPhone&&!isBdMobile(d.emergencyPhone))){toast(t("phoneBad"),true);return false}
-  if(d.facebook&&!/^https:\/\/(www\.)?(facebook\.com|fb\.com)\//i.test(d.facebook)){toast(t("peFbBad"),true);return false}
   if(d.email&&!isRealGmail(d.email)){toast(t("gmailOnly"),true);return false}
-  if(isFutureDate(d.dob)||isFutureDate(d.last)){toast(t("dateFuture"),true);return false}
+  if(isFutureDate(d.last)){toast(t("dateFuture"),true);return false}
   if(d.district&&d.division&&divisionForDistrict(d.district)!==d.division){toast(t("placeMismatch"),true);return false}
   if(d.district&&!d.division)d.division=divisionForDistrict(d.district);
   try{localStorage.setItem("cbf-pe-"+p.type+"-"+p.id,JSON.stringify(d))}catch(e){}
-  /* Version 22.8.24 profile edit rules (user correction):
-     NO admin approval. The owner updates ALL own profile fields
-     (name, blood group, mobile, email, DOB, NID/ID, photo,
-     profession, place, last donation) directly and it shows to
-     everyone immediately. Committee role / verified / badge / ID
-     can never be changed by the owner (rules enforce). Phone
-     change swaps phoneIndex atomically with duplicate check.
-     Staff editing a committee profile still updates directly;
-     anyone else: local photo-card only (no impersonation). */
+  /* Version 22.8.30: profile info auto-updates, NO approval, for
+     committee and general/volunteer alike. Only donor-necessary
+     fields are edited here; previously stored bio/education/
+     facebook/backup/emergency/DOB/NID/platelet data is left
+     untouched (omitted from every update below). Committee is
+     auto-verified; general/volunteer verified badge + photocard
+     only after staff verification approval. Role/verified/badge/
+     ID can never be changed by the owner (rules enforce). */
   const em=myEmail();
   const isOwner=!!currentUser&&!currentUser.isAnonymous&&(
     (p.type==="volunteer"&&(currentUser.uid===p.id||(ownProfile&&ownProfile.id===p.id)||(p.email&&em&&p.email.toLowerCase()===em)))||
@@ -4048,17 +4059,12 @@ function bindProfileEdit(p){
   else if(_peCropTouched&&p.photo&&/^data:image\//.test(p.photo)){try{photoData=await cropProfilePhoto(p.photo,d)}catch(e){photoData=""}}
   const hasPhotoChange=!!(pf&&pf.files&&pf.files[0])||_pePhotoRemoved||!!photoData;
   if(p.type==="committee"&&isStaffRole()){
-   const upd={bloodGroup:d.blood,phone:d.phone,lastDonation:d.last,facebook:d.facebook,
+   const upd={name:d.nameBn,nameEn:d.nameEn,bloodGroup:d.blood,phone:d.phone,lastDonation:d.last,
     division:d.division,district:d.district,upazila:d.upazila};
    if(hasPhotoChange)upd.photo=photoData;
    if(d.email)upd.email=d.email;
-   if(lang==="en")upd.areaEn=d.area;else upd.area=d.area;
-   if(d.name){if(lang==="en")upd.nameEn=d.name;else upd.name=d.name}
-   if(d.role){if(lang==="en")upd.roleEn=d.role;else upd.role=d.role}
-   if(lang==="en"){upd.professionEn=d.profession;upd.bioEn=d.bio;upd.educationEn=d.education}else{upd.profession=d.profession;upd.bio=d.bio;upd.education=d.education}
+   if(lang==="en"){upd.areaEn=d.area;upd.professionEn=d.profession}else{upd.area=d.area;upd.profession=d.profession}
    try{await updateDoc(doc(db,"committee",p.id),upd);
-    await setDoc(doc(db,"committeePrivate",p.id),
-      {dob:d.dob,nid:d.nid,backupPhone:d.backupPhone,emergencyName:d.emergencyName,emergencyPhone:d.emergencyPhone},{merge:true}).catch(()=>{});
     toast(t("peSavedStaff"));loadTeam();return true}
    catch(e){toast(t("peSavedLocal"));return true}
   }
@@ -4077,19 +4083,17 @@ function bindProfileEdit(p){
       if(oldPhone)tx.delete(doc(db,"phoneIndex",oldPhone));
       tx.set(doc(db,"phoneIndex",d.phone),{donorId:p.id,createdAt:serverTimestamp()});
      }
-     const upd={division:d.division,district:d.district,upazila:d.upazila,area:d.area,last:d.last,profession:d.profession,bio:d.bio,education:d.education,facebook:d.facebook,hide:d.hide,platelet:d.platelet};
-     if(d.name)upd.name=d.name;
+     const upd={division:d.division,district:d.district,upazila:d.upazila,area:d.area,last:d.last,profession:d.profession,hide:d.hide};
+     if(d.nameBn)upd.name=d.nameBn;
+     upd.nameEn=d.nameEn;
      if(d.blood)upd.group=d.blood;
      if(d.email)upd.email=d.email;
-     if(d.phone)upd.phone=(dd.gender!=="f"&&!dd.hide)?d.phone:"";
+     if(d.phone)upd.phone=(dd.gender!=="f"&&!d.hide)?d.phone:"";
      if(hasPhotoChange)upd.photo=photoData;
      tx.update(dRef,upd);
      const priv={uid:currentUser.uid};
      if(d.phone)priv.phone=d.phone;
      if(d.email)priv.email=d.email;
-     if(d.dob)priv.dob=d.dob;
-     if(d.nid)priv.nid=d.nid;
-     priv.backupPhone=d.backupPhone;priv.emergencyName=d.emergencyName;priv.emergencyPhone=d.emergencyPhone;
      tx.set(privRef,priv,{merge:true});
      if(ownProfile&&ownProfile.id===p.id)Object.assign(ownProfile,upd,{phone:d.phone||ownProfile.phone});
     });
@@ -4104,16 +4108,14 @@ function bindProfileEdit(p){
       tx.set(doc(db,"phoneIndex",d.phone),{donorId:currentUser.uid,createdAt:serverTimestamp()});
      });
     }
-    const upd={division:d.division,district:d.district,upazila:d.upazila,lastDonation:d.last,facebook:d.facebook};
+    const upd={name:d.nameBn,nameEn:d.nameEn,division:d.division,district:d.district,upazila:d.upazila,lastDonation:d.last};
     if(d.blood)upd.bloodGroup=d.blood;
     if(d.phone)upd.phone=d.phone;
     if(d.email)upd.email=d.email;
     if(hasPhotoChange)upd.photo=photoData;
-    if(lang==="en"){upd.areaEn=d.area;upd.professionEn=d.profession;upd.bioEn=d.bio;upd.educationEn=d.education;if(d.name)upd.nameEn=d.name}
-    else{upd.area=d.area;upd.profession=d.profession;upd.bio=d.bio;upd.education=d.education;if(d.name)upd.name=d.name}
+    if(lang==="en"){upd.areaEn=d.area;upd.professionEn=d.profession}
+    else{upd.area=d.area;upd.profession=d.profession}
     await updateDoc(doc(db,"committee",p.id),upd);
-    await setDoc(doc(db,"committeePrivate",p.id),
-      {dob:d.dob,nid:d.nid,backupPhone:d.backupPhone,emergencyName:d.emergencyName,emergencyPhone:d.emergencyPhone},{merge:true}).catch(()=>{});
     loadTeam();
    }
    toast(t("peSavedOwn"));return true;
@@ -4121,13 +4123,14 @@ function bindProfileEdit(p){
    toast(e&&String(e.message||"").includes("dup-phone")?t("dupPhoneForgot"):t("peSavedLocal"),true);return true}
  };
  $("peSave").onclick=save;
- const make=async()=>{if(form.hidden){form.hidden=false;preview()}
+ const make=async()=>{if(p.canPhotocard!==true){toast(t("pcLockedVerified"),true);return}
+  if(form.hidden){form.hidden=false;preview()}
   const d=read();
   if(d.phone&&!isBdMobile(d.phone)){toast(t("phoneBad"),true);return}
   try{await makePhotoCard({...p,...d,address:profilePlace(d),photo:_pePhotoRemoved?"":(_pePhotoData||p.photo||"")})}
   catch(e){toast(t("pcFail"),true)}};
- $("pcMake").onclick=make;
- $("pcDownload").onclick=make;
+ if($("pcMake"))$("pcMake").onclick=make;
+ if($("pcDownload"))$("pcDownload").onclick=make;
  preview();
 }
 async function makePhotoCard(d){
@@ -4187,7 +4190,11 @@ function renderBloodCard(){
   d.address=profilePlace(d);return d};
  let timer=null;
  const preview=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
-   const cv=$("bcPreview");if(!cv)return;const d=read();
+   const cv=$("bcPreview");if(!cv)return;
+   if(!myPhotocardAllowed()){const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);
+    x.fillStyle="#8a0f2b";x.textAlign="center";x.font="bold 22px sans-serif";
+    x.fillText(t("pcLockedVerified"),cv.width/2,cv.height/2,cv.width-40);return}
+   const d=read();
    try{localStorage.setItem("cbf-bc",JSON.stringify({...d,photo:""}))}catch(e){}
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(d.photo||"")]);
    if($("bcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},80)};
@@ -4208,9 +4215,11 @@ function renderBloodCard(){
     r.readAsDataURL(f);return}
    preview()}}
  const dl=$("bcDownload");
- if(dl)dl.onclick=async()=>{const d=read();
+ if(dl){dl.disabled=!myPhotocardAllowed();dl.title=dl.disabled?t("pcLockedVerified"):"";
+  dl.onclick=async()=>{if(!myPhotocardAllowed()){toast(t("pcLockedVerified"),true);return}
+  const d=read();
   if(d.phone&&!isBdMobile(d.phone)){toast(t("phoneBad"),true);return}
-  try{await makePhotoCard(d)}catch(e){toast(t("pcFail"),true)}};
+  try{await makePhotoCard(d)}catch(e){toast(t("pcFail"),true)}}}
  preview();
 }
 
@@ -4271,14 +4280,14 @@ function renderMyProfile(){
  const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><b>${t(k)}</b><span>${v}</span></div>`)};
  row("profName",esc(name));
  if(m){row("profProfession",esc(loc(m,"profession")));row("profRole",esc(loc(m,"role")));
-  row("profCommitteeStyle",esc(badgeStyleLabel(m.badge))+(m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",16):""));
+  row("profCommitteeStyle",esc(badgeStyleLabel(committeeBadgeKind(m)))+committeeBadge(m,16));
   row("profBlood",bloodRowVal(m.bloodGroup));
   row("profAddressFull",esc(profilePlace(m)));
 
   row("lastDonationLbl",m.lastDonation?esc(fmtDate(m.lastDonation)):"");
   if(isBdMobile(normPhone(m.phone||"")))row("profPhone",esc(num(normPhone(m.phone))))}
  if(d){row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
-  if(d.verified)row("profCommitteeStyle",esc(badgeStyleLabel(d.badge))+(d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",16):""));
+  if(d.verified)row("profCommitteeStyle",esc(t("verifiedLbl"))+donorBadge(d,16));
   row("profBlood",bloodRowVal(d.group));row("profAddressFull",esc(profilePlace(d)));
 
   row("lastDonationLbl",d.last?esc(fmtDate(d.last)):t("neverDonated"))}
@@ -4288,20 +4297,20 @@ function renderMyProfile(){
  const readyTxt=d?(donorReady(d).ready?t("ready"):t("resting",{n:num(donorReady(d).left)})):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}).replace(/<[^>]+>/g,""):"";
  box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
   ${photo?`<img class="avatar" src="${esc(safeImg(photo))}" alt="${esc(name)}" referrerpolicy="no-referrer">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
-  <h2>${esc(name)}${m&&m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",20):d&&d.verified&&d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",20):""}</h2>
+  <h2>${esc(name)}${m?committeeBadge(m,20):donorBadge(d,20)}</h2>
   <p><span class="badge red">${esc(roleTxt)}</span>${d&&d.volunteerId?` <span class="badge">🪪 ${esc(num(d.volunteerId))}</span>`:""}</p>
-  <p class="profChips">${bloodBadgeHtml(bloodGrp)}${d&&d.verified===false?`<span class="nonVerified">${t("nonVerified")}</span>`:d&&d.verified?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
-  ${(m||d)?`<div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button><a class="btn ghost sm" href="#/bloodcard">🎴 ${t("photoCardShort")}</a></div>`:""}
+  <p class="profChips">${bloodBadgeHtml(bloodGrp)}${m?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:d&&d.verified===false?`<span class="nonVerified">${t("nonVerified")}</span>`:d&&d.verified?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
+  ${(m||d)?`<div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button>${photocardAllowed(m,d)?`<a class="btn ghost sm" href="#/bloodcard">🎴 ${t("photoCardShort")}</a>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</div>`:""}
   ${!m&&!d?`<p class="muted">${t("myNotLinked")}</p>`:""}
  </div>
  ${(m||d)?memberCardHtml(m,d):""}</div><div class="profColR">
  ${rows.length?`<div class="card profDetails"><h3>${t("myIdentityT")}</h3>${rows.join("")}${d?restHtml(d):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}):""}</div>`:""}
  ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
- ${m?profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),bio:loc(m,"bio"),education:loc(m,"education"),facebook:m.facebook||"",email:m.email||em}):d?profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",bio:d.bio||"",education:d.education||"",facebook:d.facebook||"",hide:!!d.hide,platelet:!!d.platelet,email:d.email||em}):""}
+ ${m?profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||em}):d?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
- if(m)bindProfileEdit({type:"committee",id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:m.email||em,role:loc(m,"role")});
- if(d)bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
+ if(m)bindProfileEdit({type:"committee",canPhotocard:true,id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:m.email||em,role:loc(m,"role")});
+ if(d)bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
  if(d&&!d.verified)bindVerification(d);
  const mc=$("memberCardDl");if(mc)mc.onclick=()=>downloadMemberCard(m,d).catch(()=>toast(t("pcFail"),true));
  const meb=$("meEditBtn");if(meb)meb.onclick=()=>{const tg=$("peToggle");if(tg){tg.click();tg.scrollIntoView({behavior:"smooth",block:"center"})}};
@@ -4327,7 +4336,7 @@ function renderProfile(){
   row("peEducation",esc(d.education||""));
   if(d.facebook&&/^https:\/\/(www\.)?(facebook\.com|fb\.com)\//i.test(d.facebook))row("profFacebook",`<a target="_blank" rel="noopener" href="${esc(d.facebook)}">facebook.com</a>`);
   row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
-  row("profCommitteeStyle",esc(badgeStyleLabel(d.badge))+(d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",16):""));
+  if(d.verified)row("profCommitteeStyle",esc(t("verifiedLbl"))+donorBadge(d,16));
   row("profAddressFull",esc(profilePlace(d)));
   row("profEmail",d.email?esc(d.email):"");
   row("profBlood",bloodRowVal(d.group));
@@ -4340,15 +4349,15 @@ function renderProfile(){
    if(d.lastPlatelet&&!pr.ready){const nd=new Date(d.lastPlatelet);if(!isNaN(nd)){nd.setDate(nd.getDate()+30);row("nextPlatelet",esc(fmtDate(nd.toISOString().slice(0,10))))}}}
   box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
    <div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>
-   <h2>${esc(d.name)}${d.badge==="none"?"":vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",20)}</h2>
+   <h2>${esc(lang==="en"?(d.nameEn||d.name):d.name)}${donorBadge(d,20)}</h2>
    ${d.volunteerId?`<p><span class="badge red">🪪 ${t("volIdLbl")}: ${esc(num(d.volunteerId))}</span></p>`:""}
    <p><span class="badge ${r.ready?"green":"amber"}">${r.ready?t("ready"):t("resting",{n:num(r.left)})}</span> ${bloodBadgeHtml(d.group)}</p>
    <div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
   </div></div><div class="profColR">
   ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}${restHtml(d)}</div>`:""}
-  ${profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",bio:d.bio||"",education:d.education||"",facebook:d.facebook||"",hide:!!d.hide,platelet:!!d.platelet,email:d.email||""})}
+  ${profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||""})}
   ${profilePostsHtml([d.name],d.email||"")}</div></div>`;
-  bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||""),email:d.email||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
+  bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||""),email:d.email||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
   document.title=d.name+" — "+t("orgName")+" (CBF)";
   logProfileVisit("volunteer",d.id,d.name,d.email||"");
   profileExtraHtml("volunteer",d.id,d.email||"",d.phone||"").then(h=>{if(h&&currentProfileId==="vol:"+d.id){(box.querySelector(".profColR")||box).insertAdjacentHTML("beforeend",h);bindProfileRating("volunteer",d.id)}});
@@ -4370,7 +4379,7 @@ function renderProfile(){
  row("peEducation",esc(loc(m,"education")));
  row("profRole",esc(loc(m,"role")));
  row("profCat",esc(loc(m,"cat")));
- row("profCommitteeStyle",esc(badgeStyleLabel(m.badge))+(m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",16):""));
+ row("profCommitteeStyle",esc(badgeStyleLabel(committeeBadgeKind(m)))+committeeBadge(m,16));
  if(isStaffRole())rows.push(`<div class="profRow"><b>${t("profId")}</b><span id="profIdVal">…</span></div>`);
  row("profAddressFull",esc(profilePlace(m)));
  row("tenure",m.tenure?esc(num(m.tenure)):"");
@@ -4382,7 +4391,7 @@ function renderProfile(){
  row("profFacebook",fb?`<a target="_blank" rel="noopener" href="${esc(fb)}">facebook.com</a>`:"");
  box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
   ${m.photo?`<img class="avatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
-  <h2>${esc(loc(m,"name"))}${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",20)}</h2>
+  <h2>${esc(loc(m,"name"))}${committeeBadge(m,20)}</h2>
   <p><span class="badge ${women?"red":""}">${esc(loc(m,"role"))}</span></p>
   <p class="profChips">${bloodBadgeHtml(m.bloodGroup)}</p>
   ${bio?`<p class="muted" style="text-align:left;white-space:pre-line">${esc(bio)}</p>`:""}
@@ -4390,9 +4399,9 @@ function renderProfile(){
   <div class="bbActions" style="justify-content:center">${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div>
  </div></div><div class="profColR">
  ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}</div>`:""}
- ${profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),bio:loc(m,"bio"),education:loc(m,"education"),facebook:m.facebook||""})}
+ ${profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession")})}
  ${profilePostsHtml([m.name,m.nameEn],m.email||"")}</div></div>`;
- bindProfileEdit({type:"committee",id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:phOk?ph:"",email:m.email||"",role:loc(m,"role")});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
+ bindProfileEdit({type:"committee",canPhotocard:true,id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:phOk?ph:"",email:m.email||"",role:loc(m,"role")});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
  document.title=loc(m,"name")+" — "+t("orgName")+" (CBF)";
  if(isStaffRole())getDoc(doc(db,"committeePrivate",m.id)).then(sn=>{
    const el=$("profIdVal");if(el)el.innerHTML=sn.exists()&&sn.data().volunteerId?`<b>🪪 ${esc(num(sn.data().volunteerId))}</b>`:"—"}).catch(()=>{});
@@ -4452,7 +4461,7 @@ async function renderVerify(){
    if(!sn.empty)d={id:sn.docs[0].id,...sn.docs[0].data()}}catch(e){}}
   if(!d||d.verified===false){box.innerHTML=`<div class="empty" style="color:#b00020;font-weight:800">${t("verifyBad")}</div>`;return}
   box.innerHTML=`<div class="card" style="text-align:center"><h3>${t("verifyOk")}</h3>
-   <p style="font-size:1.25rem;margin:6px 0"><b>${esc(d.name)}</b>${d.badge==="none"?"":vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",18)}</p>
+   <p style="font-size:1.25rem;margin:6px 0"><b>${esc(d.name)}</b>${donorBadge(d,18)}</p>
    <p>${bloodBadgeHtml(d.group)} <span class="badge">🪪 ${esc(num(d.volunteerId||""))}</span></p>
    <p class="muted">📍 ${esc(profilePlace(d))}</p></div>`};
  const b=$("verifyBtn");if(b)b.onclick=run;
@@ -4504,10 +4513,11 @@ function memberCardData(m,d){
  return{name,vid,verifyUrl,group:m?(m.bloodGroup||""):(d.group||""),
   role:m?loc(m,"role"):t("memberLbl"),photo:(m&&m.photo)||(d&&d.photo)||"",
   joined:(d&&(d.volunteerIdAt||d.createdAt))||"",
-  badge:m?(m.badge==="none"?"":t("committeeMember")):(d.badge==="none"?"":t("verifiedMember")),
+  badge:m?t("committeeMember"):(d&&d.verified===true?t("verifiedMember"):""),
   helpline:S.hotline||S.whatsapp||DEFAULT_CONTACT_PHONE,
   last:m?(m.lastDonation||""):(d.last||""),count:(d&&+d.donationCount)||(d&&d.last?1:0)}}
 function memberCardHtml(m,d){
+ if(!photocardAllowed(m,d))return"";
  const c=memberCardData(m,d);if(!c.vid&&!m)return"";
  const joined=c.joined&&c.joined.toDate?fmtDate(c.joined.toDate()):c.joined?fmtDate(c.joined):"";
  return`<div class="card profDetails"><h3>🪪 ${t("memberCardT")}</h3>
@@ -4530,6 +4540,7 @@ function memberCardHtml(m,d){
  <a class="btn ghost sm" href="#/bloodcard">🎴 ${t("photoCardShort")}</a>
  ${c.last?`<button type="button" class="btn navy sm" id="memberCertDl">🏅 ${t("certDl2")}</button>`:""}</p></div>`}
 async function downloadMemberCard(m,d){
+ if(!photocardAllowed(m,d)){toast(t("pcLockedVerified"),true);return}
  const c=memberCardData(m,d);
  const cv=document.createElement("canvas");cv.width=1080;cv.height=680;const x=cv.getContext("2d");
  const g=x.createLinearGradient(0,0,1080,680);g.addColorStop(0,"#0a2450");g.addColorStop(.55,"#123a7d");g.addColorStop(1,"#8c0a20");
@@ -5062,14 +5073,14 @@ function renderVolunteers(){const box=$("volList");if(!box)return;
   .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  const teamCard=m=>{const prof="#/profile/"+encodeURIComponent(m.id);
   return `<div class="card hover donorCard"><div class="donorTop">${m.photo?`<img class="dAvatar" src="${esc(safeImg(m.photo))}" alt="" loading="lazy" style="object-fit:contain;object-position:center top;background:#fdeef1">`:`<span class="dAvatar" aria-hidden="true">🩸</span>`}
-  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
+  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${committeeBadge(m,17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
   <p style="margin:2px 0"><span class="badge red">${t("committeeLbl")}</span> <span class="badge">${esc(loc(m,"role"))}</span></p>
   ${profilePlace(m)?`<p class="dMeta">📍 ${esc(profilePlace(m))}</p>`:""}
   <div class="dActions"><a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button></div></div>`};
  const donorCard=x=>{const area=profilePlace(x);
   const initial=esc(String(x.name||"🩸").trim().charAt(0));
   return `<div class="card hover donorCard"><div class="donorTop"><span class="dAvatar" aria-hidden="true">${initial}</span>
-  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}">${esc(x.name)}</a>${x.badge==="none"?"":vBadge((x.badge==="committee"||x.badge==="gold")?"committee":x.badge==="blue"?"blue":"member",17)}</h3>${bloodCardBadge(x.group)}</div>
+  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}">${esc(x.name)}</a>${donorBadge(x,17)}</h3>${bloodCardBadge(x.group)}</div>
   ${area?`<p class="dMeta">📍 ${esc(area)}</p>`:""}
   ${x.volunteerId?`<p class="dMeta">🪪 ${t("volIdLbl")}: <b>${esc(num(x.volunteerId))}</b></p>`:""}
   <div class="dActions"><a class="btn ghost sm" href="#/volunteer/${esc(encodeURIComponent(x.id))}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="volunteer:${esc(x.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(x.id)}:${esc(x.name)}">🚩 ${t("reportT")}</button></div></div>`};
@@ -5957,7 +5968,7 @@ function manualDonorHtml(){
   <div class="field"><label for="mdUpazila">${t("mdUpazila")}</label><input id="mdUpazila" list="mdUpazilaList" maxlength="80"><datalist id="mdUpazilaList"></datalist></div>
   <div class="field"><label for="mdArea">${t("mdArea")}</label><input id="mdArea" maxlength="120"></div>
   <div class="field"><label>${t("fLast")}</label><input id="mdLast" type="date"></div>
-  <div class="field"><label>${t("badgeType")}</label><select id="mdBadge"><option value="member">${t("badgeMember")}</option><option value="blue">${t("badgeBlue")}</option><option value="committee">${t("badgeCommittee")}</option><option value="none">${t("badgeNone")}</option></select></div>
+  <div class="field"><label>${t("badgeType")}</label><select id="mdBadge"><option value="member">${t("badgeMember")}</option><option value="blue">${t("badgeBlue")}</option><option value="committee">${t("badgeCommittee")}</option></select></div>
   <div class="field"><label><input type="checkbox" id="mdVerified" checked style="width:auto"> ${t("mdVerified")}</label></div>
  </div>
  <p class="row"><button type="button" class="btn green sm" id="mdAddBtn">${t("mdAdd")}</button></p>
@@ -6191,10 +6202,10 @@ async function adminTab(k){
    <div class="field"><label>${t("mLast")}</label><input id="mlast" type="date"></div>
    <div class="field"><label>${t("mBio")}</label><textarea id="mbio" rows="3" maxlength="2000"></textarea></div>
    <div class="field"><label>${t("mBioEn")}</label><textarea id="mbioEn" rows="3" maxlength="2000"></textarea></div>
-   <div class="field"><label>${t("badgeType")}</label><select id="mb"><option value="committee">${t("badgeCommittee")}</option><option value="member">${t("badgeMember")}</option><option value="blue">${t("badgeBlue")}</option><option value="none">${t("badgeNone")}</option></select></div></div>
+   <div class="field"><label>${t("badgeType")}</label><select id="mb"><option value="committee">${t("badgeCommittee")}</option><option value="member">${t("badgeMember")}</option><option value="blue">${t("badgeBlue")}</option></select></div></div>
    <p class="muted small">${t("profPublicNote")}</p>
    <p style="margin-top:14px"><button type="button" class="btn sm" id="madd">${t("add")}</button> <button type="button" class="btn ghost sm" id="mCancel" style="display:none">${t("mCancelEdit")}</button></p></div>`
-   +(list.length?list.map(m=>`<div class="card" style="margin-top:12px"><b>${esc(loc(m,"name"))}</b>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",15)} — ${esc(loc(m,"role"))} <span class="muted small">${esc(loc(m,"cat"))} · ${t("orderLbl")} ${num(m.order||99)}${m.phone?" · 📞 "+esc(num(m.phone)):""}${m.volunteerId?" · 🪪 "+t("volIdLbl")+": "+esc(num(m.volunteerId)):""}${profilePlace(m)?" · 📍 "+esc(profilePlace(m)):""}</span> ${bloodCardBadge(m.bloodGroup)}
+   +(list.length?list.map(m=>`<div class="card" style="margin-top:12px"><b>${esc(loc(m,"name"))}</b>${committeeBadge(m,15)} — ${esc(loc(m,"role"))} <span class="muted small">${esc(loc(m,"cat"))} · ${t("orderLbl")} ${num(m.order||99)}${m.phone?" · 📞 "+esc(num(m.phone)):""}${m.volunteerId?" · 🪪 "+t("volIdLbl")+": "+esc(num(m.volunteerId)):""}${profilePlace(m)?" · 📍 "+esc(profilePlace(m)):""}</span> ${bloodCardBadge(m.bloodGroup)}
      <span style="float:right"><a class="btn ghost sm" href="#/profile/${esc(encodeURIComponent(m.id))}">👤 ${t("profView")}</a> <button type="button" class="btn ghost sm" data-medit="${esc(m.id)}">${t("mEdit")}</button> <button type="button" class="btn ghost sm" data-mdel="${esc(m.id)}">${t("del")}</button></span></div>`).join(""):`<div class="empty" style="margin-top:14px">${t("noMembers")}</div>`));
   let mEditId=null;
   fillPlaceFields("mdivision","mdistrict","mupazilaList","","");
@@ -6342,7 +6353,7 @@ async function adminTab(k){
   const pendHtml=`<div class="card" style="margin-bottom:16px"><h3>✍️ ${t("mpPendingT")} (${num(pendPosts.length)})</h3>`
    +(pendPosts.length?pendPosts.map(x=>{const imgs=eventImages(x);return `<div class="card" style="margin-top:12px">
      ${imgs.length?`<img src="${esc(imgs[0])}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:14px;vertical-align:middle;margin-right:10px">`:""}
-     <b>${esc(x.title||"")}</b>${vBadge("member",16)}
+     <b>${esc(x.title||"")}</b>
      <div class="muted small">${esc(x.authorName||"")} · ${esc(x.authorEmail||"")} · ${esc(fmtDate(x.date))}${Number(x.publishAt)>Date.now()?" · "+t("evScheduled"):""}</div>
      <p style="white-space:pre-line">${esc(String(x.desc||"").slice(0,600))}</p>
      <label class="evAnnounceField"><input type="checkbox" data-mp-announce="${esc(x.id)}"><span><b>${t("mpAnnounce")}</b></span></label>
