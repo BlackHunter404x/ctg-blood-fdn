@@ -1316,26 +1316,31 @@ body.publicApply .rowNav,body.publicApply #burger,body.publicApply footer,body.p
 body.publicApply .page{display:none!important}
 body.publicApply #page-volunteer-apply{display:block!important}
 
-/* Version 22.8.20: volunteer-apply page keeps the light pink theme the
-   user liked (screenshot 2027-01-01) FIXED on this page only,
-   regardless of the admin-set site theme. Other pages unchanged. */
-body.vaPink{background:radial-gradient(760px 560px at 8% -6%,rgba(255,120,155,.30),transparent 62%),radial-gradient(820px 600px at 96% 4%,rgba(255,170,190,.28),transparent 62%),radial-gradient(680px 540px at 88% 88%,rgba(255,140,170,.24),transparent 62%),linear-gradient(160deg,#fff8fa 0%,#ffeef3 48%,#fff9f5 100%)!important;background-attachment:fixed!important;color:#33101c}
-body.vaPink::before{background:radial-gradient(460px 460px at 22% 30%,rgba(255,80,110,.22),transparent 65%),radial-gradient(500px 500px at 78% 68%,rgba(200,32,58,.18),transparent 65%)}
-#page-volunteer-apply{--bg:#fff6f8;--text:#33101c;--muted:#7a4a58;--line:rgba(180,60,90,.18);--red:#d81f36;--red2:#a80f26;--redSoft:rgba(216,31,54,.11);--glass:rgba(255,255,255,.96);--glassStrong:#fff;--glassSoft:rgba(255,240,244,.92);--glassBorder:rgba(243,194,207,.9);color:#33101c}
-#page-volunteer-apply .pageHead .kicker{background:rgba(216,31,54,.11)!important;color:#c8102e!important}
-#page-volunteer-apply .pageHead h2{color:#8c0a20!important}
-#page-volunteer-apply .pageHead .sub{color:#7a4a58!important}
-#page-volunteer-apply .card{background:rgba(255,255,255,.97)!important;border:1px solid rgba(243,194,207,.9)!important;box-shadow:0 10px 28px rgba(180,40,80,.13)!important;color:#33101c}
-#page-volunteer-apply .formSec{color:#a80f26!important}
-#page-volunteer-apply label{color:#33101c}
-#page-volunteer-apply .muted{color:#7a4a58!important}
-#page-volunteer-apply input,#page-volunteer-apply select,#page-volunteer-apply textarea{background:#fff5f7!important;border:1px solid #f0b9c8!important;color:#33101c!important;box-shadow:none!important}
-#page-volunteer-apply input:focus,#page-volunteer-apply select:focus,#page-volunteer-apply textarea:focus{background:#fff!important;border-color:#d81f36!important;box-shadow:0 0 0 4px rgba(216,31,54,.16)!important}
-#page-volunteer-apply input[type="checkbox"]{accent-color:#d81f36}
-#page-volunteer-apply .vaDept label,#page-volunteer-apply .vaConsent{background:#fff8fa;border:1px solid rgba(240,185,200,.8)}
+/* Version 22.8.21: volunteer-apply theme matched EXACTLY to user
+   screenshot 2027-01-01 18:56 (dark maroon header, pink sides). */
+body.vaPink{background:linear-gradient(90deg,#f4aebe 0%,#f9ccd7 14%,#fdeef2 38%,#fff3f6 55%,#fbe3ea 80%,#f6bcc9 100%)!important;background-attachment:fixed!important;color:#2b1620}
+body.vaPink::before{background:radial-gradient(520px 520px at 4% 34%,rgba(255,255,255,.5),transparent 62%),radial-gradient(560px 560px at 98% 18%,rgba(255,255,255,.45),transparent 62%),radial-gradient(420px 420px at 88% 86%,rgba(244,150,175,.35),transparent 65%)}
+body.vaPink header{background:linear-gradient(90deg,#230812,#320d1a 55%,#2a0a15)!important;border:0!important;border-radius:0!important;margin:0!important;top:0!important;box-shadow:0 2px 14px rgba(35,8,18,.35)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.vaPink .brandName,body.vaPink header a,body.vaPink header button{color:#fff!important}
+body.vaPink .brandSub{color:#f3c4d1!important}
+#page-volunteer-apply{--bg:#fdeef2;--text:#2b1620;--muted:#5c3542;--line:rgba(180,60,90,.18);--red:#c8102e;--red2:#8c0a20;--redSoft:#fbd9e2;--glass:#fff;--glassStrong:#fff;--glassSoft:#fff5f7;--glassBorder:#f2c4d0;color:#2b1620}
+#page-volunteer-apply .pageHead{margin:18px 0 14px}
+#page-volunteer-apply .pageHead .kicker{background:#fbd9e2!important;color:#c8102e!important;border:1px solid #f0aec0!important;border-radius:999px;padding:3px 12px;font-size:.68rem;font-weight:800;letter-spacing:.8px;box-shadow:none!important;backdrop-filter:none!important}
+#page-volunteer-apply .pageHead h2{color:#8c0a20!important;font-size:clamp(1.45rem,3.4vw,2rem);font-weight:800;margin:8px 0 2px;line-height:1.25}
+#page-volunteer-apply .pageHead h2::after{width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,#e0244d,#f2762e);margin-top:6px;box-shadow:none}
+#page-volunteer-apply .pageHead .sub{color:#4a2a33!important;font-size:.82rem;margin-top:6px}
+#page-volunteer-apply .card{background:#fff!important;border:1px solid #f6d3dd!important;border-radius:14px!important;box-shadow:0 6px 22px rgba(180,40,80,.10)!important;color:#2b1620;padding:20px 22px}
+#page-volunteer-apply .formSec{color:#b3123a!important;font-size:.92rem;font-weight:800;margin-top:18px}
+#page-volunteer-apply label{color:#2b1620;font-size:.78rem;font-weight:700;margin:12px 0 4px}
+#page-volunteer-apply .muted{color:#6b4250!important;font-size:.76rem}
+#page-volunteer-apply input,#page-volunteer-apply select,#page-volunteer-apply textarea{background:#fff1f4!important;border:1px solid #f2c4d0!important;border-radius:8px!important;color:#2b1620!important;box-shadow:none!important;padding:9px 12px;font-size:.9rem;backdrop-filter:none!important}
+#page-volunteer-apply input:focus,#page-volunteer-apply select:focus,#page-volunteer-apply textarea:focus{background:#fff!important;border-color:#d81f36!important;box-shadow:0 0 0 3px rgba(216,31,54,.14)!important}
+#page-volunteer-apply input[type="checkbox"]{accent-color:#c8102e;width:18px;height:18px}
+#page-volunteer-apply .vaDept label,#page-volunteer-apply .vaConsent{background:#fff8fa;border:1px solid #f2c4d0;border-radius:10px}
 #page-volunteer-apply .btn{background:linear-gradient(180deg,#e0244d,#b3123a)!important;color:#fff!important;border-color:rgba(120,8,28,.35)!important}
 #page-volunteer-apply a{color:#c8102e}
-@media(max-width:640px){#page-volunteer-apply .wrap{padding:0 12px}#page-volunteer-apply .card{padding:18px 14px}#page-volunteer-apply input,#page-volunteer-apply select,#page-volunteer-apply textarea{font-size:16px;padding:12px}#page-volunteer-apply .field{flex:1 1 100%}}
+@media(min-width:641px){#page-volunteer-apply .row{gap:14px}#page-volunteer-apply .field{flex:1 1 calc(50% - 14px)}}
+@media(max-width:640px){#page-volunteer-apply .wrap{padding:0 12px}#page-volunteer-apply .card{padding:16px 14px}#page-volunteer-apply input,#page-volunteer-apply select,#page-volunteer-apply textarea{font-size:16px;padding:11px}#page-volunteer-apply .field{flex:1 1 100%}}
 </style>
 </head>
 <body class="maintenance authChecking">
