@@ -1448,9 +1448,8 @@ html[data-theme="midnight"] .mobileNav a:not(.mobileProfile).active::after{backg
 html[data-theme="midnight"] .mobileProfile{border-color:rgba(232,199,102,.45)}
 html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 </style>
-</head>
-<body class="maintenance authChecking">
 <style>
+/* Version 22.8.46 audit: this block was inside <body>; moved to <head> (same order/cascade). */
 /* Version 22.8.36 performance: smooth low-end, less paint/layout */
 .card,.stat,.teamCard,.donorCard,.eventCard,.blogCard,.profileCard{content-visibility:auto;contain-intrinsic-size:auto 220px}
 img{content-visibility:auto}
@@ -1543,6 +1542,8 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 @media(max-width:900px){.profLayout{grid-template-columns:1fr}}
 @media(max-width:640px){.profLayout .fbCover{height:150px;margin:0 -14px}.profLayout .profileCard{padding:0 14px 22px}.profLayout .profileCard .avatar.fbAvatar{width:138px;height:138px;margin-top:-69px}.fbDetails .profRow b{flex-basis:104px}.peModal{padding:10px 6px}.peModalCard{padding:16px 14px;border-radius:18px}.fbActions .btn{flex:1 1 42%}}
 </style>
+</head>
+<body class="maintenance authChecking">
 <script>if(/^#\/?volunteer-apply([/?]|$)/.test(location.hash||""))document.body.classList.add("publicApply","vaPink")</script>
 <header><div class="bar">
 <a class="brand" href="#/home">
@@ -6375,18 +6376,27 @@ function clearVolunteerApply(){
 function prefillVolunteerApply(clearFirst){
  if(clearFirst)clearVolunteerApply();
  else try{fillPlaceFields("vaDivision","vaDistrict","vaUpaList",val("vaDivision"),val("vaDistrict"))}catch(e){}
- /* anti-autofill: text fields start readonly, unlock on user focus/tap */
+ /* 22.8.46 anti-autofill + keyboard: text fields start readonly so
+    Chrome cannot autofill on load, but readonly also suppresses the
+    Android keyboard on the first tap (Tecno POP 7 audit). Unlock ALL
+    fields on the first pointer/touch/mouse press anywhere on the form
+    (capture phase, BEFORE focus/keyboard decision), keep per-field
+    focus unlock, and auto-unlock after the autofill re-clear window
+    so a later tap always opens the keyboard first time. */
  const f0=$("vaForm");
  if(f0&&!f0.dataset.noAuto){f0.dataset.noAuto="1";
+  const unlockAll=()=>f0.querySelectorAll("input,textarea").forEach(e=>{if(e.id!=="hp-va")e.readOnly=false});
+  ["pointerdown","touchstart","mousedown"].forEach(ev=>f0.addEventListener(ev,unlockAll,{capture:true,passive:true}));
   f0.querySelectorAll("input,textarea").forEach(e=>{
-   const unlock=()=>{e.readOnly=false};
-   e.addEventListener("focus",unlock);e.addEventListener("touchstart",unlock,{passive:true});e.addEventListener("mousedown",unlock);
+   e.addEventListener("focus",()=>{e.readOnly=false});
   });
   f0.addEventListener("input",()=>{window._vaTouched=true});
  }
  /* Chrome may autofill after load despite autocomplete=off: if user
-    has not touched the form yet, re-clear shortly after enter. */
- if(clearFirst)[300,1000].forEach(ms=>setTimeout(()=>{if(!window._vaTouched&&currentRoute==="volunteer-apply")clearVolunteerApply()},ms));
+    has not touched the form yet, re-clear shortly after enter, then
+    unlock (autofill window passed, fields verified blank). */
+ if(clearFirst){[300,1000].forEach(ms=>setTimeout(()=>{if(!window._vaTouched&&currentRoute==="volunteer-apply")clearVolunteerApply()},ms));
+  setTimeout(()=>{if(currentRoute==="volunteer-apply"){const f1=$("vaForm");if(f1)f1.querySelectorAll("input,textarea").forEach(e=>{if(e.id!=="hp-va")e.readOnly=false})}},1200);}
  const pf=$("vaPhoto");
  if(pf&&!pf.dataset.bound){pf.dataset.bound="1";pf.onchange=async()=>{const file=pf.files&&pf.files[0];window._vaPhotoData="";const im=$("vaPhotoPreview");if(im)im.style.display="none";if(!file)return;
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){pf.value="";toast(t("vaPhotoBad"),true);return}

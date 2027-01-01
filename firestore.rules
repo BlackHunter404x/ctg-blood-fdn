@@ -31,18 +31,16 @@ service cloud.firestore {
       return !('email' in request.auth.token)
         || claimed == request.auth.token.email;
     }
+    function imgAt(imgs, i) {
+      return imgs.size() <= i
+        || (imgs[i] is string && imgs[i].size() <= 260000);
+    }
     function imagesOk(imgs) {
       return imgs is list && imgs.size() <= 10
-        && (imgs.size() < 1 || (imgs[0] is string && imgs[0].size() <= 260000))
-        && (imgs.size() < 2 || (imgs[1] is string && imgs[1].size() <= 260000))
-        && (imgs.size() < 3 || (imgs[2] is string && imgs[2].size() <= 260000))
-        && (imgs.size() < 4 || (imgs[3] is string && imgs[3].size() <= 260000))
-        && (imgs.size() < 5 || (imgs[4] is string && imgs[4].size() <= 260000))
-        && (imgs.size() < 6 || (imgs[5] is string && imgs[5].size() <= 260000))
-        && (imgs.size() < 7 || (imgs[6] is string && imgs[6].size() <= 260000))
-        && (imgs.size() < 8 || (imgs[7] is string && imgs[7].size() <= 260000))
-        && (imgs.size() < 9 || (imgs[8] is string && imgs[8].size() <= 260000))
-        && (imgs.size() < 10 || (imgs[9] is string && imgs[9].size() <= 260000));
+        && imgAt(imgs, 0) && imgAt(imgs, 1) && imgAt(imgs, 2)
+        && imgAt(imgs, 3) && imgAt(imgs, 4) && imgAt(imgs, 5)
+        && imgAt(imgs, 6) && imgAt(imgs, 7) && imgAt(imgs, 8)
+        && imgAt(imgs, 9);
     }
     // ব্যান তালিকা: bans/phone_01... / bans/email_... / bans/ip_...
     function phoneBanned(phone) {
@@ -64,85 +62,88 @@ service cloud.firestore {
              && get(/databases/$(database)/documents/bans/$('email_' + email)).data.get('until', 0) <= request.time.toMillis());
     }
 
+    // 22.8.46 audit compaction (semantics unchanged, verified by
+    // expanding helpers back and diffing): nd()=incoming doc data,
+    // od()=existing doc data, optStr/strMax = string+length checks
+    // that were repeated ~100 times. No duplicate match/function
+    // blocks existed; size was validation verbosity + comments.
+    function nd() { return request.resource.data; }
+    function od() { return resource.data; }
+    function optStr(key, max) {
+      return nd().get(key, '') is string && nd().get(key, '').size() <= max;
+    }
+    function strMax(v, max) { return v is string && v.size() <= max; }
+
     // রক্তদাতা: শুধু অনুমোদিত দাতা সবার জন্য; নিবন্ধন সবার জন্য (verified:false বাধ্যতামূলক)
     // প্রকাশ্য ডকুমেন্টে ফোন/ঠিকানা/NID ঢোকানো যাবে না — শুধু খোঁজার মতো তথ্য
     match /donors/{id} {
-      allow read: if (request.auth != null && resource.data.verified == true) || isStaff()
-                    || (signedIn() && resource.data.get('uid', '') == request.auth.uid);
-      allow create: if request.resource.data.verified == false
-                    && request.resource.data.keys().hasOnly(
+      allow read: if (request.auth != null && od().verified == true) || isStaff()
+                    || (signedIn() && od().get('uid', '') == request.auth.uid);
+      allow create: if nd().verified == false
+                    && nd().keys().hasOnly(
                          ['name', 'group', 'gender', 'hide', 'division', 'district',
                           'upazila', 'area', 'last', 'platelet', 'lastPlatelet',
                           'verified', 'createdAt'])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() >= 1
-                    && request.resource.data.name.size() <= 80
-                    && request.resource.data.group in
+                    && nd().name is string
+                    && nd().name.size() >= 1
+                    && nd().name.size() <= 80
+                    && nd().group in
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-                    && request.resource.data.gender in ['m', 'f']
-                    && request.resource.data.hide is bool
-                    && request.resource.data.get('division', '') is string
-                    && request.resource.data.get('division', '').size() <= 60
-                    && request.resource.data.get('district', '') is string
-                    && request.resource.data.get('district', '').size() <= 60
-                    && request.resource.data.get('upazila', '') is string
-                    && request.resource.data.get('upazila', '').size() <= 80
-                    && request.resource.data.get('area', '') is string
-                    && request.resource.data.get('area', '').size() <= 120
-                    && request.resource.data.get('last', '') is string
-                    && (request.resource.data.get('last', '') == ''
-                        || request.resource.data.get('last', '')
+                    && nd().gender in ['m', 'f']
+                    && nd().hide is bool
+                    && optStr('division', 60)
+                    && optStr('district', 60)
+                    && optStr('upazila', 80)
+                    && optStr('area', 120)
+                    && nd().get('last', '') is string
+                    && (nd().get('last', '') == ''
+                        || nd().get('last', '')
                              .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
-                    && request.resource.data.get('platelet', false) is bool
-                    && request.resource.data.get('lastPlatelet', '') is string
-                    && request.resource.data.get('lastPlatelet', '').size() <= 10
+                    && nd().get('platelet', false) is bool
+                    && optStr('lastPlatelet', 10)
                     || (signedIn() && id == request.auth.uid
-                        && request.resource.data.verified == false
-                        && request.resource.data.get('uid','') == request.auth.uid
-                        && request.resource.data.keys().hasOnly(['name','nameEn','group','gender','hide','division','district','upazila','area','last','profession','email','phone','photo','verified','uid','createdAt'])
-                        && request.resource.data.get('name','') is string
-                        && request.resource.data.get('photo','').size() <= 260000);
+                        && nd().verified == false
+                        && nd().get('uid','') == request.auth.uid
+                        && nd().keys().hasOnly(['name','nameEn','group','gender','hide','division','district','upazila','area','last','profession','email','phone','photo','verified','uid','createdAt'])
+                        && nd().get('name','') is string
+                        && nd().get('photo','').size() <= 260000);
       // Version 22.8.2 auto profile: Google login -> donors/{uid},
       // verified:false/status:pending, unique ID allocated in the same
       // transaction as counters/volunteer (+1) and phoneIndex.
       allow create: if signedIn()
                     && id == request.auth.uid
-                    && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.email == request.auth.token.email
-                    && isGmail(request.resource.data.email)
-                    && request.resource.data.verified == false
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.keys().hasOnly(
+                    && nd().uid == request.auth.uid
+                    && nd().email == request.auth.token.email
+                    && isGmail(nd().email)
+                    && nd().verified == false
+                    && nd().status == 'pending'
+                    && nd().keys().hasOnly(
                          ['name', 'nameEn', 'group', 'gender', 'hide', 'division', 'district',
                           'upazila', 'area', 'last', 'platelet', 'lastPlatelet',
                           'verified', 'status', 'email', 'uid', 'photo',
                           'facebook', 'education',
                           'volunteerId', 'volunteerSerial', 'volunteerIdAt', 'createdAt'])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() >= 1
-                    && request.resource.data.name.size() <= 80
-                    && request.resource.data.group in
+                    && nd().name is string
+                    && nd().name.size() >= 1
+                    && nd().name.size() <= 80
+                    && nd().group in
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-                    && request.resource.data.gender in ['m', 'f']
-                    && request.resource.data.hide is bool
-                    && request.resource.data.get('nameEn', '') is string
-                    && request.resource.data.get('nameEn', '').size() <= 80
-                    && request.resource.data.get('facebook', '') is string
-                    && request.resource.data.get('facebook', '').size() <= 200
-                    && request.resource.data.get('education', '') is string
-                    && request.resource.data.get('education', '').size() <= 160
-                    && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 260000
-                    && request.resource.data.volunteerSerial is int
-                    && request.resource.data.volunteerSerial >= 2001
-                    && request.resource.data.volunteerId.matches('CBF-[0-9]{4,}')
+                    && nd().gender in ['m', 'f']
+                    && nd().hide is bool
+                    && optStr('nameEn', 80)
+                    && optStr('facebook', 200)
+                    && optStr('education', 160)
+                    && optStr('photo', 260000)
+                    && nd().volunteerSerial is int
+                    && nd().volunteerSerial >= 2001
+                    && nd().volunteerId.matches('CBF-[0-9]{4,}')
                     && getAfter(/databases/$(database)/documents/counters/volunteer).data.next
-                         == request.resource.data.volunteerSerial + 1;
+                         == nd().volunteerSerial + 1;
       // 22.8.39 admin full; moderator may only approve/unapprove
       // a member (verified/status/badge/ID), never delete/restrict.
       allow update, delete: if isAdmin();
       allow update: if isMod()
-                    && request.resource.data.diff(resource.data)
+                    && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['verified', 'status', 'badge', 'phone',
                                    'volunteerId', 'volunteerIdAt']);
@@ -158,62 +159,54 @@ service cloud.firestore {
       // education/facebook data is kept but no longer owner-edited.
       // Email must stay a real Gmail; phone a valid BD mobile.
       allow update: if signedIn()
-                    && resource.data.get('uid', '') == request.auth.uid
-                    && request.resource.data.diff(resource.data)
+                    && od().get('uid', '') == request.auth.uid
+                    && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['name', 'nameEn', 'group', 'phone',
                                     'email', 'photo', 'profession', 'bio',
                                    'division', 'district', 'upazila',
                                     'area', 'last', 'hide', 'platelet',
                                     'lastPlatelet'])
-                    && request.resource.data.get('verified', false)
-                       == resource.data.get('verified', false)
-                    && request.resource.data.get('status', '')
-                       == resource.data.get('status', '')
-                    && request.resource.data.get('badge', '')
-                       == resource.data.get('badge', '')
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() >= 1
-                    && request.resource.data.name.size() <= 80
-                    && request.resource.data.get('nameEn', '') is string
-                    && request.resource.data.get('nameEn', '').size() <= 80
-                    && request.resource.data.group in
+                    && nd().get('verified', false)
+                       == od().get('verified', false)
+                    && nd().get('status', '')
+                       == od().get('status', '')
+                    && nd().get('badge', '')
+                       == od().get('badge', '')
+                    && nd().name is string
+                    && nd().name.size() >= 1
+                    && nd().name.size() <= 80
+                    && optStr('nameEn', 80)
+                    && nd().group in
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-                    && (request.resource.data.get('phone', '') == ''
-                        || request.resource.data.get('phone', '')
+                    && (nd().get('phone', '') == ''
+                        || nd().get('phone', '')
                              .matches('01[3-9][0-9]{8}'))
-                    && (request.resource.data.get('email', '') == ''
-                        || isGmail(request.resource.data.email))
-                    && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 260000
-                    && request.resource.data.get('profession', '') is string
-                    && request.resource.data.get('profession', '').size() <= 120
-                    && request.resource.data.get('bio', '') is string
-                    && request.resource.data.get('bio', '').size() <= 300
-                    && request.resource.data.get('division', '') is string
-                    && request.resource.data.get('division', '').size() <= 60
-                    && request.resource.data.get('district', '') is string
-                    && request.resource.data.get('district', '').size() <= 60
-                    && request.resource.data.get('upazila', '') is string
-                    && request.resource.data.get('upazila', '').size() <= 80
-                    && request.resource.data.get('area', '') is string
-                    && request.resource.data.get('area', '').size() <= 120
-                    && request.resource.data.get('last', '') is string
-                    && (request.resource.data.get('last', '') == ''
-                        || request.resource.data.get('last', '')
+                    && (nd().get('email', '') == ''
+                        || isGmail(nd().email))
+                    && optStr('photo', 260000)
+                    && optStr('profession', 120)
+                    && optStr('bio', 300)
+                    && optStr('division', 60)
+                    && optStr('district', 60)
+                    && optStr('upazila', 80)
+                    && optStr('area', 120)
+                    && nd().get('last', '') is string
+                    && (nd().get('last', '') == ''
+                        || nd().get('last', '')
                              .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
-                    && request.resource.data.get('hide', false) is bool
-                    && request.resource.data.get('platelet', false) is bool;
+                    && nd().get('hide', false) is bool
+                    && nd().get('platelet', false) is bool;
     }
     // দাতার ব্যক্তিগত তথ্য (ফোন, বর্তমান ও স্থায়ী ঠিকানা, NID/জন্মনিবন্ধন, জন্মতারিখ,
     // পেশা, জরুরি যোগাযোগ): জমা সবার জন্য, পড়া/মোছা শুধু স্টাফ — কখনো প্রকাশ নয়
     match /donorPrivate/{id} {
       function okStr(key, max) {
-        return request.resource.data.get(key, '') is string
-            && request.resource.data.get(key, '').size() <= max;
+        return nd().get(key, '') is string
+            && nd().get(key, '').size() <= max;
       }
-      allow create: if (isStaff() || !phoneBanned(request.resource.data.phone))
-                    && request.resource.data.keys().hasOnly(
+      allow create: if (isStaff() || !phoneBanned(nd().phone))
+                    && nd().keys().hasOnly(
                       ['phone', 'address', 'nid',
                        'presentDivision', 'presentDistrict', 'presentUpazila',
                        'presentArea', 'presentLine',
@@ -223,8 +216,8 @@ service cloud.firestore {
                        'plateletWeight', 'plateletVein', 'uid', 'email', 'consent', 'backupPhone',
                        'facebook', 'education', 'departments', 'weeklyHours', 'experience',
                        'regIp', 'deviceHash', 'deviceInfo'])
-                    && request.resource.data.phone is string
-                    && request.resource.data.phone.matches('01[3-9][0-9]{8}')
+                    && nd().phone is string
+                    && nd().phone.matches('01[3-9][0-9]{8}')
                     && okStr('address', 500) && okStr('nid', 30)
                     && okStr('presentDivision', 60) && okStr('presentDistrict', 60)
                     && okStr('presentUpazila', 80) && okStr('presentArea', 120)
@@ -235,17 +228,17 @@ service cloud.firestore {
                     && okStr('dob', 10) && okStr('occupation', 80)
                     && okStr('emergencyName', 80) && okStr('emergencyPhone', 14)
                     && okStr('plateletWeight', 10)
-                    && request.resource.data.get('plateletVein', false) is bool
+                    && nd().get('plateletVein', false) is bool
                     && okStr('uid', 128) && okStr('email', 120)
-                    && (request.resource.data.get('email', '') == ''
-                        || isGmail(request.resource.data.email))
+                    && (nd().get('email', '') == ''
+                        || isGmail(nd().email))
                     && okStr('facebook', 200) && okStr('education', 160)
                     && okStr('weeklyHours', 120) && okStr('experience', 1000)
-                    && request.resource.data.get('departments', []) is list
-                    && request.resource.data.get('departments', []).size() <= 4
+                    && nd().get('departments', []) is list
+                    && nd().get('departments', []).size() <= 4
                     && okStr('regIp', 64) && okStr('deviceHash', 80)
                     && okStr('deviceInfo', 220)
-                    && request.resource.data.get('consent', false) is bool;
+                    && nd().get('consent', false) is bool;
       allow delete: if isAdmin();
       // 22.8.30: owner may read own private doc (needed for the
       // atomic phoneIndex swap) and update own phone/email/
@@ -254,23 +247,23 @@ service cloud.firestore {
       // from profile edit. uid itself can never change.
       allow read: if isStaff()
                   || (signedIn()
-                      && resource.data.get('uid', '') == request.auth.uid);
+                      && od().get('uid', '') == request.auth.uid);
       allow update: if isAdmin()
                     || (signedIn()
-                        && resource.data.get('uid', '') == request.auth.uid
-                        && request.resource.data.get('uid', '')
-                           == resource.data.get('uid', '')
-                        && request.resource.data.diff(resource.data)
+                        && od().get('uid', '') == request.auth.uid
+                        && nd().get('uid', '')
+                           == od().get('uid', '')
+                        && nd().diff(od())
                              .affectedKeys()
                              .hasOnly(['phone', 'email', 'occupation',
                                        'presentDivision',
                                        'presentDistrict', 'presentUpazila',
                                        'presentArea', 'presentLine'])
-                        && request.resource.data.phone is string
-                        && request.resource.data.phone
+                        && nd().phone is string
+                        && nd().phone
                              .matches('01[3-9][0-9]{8}')
-                        && (request.resource.data.get('email', '') == ''
-                            || isGmail(request.resource.data.email))
+                        && (nd().get('email', '') == ''
+                            || isGmail(nd().email))
                         && okStr('occupation', 80));
     }
 
@@ -278,32 +271,30 @@ service cloud.firestore {
     // owner can create and read own request, never public.
     match /verificationRequests/{id} {
       allow create: if signedIn()
-                    && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.donorId == request.auth.uid
-                    && request.resource.data.email == request.auth.token.email
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.get('name', '') is string
-                    && request.resource.data.get('name', '').size() <= 100
-                    && request.resource.data.docType in ['nid','birth','passport','driving']
-                    && request.resource.data.docNumber is string
-                    && request.resource.data.docNumber.size() >= 3
-                    && request.resource.data.docNumber.size() <= 40
-                    && request.resource.data.photo is string
-                    && request.resource.data.photo.size() <= 260000
-                    && request.resource.data.keys().hasOnly(
+                    && nd().uid == request.auth.uid
+                    && nd().donorId == request.auth.uid
+                    && nd().email == request.auth.token.email
+                    && nd().status == 'pending'
+                    && optStr('name', 100)
+                    && nd().docType in ['nid','birth','passport','driving']
+                    && nd().docNumber is string
+                    && nd().docNumber.size() >= 3
+                    && nd().docNumber.size() <= 40
+                    && strMax(nd().photo, 260000)
+                    && nd().keys().hasOnly(
                          ['uid','email','donorId','name','docType','docNumber',
                           'photo','status','at','createdAt']);
       allow read: if isStaff()
-                    || (signedIn() && resource.data.uid == request.auth.uid);
+                    || (signedIn() && od().uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
     // আবেদনের গোপন কোড: তৈরি সবার জন্য, পড়া শুধু স্টাফ
     match /secrets/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['code'])
-                    && request.resource.data.code is string
-                    && request.resource.data.code.size() >= 6
-                    && request.resource.data.code.size() <= 8
-                    && request.resource.data.code.matches('[0-9]{6,8}');
+      allow create: if nd().keys().hasOnly(['code'])
+                    && nd().code is string
+                    && nd().code.size() >= 6
+                    && nd().code.size() <= 8
+                    && nd().code.matches('[0-9]{6,8}');
       allow read, update, delete: if isStaff();
     }
 
@@ -318,173 +309,164 @@ service cloud.firestore {
       // 22.8.19: document photo+number required for everyone incl. public
       // link; read stays staff-only (own signed-in), Sheet never gets them.
       allow create: if ((request.auth != null
-                         && request.resource.data.uid == request.auth.uid
-                         && (emailOk(request.resource.data.email)
+                         && nd().uid == request.auth.uid
+                         && (emailOk(nd().email)
                              || request.auth.token.firebase.sign_in_provider == 'anonymous'))
                         || (request.auth == null
-                            && request.resource.data.uid == ''))
-                    && !phoneBanned(request.resource.data.phone)
-                    && !emailBanned(request.resource.data.email)
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.consent == true
-                    && request.resource.data.keys().hasOnly(
+                            && nd().uid == ''))
+                    && !phoneBanned(nd().phone)
+                    && !emailBanned(nd().email)
+                    && nd().status == 'pending'
+                    && nd().consent == true
+                    && nd().keys().hasOnly(
                          ['uid','name','nameEn','phone','email','group','gender',
                           'division','district','upazila','area','lastDonation',
                           'willing','platelet','emergencyPhone','departments',
                           'weeklyHours','education','experience','docType','backupPhone','photo',
                           'docNumber','docPhoto','facebook','why','consent','status','at',
                           'createdAt'])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() >= 1
-                    && request.resource.data.name.size() <= 100
-                    && request.resource.data.nameEn is string
-                    && request.resource.data.nameEn.size() >= 1
-                    && request.resource.data.nameEn.size() <= 100
-                    && request.resource.data.phone is string
-                    && request.resource.data.phone.matches('01[3-9][0-9]{8}')
-                    && request.resource.data.email is string
-                    && request.resource.data.email.size() <= 120
-                    && request.resource.data.email.matches('[^@\\s]+@[^@\\s]+\\.[^@\\s]+')
-                    && request.resource.data.group in
+                    && nd().name is string
+                    && nd().name.size() >= 1
+                    && nd().name.size() <= 100
+                    && nd().nameEn is string
+                    && nd().nameEn.size() >= 1
+                    && nd().nameEn.size() <= 100
+                    && nd().phone is string
+                    && nd().phone.matches('01[3-9][0-9]{8}')
+                    && strMax(nd().email, 120)
+                    && nd().email.matches('[^@\\s]+@[^@\\s]+\\.[^@\\s]+')
+                    && nd().group in
                          ['A+','A-','B+','B-','AB+','AB-','O+','O-']
-                    && request.resource.data.gender in ['m','f']
-                    && request.resource.data.division is string
-                    && request.resource.data.division.size() >= 1
-                    && request.resource.data.division.size() <= 60
-                    && request.resource.data.district is string
-                    && request.resource.data.district.size() >= 1
-                    && request.resource.data.district.size() <= 60
-                    && request.resource.data.upazila is string
-                    && request.resource.data.upazila.size() >= 1
-                    && request.resource.data.upazila.size() <= 80
-                    && request.resource.data.area is string
-                    && request.resource.data.area.size() >= 1
-                    && request.resource.data.area.size() <= 120
-                    && request.resource.data.get('lastDonation','') is string
-                    && (request.resource.data.get('lastDonation','') == ''
-                        || request.resource.data.get('lastDonation','')
+                    && nd().gender in ['m','f']
+                    && nd().division is string
+                    && nd().division.size() >= 1
+                    && nd().division.size() <= 60
+                    && nd().district is string
+                    && nd().district.size() >= 1
+                    && nd().district.size() <= 60
+                    && nd().upazila is string
+                    && nd().upazila.size() >= 1
+                    && nd().upazila.size() <= 80
+                    && nd().area is string
+                    && nd().area.size() >= 1
+                    && nd().area.size() <= 120
+                    && nd().get('lastDonation','') is string
+                    && (nd().get('lastDonation','') == ''
+                        || nd().get('lastDonation','')
                              .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
-                    && request.resource.data.willing in ['yes','emergency','no']
-                    && request.resource.data.platelet is bool
-                    && request.resource.data.emergencyPhone is string
-                    && request.resource.data.emergencyPhone.matches('01[3-9][0-9]{8}')
-                    && request.resource.data.departments is list
-                    && request.resource.data.departments.size() >= 1
-                    && request.resource.data.departments.size() <= 4
-                    && request.resource.data.departments.hasOnly(
+                    && nd().willing in ['yes','emergency','no']
+                    && nd().platelet is bool
+                    && nd().emergencyPhone is string
+                    && nd().emergencyPhone.matches('01[3-9][0-9]{8}')
+                    && nd().departments is list
+                    && nd().departments.size() >= 1
+                    && nd().departments.size() <= 4
+                    && nd().departments.hasOnly(
                          ['coordination','field','content','helpline'])
-                    && request.resource.data.weeklyHours is string
-                    && request.resource.data.weeklyHours.size() >= 1
-                    && request.resource.data.weeklyHours.size() <= 120
-                    && request.resource.data.education is string
-                    && request.resource.data.education.size() >= 1
-                    && request.resource.data.education.size() <= 160
-                    && request.resource.data.get('experience','') is string
-                    && request.resource.data.get('experience','').size() <= 1000
-                    && request.resource.data.docType in ['nid','passport','birth','other']
-                    && request.resource.data.docNumber is string
-                    && request.resource.data.docNumber.size() >= 3
-                    && request.resource.data.docNumber.size() <= 40
-                    && ((request.resource.data.docType == 'nid'
-                          && request.resource.data.docNumber.matches('([0-9]{10}|[0-9]{13}|[0-9]{17})'))
-                        || (request.resource.data.docType == 'passport'
-                          && request.resource.data.docNumber.matches('[A-Za-z0-9]{6,15}'))
-                        || (request.resource.data.docType == 'birth'
-                          && request.resource.data.docNumber.matches('[0-9]{17}'))
-                        || request.resource.data.docType == 'other')
-                    && request.resource.data.facebook is string
-                    && request.resource.data.facebook.size() >= 1
-                    && request.resource.data.facebook.size() <= 200
-                    && request.resource.data.facebook
+                    && nd().weeklyHours is string
+                    && nd().weeklyHours.size() >= 1
+                    && nd().weeklyHours.size() <= 120
+                    && nd().education is string
+                    && nd().education.size() >= 1
+                    && nd().education.size() <= 160
+                    && nd().get('experience','') is string
+                    && nd().get('experience','').size() <= 1000
+                    && nd().docType in ['nid','passport','birth','other']
+                    && nd().docNumber is string
+                    && nd().docNumber.size() >= 3
+                    && nd().docNumber.size() <= 40
+                    && ((nd().docType == 'nid'
+                          && nd().docNumber.matches('([0-9]{10}|[0-9]{13}|[0-9]{17})'))
+                        || (nd().docType == 'passport'
+                          && nd().docNumber.matches('[A-Za-z0-9]{6,15}'))
+                        || (nd().docType == 'birth'
+                          && nd().docNumber.matches('[0-9]{17}'))
+                        || nd().docType == 'other')
+                    && nd().facebook is string
+                    && nd().facebook.size() >= 1
+                    && nd().facebook.size() <= 200
+                    && nd().facebook
                          .matches('https://(www\\.)?facebook\\.com/.+')
-                    && request.resource.data.why is string
-                    && request.resource.data.why.size() >= 1
-                    && request.resource.data.why.size() <= 1500
-                    && request.resource.data.backupPhone is string
-                    && request.resource.data.backupPhone.matches('01[3-9][0-9]{8}')
-                    && request.resource.data.photo is string
-                    && request.resource.data.photo.size() >= 100
-                    && request.resource.data.photo.size() <= 260000
-                    && request.resource.data.photo.matches('data:image/jpeg;base64,.*')
-                    && request.resource.data.docPhoto is string
-                    && request.resource.data.docPhoto.size() >= 100
-                    && request.resource.data.docPhoto.size() <= 260000
-                    && request.resource.data.docPhoto.matches('data:image/jpeg;base64,.*')
-                    && request.resource.data.at is number
-                    && request.resource.data.at <= request.time.toMillis() + 300000
-                    && request.resource.data.at >= request.time.toMillis() - 86400000
-                    && request.resource.data.createdAt == request.time;
+                    && nd().why is string
+                    && nd().why.size() >= 1
+                    && nd().why.size() <= 1500
+                    && nd().backupPhone is string
+                    && nd().backupPhone.matches('01[3-9][0-9]{8}')
+                    && nd().photo is string
+                    && nd().photo.size() >= 100
+                    && nd().photo.size() <= 260000
+                    && nd().photo.matches('data:image/jpeg;base64,.*')
+                    && nd().docPhoto is string
+                    && nd().docPhoto.size() >= 100
+                    && nd().docPhoto.size() <= 260000
+                    && nd().docPhoto.matches('data:image/jpeg;base64,.*')
+                    && nd().at is number
+                    && nd().at <= request.time.toMillis() + 300000
+                    && nd().at >= request.time.toMillis() - 86400000
+                    && nd().createdAt == request.time;
       // 22.8.38: later registration with the SAME Gmail may read own
       // application to auto-copy it into the profile (token email must
       // match exactly; phone-only claim is not allowed — it would leak
       // private applications to anyone knowing a number).
       allow read: if isStaff()
-                    || (request.auth != null && resource.data.uid == request.auth.uid)
+                    || (request.auth != null && od().uid == request.auth.uid)
                     || (request.auth != null
                         && request.auth.token.get('email', '') != ''
-                        && resource.data.email == request.auth.token.email);
+                        && od().email == request.auth.token.email);
       allow update, delete: if isAdmin();
     }
 
     // জরুরি আবেদন
     match /requests/{id} {
-      allow read: if (request.auth != null && resource.data.approved == true) || isStaff();
-      allow create: if !phoneBanned(request.resource.data.contact)
-                    && !emailBanned(request.resource.data.get('requesterEmail', ''))
-                    && request.resource.data.approved == false
-                    && request.resource.data.closed == false
-                    && request.resource.data.keys().hasOnly(
+      allow read: if (request.auth != null && od().approved == true) || isStaff();
+      allow create: if !phoneBanned(nd().contact)
+                    && !emailBanned(nd().get('requesterEmail', ''))
+                    && nd().approved == false
+                    && nd().closed == false
+                    && nd().keys().hasOnly(
                          ['group', 'bags', 'got', 'hospital', 'ward', 'area',
                           'division', 'district', 'thana', 'address',
                           'urgency', 'deadline', 'contact', 'requesterEmail',
                           'approved', 'closed', 'status', 'createdAt'])
-                    && request.resource.data.group in
+                    && nd().group in
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-                    && request.resource.data.bags is int
-                    && request.resource.data.bags >= 1
-                    && request.resource.data.bags <= 10
-                    && request.resource.data.get('got', 0) == 0
-                    && request.resource.data.hospital is string
-                    && request.resource.data.hospital.size() >= 1
-                    && request.resource.data.hospital.size() <= 200
-                    && request.resource.data.get('ward', '') is string
-                    && request.resource.data.get('ward', '').size() <= 80
-                    && request.resource.data.get('deadline', '') is string
-                    && request.resource.data.get('deadline', '').size() <= 30
-                    && request.resource.data.contact is string
-                    && request.resource.data.contact.matches('01[3-9][0-9]{8}')
-                    && request.resource.data.get('status', 'pending') == 'pending'
-                    && request.resource.data.get('area', '') is string
-                    && request.resource.data.get('area', '').size() <= 80
-                    && request.resource.data.get('urgency', 'today')
+                    && nd().bags is int
+                    && nd().bags >= 1
+                    && nd().bags <= 10
+                    && nd().get('got', 0) == 0
+                    && nd().hospital is string
+                    && nd().hospital.size() >= 1
+                    && nd().hospital.size() <= 200
+                    && optStr('ward', 80)
+                    && optStr('deadline', 30)
+                    && nd().contact is string
+                    && nd().contact.matches('01[3-9][0-9]{8}')
+                    && nd().get('status', 'pending') == 'pending'
+                    && optStr('area', 80)
+                    && nd().get('urgency', 'today')
                          in ['critical', 'today', 'planned']
-                    && request.resource.data.get('division', '') is string
-                    && request.resource.data.get('division', '').size() <= 40
-                    && request.resource.data.get('district', '') is string
-                    && request.resource.data.get('district', '').size() <= 60
-                    && request.resource.data.get('thana', '') is string
-                    && request.resource.data.get('thana', '').size() <= 80
-                    && request.resource.data.get('address', '') is string
-                    && request.resource.data.get('address', '').size() <= 500
-                    && request.resource.data.get('requesterEmail', '') is string
-                    && request.resource.data.get('requesterEmail', '').size() <= 120;
+                    && optStr('division', 40)
+                    && optStr('district', 60)
+                    && optStr('thana', 80)
+                    && optStr('address', 500)
+                    && optStr('requesterEmail', 120);
       // স্টাফ সব বদলাতে পারবেন; আবেদনকারী সঠিক গোপন কোড দিলে শুধু বন্ধ করতে পারবেন
       allow update: if isStaff()
-        || (request.resource.data.diff(resource.data).affectedKeys()
+        || (nd().diff(od()).affectedKeys()
               .hasOnly(['closed', 'status', 'closeCode', 'viaCbf', 'closedAt'])
-            && request.resource.data.closed == true
-            && request.resource.data.status
+            && nd().closed == true
+            && nd().status
                  in ['awaiting-verification', 'completed']
-            && request.resource.data.get('viaCbf', false) is bool
-            && request.resource.data.get('closedAt', 0) is int
+            && nd().get('viaCbf', false) is bool
+            && nd().get('closedAt', 0) is int
             && exists(/databases/$(database)/documents/secrets/$(id))
-            && request.resource.data.closeCode ==
+            && nd().closeCode ==
                get(/databases/$(database)/documents/secrets/$(id)).data.code)
         // বন্ধের পর public doc থেকে গোপন কোড মুছে ফেলা (শুধু ওই field-টাই)
-        || (resource.data.closed == true
-            && request.resource.data.diff(resource.data).affectedKeys()
+        || (od().closed == true
+            && nd().diff(od()).affectedKeys()
                  .hasOnly(['closeCode'])
-            && !('closeCode' in request.resource.data));
+            && !('closeCode' in nd()));
       allow delete: if isStaff();
     }
     // v93: অনুমোদিত জরুরি আবেদনের মিল-নোটিফিকেশন রেকর্ড (স্টাফ তৈরি করেন;
@@ -492,13 +474,13 @@ service cloud.firestore {
     match /urgentAlerts/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create, update: if isStaff()
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['requestId', 'group', 'bags', 'division', 'district',
                           'thana', 'area', 'hospital', 'urgency', 'status',
                           'at', 'createdAt'])
-                    && request.resource.data.group in
+                    && nd().group in
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-                    && request.resource.data.get('status', 'open') == 'open';
+                    && nd().get('status', 'open') == 'open';
       allow delete: if isStaff();
     }
     // v93: জরুরি আবেদনে দাতার Accept — আবেদনকারী + স্টাফ + নিজে দেখতে পারবেন;
@@ -506,68 +488,60 @@ service cloud.firestore {
     match /urgentAccepts/{id} {
       allow read: if isStaff()
                   || (request.auth != null
-                      && resource.data.uid == request.auth.uid)
-                  || (signedIn() && resource.data.requesterEmail != ''
-                      && resource.data.requesterEmail == request.auth.token.email);
+                      && od().uid == request.auth.uid)
+                  || (signedIn() && od().requesterEmail != ''
+                      && od().requesterEmail == request.auth.token.email);
       allow create, update: if request.auth != null
-                    && request.resource.data.uid == request.auth.uid
-                    && id == request.resource.data.requestId + '__' + request.auth.uid
-                    && request.resource.data.status == 'accepted'
-                    && request.resource.data.keys().hasOnly(
+                    && nd().uid == request.auth.uid
+                    && id == nd().requestId + '__' + request.auth.uid
+                    && nd().status == 'accepted'
+                    && nd().keys().hasOnly(
                          ['requestId', 'uid', 'email', 'name', 'phone', 'group',
                           'reqGroup', 'hospital', 'requesterEmail', 'status',
                           'at', 'createdAt'])
-                    && request.resource.data.phone is string
-                    && request.resource.data.phone.matches('01[3-9][0-9]{8}')
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() >= 1
-                    && request.resource.data.name.size() <= 120
-                    && request.resource.data.get('email', '') is string
-                    && request.resource.data.get('email', '').size() <= 120
-                    && request.resource.data.get('requesterEmail', '') is string
-                    && request.resource.data.get('requesterEmail', '').size() <= 120;
+                    && nd().phone is string
+                    && nd().phone.matches('01[3-9][0-9]{8}')
+                    && nd().name is string
+                    && nd().name.size() >= 1
+                    && nd().name.size() <= 120
+                    && optStr('email', 120)
+                    && optStr('requesterEmail', 120);
       allow delete: if isStaff()
                     || (request.auth != null
-                        && resource.data.uid == request.auth.uid);
+                        && od().uid == request.auth.uid);
     }
     // 22.8.9: live responder listing — name/group/area only, NO phone/email.
     // Logged-in users see who accepted; private urgentAccepts keeps phone.
     match /urgentAcceptPublic/{id} {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null
-                    && request.resource.data.uid == request.auth.uid
-                    && id == request.resource.data.requestId + '__' + request.auth.uid
-                    && request.resource.data.status == 'accepted'
-                    && request.resource.data.keys().hasOnly(
+                    && nd().uid == request.auth.uid
+                    && id == nd().requestId + '__' + request.auth.uid
+                    && nd().status == 'accepted'
+                    && nd().keys().hasOnly(
                          ['requestId', 'uid', 'name', 'group', 'division',
                           'district', 'upazila', 'area', 'status', 'at',
                           'createdAt'])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() <= 120
-                    && request.resource.data.get('group', '') is string
-                    && request.resource.data.get('group', '').size() <= 5
-                    && request.resource.data.get('division', '') is string
-                    && request.resource.data.get('division', '').size() <= 40
-                    && request.resource.data.get('district', '') is string
-                    && request.resource.data.get('district', '').size() <= 60
-                    && request.resource.data.get('upazila', '') is string
-                    && request.resource.data.get('upazila', '').size() <= 80
-                    && request.resource.data.get('area', '') is string
-                    && request.resource.data.get('area', '').size() <= 80;
+                    && strMax(nd().name, 120)
+                    && optStr('group', 5)
+                    && optStr('division', 40)
+                    && optStr('district', 60)
+                    && optStr('upazila', 80)
+                    && optStr('area', 80);
       allow delete: if isStaff()
                     || (request.auth != null
-                        && resource.data.uid == request.auth.uid);
+                        && od().uid == request.auth.uid);
     }
     // সফল রক্তদান ও পরিসংখ্যান: সংখ্যা সবার জন্য, রেকর্ড শুধু স্টাফ
     match /monthlyReports/{id} {
       allow read: if request.auth != null;
       allow create, update: if isStaff()
-        && request.resource.data.keys().hasOnly(['month','totalRequests','managed','noUpdate','by','updatedAt'])
-        && request.resource.data.month == id
-        && request.resource.data.totalRequests is int && request.resource.data.totalRequests >= 0 && request.resource.data.totalRequests <= 100000
-        && request.resource.data.managed is int && request.resource.data.managed >= 0
-        && request.resource.data.noUpdate is int && request.resource.data.noUpdate >= 0
-        && request.resource.data.managed + request.resource.data.noUpdate <= request.resource.data.totalRequests;
+        && nd().keys().hasOnly(['month','totalRequests','managed','noUpdate','by','updatedAt'])
+        && nd().month == id
+        && nd().totalRequests is int && nd().totalRequests >= 0 && nd().totalRequests <= 100000
+        && nd().managed is int && nd().managed >= 0
+        && nd().noUpdate is int && nd().noUpdate >= 0
+        && nd().managed + nd().noUpdate <= nd().totalRequests;
       allow delete: if isStaff();
     }
     match /donations/{id} {
@@ -582,22 +556,22 @@ service cloud.firestore {
       // volunteer counter by exactly 1, only together with creating
       // their own donors/{uid} with that serial (same transaction).
       allow create: if id == 'volunteer' && signedIn()
-                    && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
-                    && request.resource.data.next is int
-                    && request.resource.data.next >= 2002
+                    && nd().keys().hasOnly(['next', 'updatedAt'])
+                    && nd().next is int
+                    && nd().next >= 2002
                     && getAfter(/databases/$(database)/documents/donors/$(request.auth.uid)).data.volunteerSerial
-                         == request.resource.data.next - 1;
+                         == nd().next - 1;
       allow update: if id == 'volunteer' && signedIn()
-                    && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
-                    && request.resource.data.next is int
-                    && request.resource.data.next == resource.data.next + 1
+                    && nd().keys().hasOnly(['next', 'updatedAt'])
+                    && nd().next is int
+                    && nd().next == od().next + 1
                     && getAfter(/databases/$(database)/documents/donors/$(request.auth.uid)).data.volunteerSerial
-                         == resource.data.next;
+                         == od().next;
       allow create, update: if isStaff()
-                    && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
-                    && request.resource.data.next is int
-                    && request.resource.data.next >= 2001
-                    && request.resource.data.next <= 999999;
+                    && nd().keys().hasOnly(['next', 'updatedAt'])
+                    && nd().next is int
+                    && nd().next >= 2001
+                    && nd().next <= 999999;
     }
     match /stats/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
@@ -608,10 +582,10 @@ service cloud.firestore {
     // ভলান্টিয়ার আইডি এই পাবলিক ডকে কখনো বসানো যাবে না (ওটা committeePrivate-এ)।
     match /committee/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
-      allow create: if isAdmin() && !('volunteerId' in request.resource.data);
+      allow create: if isAdmin() && !('volunteerId' in nd());
       allow update: if isAdmin()
-                    && request.resource.data.get('volunteerId', '')
-                       == resource.data.get('volunteerId', '');
+                    && nd().get('volunteerId', '')
+                       == od().get('volunteerId', '');
       // 22.8.35: committee owner Edit Profile may change ONLY
       // photo + bio/bioEn. Core committee info (name/role/blood/
       // phone/email/address/badge/order) stays exactly as the
@@ -620,21 +594,18 @@ service cloud.firestore {
       // login aliases for the member with phone 01890249777.
       allow update: if signedIn()
                     && (request.auth.token.email
-                          == resource.data.get('email', '')
+                          == od().get('email', '')
                         || (request.auth.token.email in
                               ['itzalamin160@gmail.com',
                                'itzalamin1600@gmail.com']
-                            && resource.data.get('phone', '')
+                            && od().get('phone', '')
                                  == '01890249777'))
-                    && request.resource.data.diff(resource.data)
+                    && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['photo', 'bio', 'bioEn'])
-                    && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 260000
-                    && request.resource.data.get('bio', '') is string
-                    && request.resource.data.get('bio', '').size() <= 300
-                    && request.resource.data.get('bioEn', '') is string
-                    && request.resource.data.get('bioEn', '').size() <= 300;
+                    && optStr('photo', 260000)
+                    && optStr('bio', 300)
+                    && optStr('bioEn', 300);
       allow delete: if isAdmin();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়
@@ -645,21 +616,15 @@ service cloud.firestore {
       // volunteerId was and stays staff-only, never owner.
       allow read: if isStaff();
       allow create, update: if isAdmin()
-                    && request.resource.data.keys()
+                    && nd().keys()
                          .hasOnly(['volunteerId', 'dob', 'nid', 'backupPhone',
                                    'emergencyName', 'emergencyPhone'])
-                    && request.resource.data.get('volunteerId', '') is string
-                    && request.resource.data.get('volunteerId', '').size() <= 30
-                    && request.resource.data.get('dob', '') is string
-                    && request.resource.data.get('dob', '').size() <= 10
-                    && request.resource.data.get('nid', '') is string
-                    && request.resource.data.get('nid', '').size() <= 30
-                    && request.resource.data.get('backupPhone', '') is string
-                    && request.resource.data.get('backupPhone', '').size() <= 14
-                    && request.resource.data.get('emergencyName', '') is string
-                    && request.resource.data.get('emergencyName', '').size() <= 80
-                    && request.resource.data.get('emergencyPhone', '') is string
-                    && request.resource.data.get('emergencyPhone', '').size() <= 14;
+                    && optStr('volunteerId', 30)
+                    && optStr('dob', 10)
+                    && optStr('nid', 30)
+                    && optStr('backupPhone', 14)
+                    && optStr('emergencyName', 80)
+                    && optStr('emergencyPhone', 14);
     }
     // ইভেন্ট পোস্ট (Facebook-স্টাইল: ক্যাপশন, তারিখ, একাধিক ছবি)।
     // announce=true হলেই কেবল হাইলাইট ব্যানার + ব্রাউজার নোটিফিকেশন;
@@ -669,141 +634,116 @@ service cloud.firestore {
       // status থাকলে শুধু approved পোস্টই সবার জন্য।
       allow read: if isStaff()
                   || (request.auth != null
-                      && (!('status' in resource.data)
-                       || resource.data.status == 'approved')
-                      && resource.data.get('publishAt', 0) <= request.time.toMillis());
+                      && (!('status' in od())
+                       || od().status == 'approved')
+                      && od().get('publishAt', 0) <= request.time.toMillis());
       allow delete: if isStaff();
       allow create, update: if isStaff()
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['title', 'titleEn', 'date', 'place', 'type', 'category',
                           'image', 'images', 'desc', 'descEn', 'announce',
                           'authorName', 'authorEmail', 'authorBadge', 'status',
                           'publishAt', 'createdAt', 'pinned', 'pinnedAt'])
-                    && request.resource.data.title is string
-                    && request.resource.data.title.size() >= 1
-                    && request.resource.data.title.size() <= 200
-                    && request.resource.data.get('titleEn', '') is string
-                    && request.resource.data.get('titleEn', '').size() <= 200
-                    && request.resource.data.get('date', '') is string
-                    && request.resource.data.get('date', '').size() <= 10
-                    && request.resource.data.get('place', '') is string
-                    && request.resource.data.get('place', '').size() <= 200
-                    && request.resource.data.get('type', '') is string
-                    && request.resource.data.get('type', '').size() <= 80
-                    && request.resource.data.get('image', '') is string
-                    && request.resource.data.get('image', '').size() <= 2000
-                    && (!('images' in request.resource.data)
-                        || imagesOk(request.resource.data.images))
-                    && request.resource.data.get('desc', '') is string
-                    && request.resource.data.get('desc', '').size() <= 5000
-                    && request.resource.data.get('descEn', '') is string
-                    && request.resource.data.get('descEn', '').size() <= 5000
-                    && (!('category' in request.resource.data)
-                        || request.resource.data.category in
+                    && nd().title is string
+                    && nd().title.size() >= 1
+                    && nd().title.size() <= 200
+                    && optStr('titleEn', 200)
+                    && optStr('date', 10)
+                    && optStr('place', 200)
+                    && optStr('type', 80)
+                    && optStr('image', 2000)
+                    && (!('images' in nd())
+                        || imagesOk(nd().images))
+                    && optStr('desc', 5000)
+                    && optStr('descEn', 5000)
+                    && (!('category' in nd())
+                        || nd().category in
                            ['story', 'experience', 'campaign', 'news',
                             'donorfind', 'bloodcard', 'donation', 'platelet',
                             'thalassemia', 'warning', 'event', 'notice'])
-                    && (!('announce' in request.resource.data)
-                        || request.resource.data.announce is bool)
-                    && request.resource.data.get('authorName', '') is string
-                    && request.resource.data.get('authorName', '').size() <= 120
-                    && request.resource.data.get('authorEmail', '') is string
-                    && request.resource.data.get('authorEmail', '').size() <= 120
-                    && request.resource.data.get('authorBadge', 'member')
+                    && (!('announce' in nd())
+                        || nd().announce is bool)
+                    && optStr('authorName', 120)
+                    && optStr('authorEmail', 120)
+                    && nd().get('authorBadge', 'member')
                        in ['member', 'committee']
-                    && request.resource.data.get('status', 'approved')
+                    && nd().get('status', 'approved')
                        in ['approved', 'pending', 'rejected']
-                    && request.resource.data.get('publishAt', 0) is int
-                    && request.resource.data.get('publishAt', 0) >= 0
-                    && (!('pinned' in request.resource.data)
-                        || request.resource.data.pinned is bool)
-                    && request.resource.data.get('pinnedAt', 0) is int;
+                    && nd().get('publishAt', 0) is int
+                    && nd().get('publishAt', 0) >= 0
+                    && (!('pinned' in nd())
+                        || nd().pinned is bool)
+                    && nd().get('pinnedAt', 0) is int;
     }
     // ব্লাড ব্যাংক ডিরেক্টরি: পড়া সবার জন্য, লেখা শুধু স্টাফ
     match /bloodbanks/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow write: if isAdmin();
     }
-    // শপ পণ্য (v74): পড়া সবার জন্য, আপলোড/মোছা শুধু স্টাফ।
-    // শপ পেজ সাধারণ মানুষের কাছে লুকানো থাকে settings.showShop
-    // চালু না করা পর্যন্ত (ক্লায়েন্ট-সাইড গার্ড); পণ্যের তথ্য গোপন নয়।
-    match /shopItems/{id} {
-      allow read, write: if false; /* 22.8.6: shop removed */
-    }
+    // 22.8.46 audit: shopItems block removed (shop removed 22.8.6; no catch-all allow, default deny).
     match /settings/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       // maintenance (পাবলিক/প্রাইভেট টগল) থাকলে অবশ্যই boolean হতে হবে;
       // field না থাকলে সাইট পাবলিক (default)। বদলাবেন শুধু অ্যাডমিন।
       allow create, update: if isAdmin()
-                    && (!('maintenance' in request.resource.data)
-                        || request.resource.data.maintenance is bool)
+                    && (!('maintenance' in nd())
+                        || nd().maintenance is bool)
                     // নোটিশ/হাইলাইট ব্যানার ফিল্ড (v56)
-                    && (!('notice' in request.resource.data)
-                        || (request.resource.data.notice is string
-                            && request.resource.data.notice.size() <= 500))
-                    && (!('noticeEn' in request.resource.data)
-                        || (request.resource.data.noticeEn is string
-                            && request.resource.data.noticeEn.size() <= 500))
-                    && (!('noticeStyle' in request.resource.data)
-                        || request.resource.data.noticeStyle
+                    && (!('notice' in nd())
+                        || (strMax(nd().notice, 500)))
+                    && (!('noticeEn' in nd())
+                        || (strMax(nd().noticeEn, 500)))
+                    && (!('noticeStyle' in nd())
+                        || nd().noticeStyle
                            in ['normal', 'highlight', 'urgent'])
-                    && (!('noticeLink' in request.resource.data)
-                        || (request.resource.data.noticeLink is string
-                            && request.resource.data.noticeLink.size() <= 300))
-                    && (!('helpDesk' in request.resource.data)
-                        || (request.resource.data.helpDesk is string
-                            && request.resource.data.helpDesk.size() <= 3000))
-                    && (!('partners' in request.resource.data)
-                        || (request.resource.data.partners is string
-                            && request.resource.data.partners.size() <= 5000))
-                    && (!('showShop' in request.resource.data)
-                        || request.resource.data.showShop is bool)
-                    && (!('showBlog' in request.resource.data)
-                        || request.resource.data.showBlog is bool)
+                    && (!('noticeLink' in nd())
+                        || (strMax(nd().noticeLink, 300)))
+                    && (!('helpDesk' in nd())
+                        || (strMax(nd().helpDesk, 3000)))
+                    && (!('partners' in nd())
+                        || (strMax(nd().partners, 5000)))
+                    && (!('showShop' in nd())
+                        || nd().showShop is bool)
+                    && (!('showBlog' in nd())
+                        || nd().showBlog is bool)
                     // অ্যাডমিনের বেছে দেওয়া থিম — সব ভিজিটর এটাই দেখবেন,
                     // ব্যবহারকারী নিজে বদলাতে পারবেন না (v89)
-                    && (!('siteTheme' in request.resource.data)
-                        || request.resource.data.siteTheme
+                    && (!('siteTheme' in nd())
+                        || nd().siteTheme
                            in ['sunset', 'midnight', 'crimson', 'white', 'dark'])
-                    && (!('noticeUpdatedAt' in request.resource.data)
-                        || request.resource.data.noticeUpdatedAt is int);
+                    && (!('noticeUpdatedAt' in nd())
+                        || nd().noticeUpdatedAt is int);
       // স্টাফ (মডারেটরসহ) সরাসরি নোটিশ দিতে পারবেন — শুধু নোটিশ
       // field বদলানো যাবে, বাকি সেটিংস অ্যাডমিনের হাতেই থাকবে (v75)।
       allow update: if isStaff()
-                    && request.resource.data.diff(resource.data)
+                    && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['notice', 'noticeEn', 'noticeStyle',
                                    'noticeLink', 'noticeUpdatedAt'])
-                    && request.resource.data.get('notice', '') is string
-                    && request.resource.data.get('notice', '').size() <= 500
-                    && request.resource.data.get('noticeEn', '') is string
-                    && request.resource.data.get('noticeEn', '').size() <= 500
-                    && request.resource.data.get('noticeStyle', 'highlight')
+                    && optStr('notice', 500)
+                    && optStr('noticeEn', 500)
+                    && nd().get('noticeStyle', 'highlight')
                        in ['normal', 'highlight', 'urgent']
-                    && request.resource.data.get('noticeLink', '') is string
-                    && request.resource.data.get('noticeLink', '').size() <= 300
-                    && request.resource.data.get('noticeUpdatedAt', 0) is int;
+                    && optStr('noticeLink', 300)
+                    && nd().get('noticeUpdatedAt', 0) is int;
       allow delete: if isAdmin();
     }
     // অভিযোগ: পাঠানো সবার জন্য, পড়া/সমাধান স্টাফ
     match /complaints/{id} {
-      allow create: if !phoneBanned(request.resource.data.get('phone', ''))
-                    && request.resource.data.keys().hasOnly(
+      allow create: if !phoneBanned(nd().get('phone', ''))
+                    && nd().keys().hasOnly(
                       ['type', 'category', 'name', 'phone', 'message', 'page',
                        'resolved', 'createdAt'])
-                    && request.resource.data.resolved == false
-                    && request.resource.data.message is string
-                    && request.resource.data.message.size() >= 1
-                    && request.resource.data.message.size() <= 2000
-                    && request.resource.data.get('name', '') is string
-                    && request.resource.data.get('name', '').size() <= 80
-                    && request.resource.data.get('phone', '') is string
-                    && request.resource.data.get('phone', '').size() <= 80
-                    && request.resource.data.get('page', '') is string
-                    && request.resource.data.get('page', '').size() <= 60
-                    && request.resource.data.get('type', 'complaint') in
+                    && nd().resolved == false
+                    && nd().message is string
+                    && nd().message.size() >= 1
+                    && nd().message.size() <= 2000
+                    && optStr('name', 80)
+                    && optStr('phone', 80)
+                    && optStr('page', 60)
+                    && nd().get('type', 'complaint') in
                          ['complaint', 'feedback']
-                    && request.resource.data.get('category', 'other') in
+                    && nd().get('category', 'other') in
                          ['bug', 'suggestion', 'other', 'blood',
                           'membership', 'complaint', 'feedback'];
       allow read, update, delete: if isStaff();
@@ -823,28 +763,26 @@ service cloud.firestore {
     // কোড মিলতে হবে; ডক আইডি = আবেদনের আইডি, তাই এক আবেদনে একটাই রেটিং।
     // পড়া/মোছা শুধু স্টাফ — রেটিং কখনো প্রকাশ হবে না।
     match /ratings/{id} {
-      allow create: if request.resource.data.keys().hasOnly(
+      allow create: if nd().keys().hasOnly(
                       ['requestId', 'donorName', 'donorId', 'stars', 'behavior',
                        'moneyAsked', 'feedback', 'closeCode', 'at'])
-                    && request.resource.data.requestId == id
-                    && request.resource.data.donorName is string
-                    && request.resource.data.donorName.size() >= 1
-                    && request.resource.data.donorName.size() <= 80
-                    && request.resource.data.get('donorId', '') is string
-                    && request.resource.data.get('donorId', '').size() <= 64
-                    && request.resource.data.stars is int
-                    && request.resource.data.stars >= 1
-                    && request.resource.data.stars <= 5
-                    && request.resource.data.behavior in
+                    && nd().requestId == id
+                    && nd().donorName is string
+                    && nd().donorName.size() >= 1
+                    && nd().donorName.size() <= 80
+                    && optStr('donorId', 64)
+                    && nd().stars is int
+                    && nd().stars >= 1
+                    && nd().stars <= 5
+                    && nd().behavior in
                          ['polite', 'good', 'average', 'bad']
-                    && request.resource.data.moneyAsked is bool
-                    && request.resource.data.get('feedback', '') is string
-                    && request.resource.data.get('feedback', '').size() <= 1000
-                    && request.resource.data.at is timestamp
+                    && nd().moneyAsked is bool
+                    && optStr('feedback', 1000)
+                    && nd().at is timestamp
                     && exists(/databases/$(database)/documents/requests/$(id))
                     && get(/databases/$(database)/documents/requests/$(id)).data.closed == true
                     && exists(/databases/$(database)/documents/secrets/$(id))
-                    && request.resource.data.closeCode ==
+                    && nd().closeCode ==
                        get(/databases/$(database)/documents/secrets/$(id)).data.code;
       allow read, delete: if isStaff();
       allow update: if isStaff();
@@ -858,36 +796,36 @@ service cloud.firestore {
     // Google-যাচাইকৃত Gmail-এ (ক্লায়েন্ট + isStaff() দুই জায়গাতেই)।
     match /emailOtps/{id} {
       function otpShape() {
-        return request.resource.data.keys().hasOnly(['hash', 'exp', 'attempts', 'at'])
-            && request.resource.data.hash is string
-            && request.resource.data.hash.size() == 64
-            && request.resource.data.exp is int
-            && request.resource.data.at is int
-            && request.resource.data.exp > request.resource.data.at
-            && request.resource.data.exp <= request.resource.data.at + 660000
-            && request.resource.data.at <= request.time.toMillis() + 60000
-            && request.resource.data.attempts is int
-            && request.resource.data.attempts >= 0
-            && request.resource.data.attempts <= 5;
+        return nd().keys().hasOnly(['hash', 'exp', 'attempts', 'at'])
+            && nd().hash is string
+            && nd().hash.size() == 64
+            && nd().exp is int
+            && nd().at is int
+            && nd().exp > nd().at
+            && nd().exp <= nd().at + 660000
+            && nd().at <= request.time.toMillis() + 60000
+            && nd().attempts is int
+            && nd().attempts >= 0
+            && nd().attempts <= 5;
       }
       allow get: if id.size() == 64; /* sha256(email) doc only */
       allow list: if false;
-      allow create: if otpShape() && request.resource.data.attempts == 0;
+      allow create: if otpShape() && nd().attempts == 0;
       allow update: if otpShape() && (
                       // ভুল চেষ্টা: শুধু attempts এক বাড়বে, বাকি সব একই
-                      (request.resource.data.hash == resource.data.hash
-                       && request.resource.data.exp == resource.data.exp
-                       && request.resource.data.at == resource.data.at
-                       && (request.resource.data.attempts == resource.data.attempts + 1
-                           || request.resource.data.attempts == 5))
+                      (nd().hash == od().hash
+                       && nd().exp == od().exp
+                       && nd().at == od().at
+                       && (nd().attempts == od().attempts + 1
+                           || nd().attempts == 5))
                       // নতুন কোড: অন্তত ৬০ সেকেন্ড পর, attempts আবার ০
-                      || (request.resource.data.attempts == 0
-                          && request.resource.data.at >= resource.data.at + 60000)
+                      || (nd().attempts == 0
+                          && nd().at >= od().at + 60000)
                     );
       // delete শুধু মেয়াদ শেষ হলে বা attempts পুড়ে গেলে — যাতে কেউ
       // অন্যের OTP মুছে ৬০ সেকেন্ডের resend সীমা bypass করতে না পারে
-      allow delete: if resource.data.attempts >= 5
-                    || resource.data.exp < request.time.toMillis();
+      allow delete: if od().attempts >= 5
+                    || od().exp < request.time.toMillis();
     }
     // ব্যান তালিকা (প্রতারক/অপব্যবহার): ডক আইডি = type_value
     // (phone_01..., email_..., ip_...)। একক get সবার জন্য — ক্লায়েন্ট
@@ -897,20 +835,19 @@ service cloud.firestore {
       allow get: if id.matches('(phone|email|ip)_.+');
       allow list: if isStaff();
       allow create, update: if isAdmin()
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['type', 'value', 'reason', 'at', 'by',
                           'days', 'until', 'permanent'])
-                    && request.resource.data.get('days', 0) is int
-                    && request.resource.data.get('days', 0) >= 0
-                    && request.resource.data.get('until', 0) is int
-                    && request.resource.data.get('permanent', true) is bool
-                    && request.resource.data.type in ['email', 'phone', 'ip']
-                    && request.resource.data.value is string
-                    && request.resource.data.value.size() >= 3
-                    && request.resource.data.value.size() <= 100
-                    && id == request.resource.data.type + '_' + request.resource.data.value
-                    && request.resource.data.get('reason', '') is string
-                    && request.resource.data.get('reason', '').size() <= 200;
+                    && nd().get('days', 0) is int
+                    && nd().get('days', 0) >= 0
+                    && nd().get('until', 0) is int
+                    && nd().get('permanent', true) is bool
+                    && nd().type in ['email', 'phone', 'ip']
+                    && nd().value is string
+                    && nd().value.size() >= 3
+                    && nd().value.size() <= 100
+                    && id == nd().type + '_' + nd().value
+                    && optStr('reason', 200);
       allow delete: if isAdmin();
     }
 
@@ -919,27 +856,22 @@ service cloud.firestore {
     // (targetEmail == নিজের verified/Google email)। মোছা শুধু স্টাফ।
     match /profileVisits/{id} {
       allow create: if request.auth != null
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['targetType', 'targetId', 'targetName', 'targetEmail',
                           'viewerEmail', 'viewerName', 'at'])
-                    && request.resource.data.targetType in ['committee', 'volunteer']
-                    && request.resource.data.targetId is string
-                    && request.resource.data.targetId.size() <= 80
-                    && request.resource.data.targetName is string
-                    && request.resource.data.targetName.size() <= 120
-                    && request.resource.data.targetEmail is string
-                    && request.resource.data.targetEmail.size() <= 120
-                    && request.resource.data.viewerEmail is string
-                    && request.resource.data.viewerEmail.size() <= 120
-                    && emailOk(request.resource.data.viewerEmail)
-                    && request.resource.data.viewerName is string
-                    && request.resource.data.viewerName.size() <= 120
-                    && request.resource.data.get('publishAt', 0) is int
-                    && request.resource.data.get('publishAt', 0) >= 0
-                    && request.resource.data.at is int;
+                    && nd().targetType in ['committee', 'volunteer']
+                    && strMax(nd().targetId, 80)
+                    && strMax(nd().targetName, 120)
+                    && strMax(nd().targetEmail, 120)
+                    && strMax(nd().viewerEmail, 120)
+                    && emailOk(nd().viewerEmail)
+                    && strMax(nd().viewerName, 120)
+                    && nd().get('publishAt', 0) is int
+                    && nd().get('publishAt', 0) >= 0
+                    && nd().at is int;
       allow read: if isStaff()
-                  || (signedIn() && resource.data.targetEmail != ''
-                      && resource.data.targetEmail == request.auth.token.email);
+                  || (signedIn() && od().targetEmail != ''
+                      && od().targetEmail == request.auth.token.email);
       allow update: if false;
       allow delete: if isStaff();
     }
@@ -948,38 +880,28 @@ service cloud.firestore {
     match /profileRatings/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['targetType', 'targetId', 'stars', 'feedback',
                           'byEmail', 'byName', 'at'])
-                    && request.resource.data.targetType in ['committee', 'volunteer']
-                    && request.resource.data.targetId is string
-                    && request.resource.data.targetId.size() <= 80
-                    && request.resource.data.stars is int
-                    && request.resource.data.stars >= 1
-                    && request.resource.data.stars <= 5
-                    && request.resource.data.feedback is string
-                    && request.resource.data.feedback.size() >= 1
-                    && request.resource.data.feedback.size() <= 1000
-                    && request.resource.data.byEmail is string
-                    && request.resource.data.byEmail.size() <= 120
-                    && emailOk(request.resource.data.byEmail)
-                    && request.resource.data.byEmail != ''
-                    && !(request.resource.data.targetType == 'volunteer'
-                         && request.resource.data.targetId == request.auth.uid)
-                    && request.resource.data.byName is string
-                    && request.resource.data.byName.size() <= 120
-                    && request.resource.data.at is int;
+                    && nd().targetType in ['committee', 'volunteer']
+                    && strMax(nd().targetId, 80)
+                    && nd().stars is int
+                    && nd().stars >= 1
+                    && nd().stars <= 5
+                    && nd().feedback is string
+                    && nd().feedback.size() >= 1
+                    && nd().feedback.size() <= 1000
+                    && strMax(nd().byEmail, 120)
+                    && emailOk(nd().byEmail)
+                    && nd().byEmail != ''
+                    && !(nd().targetType == 'volunteer'
+                         && nd().targetId == request.auth.uid)
+                    && strMax(nd().byName, 120)
+                    && nd().at is int;
       allow update: if false;
       allow delete: if isStaff();
     }
-    // লগইন IP (প্রোফাইলে): পড়া শুধু স্টাফ (অ্যাডমিন/মডারেটর) —
-    // সাধারণ মানুষ বা প্রোফাইলের মালিকও পড়তে পারবেন না।
-    // লেখা: Google লগইনে নিজের email-এর doc; Email-OTP (anonymous)
-    // সেশনে email প্রমাণ করা যায় না, তাই সীমিত field-এ লেখা যায়
-    // (ভুয়া IP বসানো সম্ভব — ব্যানের আগে যাচাই করে নিন)।
-    match /loginIps/{email} {
-      allow read, write: if false; /* 22.8.6: unused, IP in Sheet LoginIP */
-    }
+    // 22.8.46 audit: loginIps block removed (unused, IP in Sheet LoginIP; default deny).
 
     // ব্লগ/ইভেন্ট পোস্টে লাইক (v72): পড়া সবার জন্য, লাইক শুধু লগইন
     // করা সদস্য; doc id = postId__uid তাই এক অ্যাকাউন্টে একটাই লাইক।
@@ -987,23 +909,21 @@ service cloud.firestore {
     match /postLikes/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
-                    && id == request.resource.data.postId + '__' + request.auth.uid
-                    && request.resource.data.keys().hasOnly(
+                    && id == nd().postId + '__' + request.auth.uid
+                    && nd().keys().hasOnly(
                          ['postId', 'uid', 'byEmail', 'byName', 'at'])
-                    && request.resource.data.postId is string
-                    && request.resource.data.postId.size() >= 1
-                    && request.resource.data.postId.size() <= 100
-                    && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.byEmail is string
-                    && request.resource.data.byEmail.size() <= 120
-                    && emailOk(request.resource.data.byEmail)
-                    && request.resource.data.byName is string
-                    && request.resource.data.byName.size() <= 120
-                    && request.resource.data.at is int;
+                    && nd().postId is string
+                    && nd().postId.size() >= 1
+                    && nd().postId.size() <= 100
+                    && nd().uid == request.auth.uid
+                    && strMax(nd().byEmail, 120)
+                    && emailOk(nd().byEmail)
+                    && strMax(nd().byName, 120)
+                    && nd().at is int;
       allow update: if false;
       allow delete: if isStaff()
                     || (request.auth != null
-                        && resource.data.uid == request.auth.uid);
+                        && od().uid == request.auth.uid);
     }
     // ব্লগ/ইভেন্ট পোস্টে কমেন্ট (v72): পড়া সবার জন্য, কমেন্ট শুধু
     // লগইন করা সদস্য (সর্বোচ্চ ৫০০ অক্ষর), নিজের কমেন্ট নিজে বা
@@ -1011,25 +931,23 @@ service cloud.firestore {
     match /postComments/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['postId', 'uid', 'byEmail', 'byName', 'text', 'at'])
-                    && request.resource.data.postId is string
-                    && request.resource.data.postId.size() >= 1
-                    && request.resource.data.postId.size() <= 100
-                    && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.byEmail is string
-                    && request.resource.data.byEmail.size() <= 120
-                    && emailOk(request.resource.data.byEmail)
-                    && request.resource.data.byName is string
-                    && request.resource.data.byName.size() <= 120
-                    && request.resource.data.text is string
-                    && request.resource.data.text.size() >= 1
-                    && request.resource.data.text.size() <= 500
-                    && request.resource.data.at is int;
+                    && nd().postId is string
+                    && nd().postId.size() >= 1
+                    && nd().postId.size() <= 100
+                    && nd().uid == request.auth.uid
+                    && strMax(nd().byEmail, 120)
+                    && emailOk(nd().byEmail)
+                    && strMax(nd().byName, 120)
+                    && nd().text is string
+                    && nd().text.size() >= 1
+                    && nd().text.size() <= 500
+                    && nd().at is int;
       allow update: if false;
       allow delete: if isStaff()
                     || (request.auth != null
-                        && resource.data.uid == request.auth.uid);
+                        && od().uid == request.auth.uid);
     }
     // দাতা-নির্দিষ্ট রক্তের অনুরোধ (v75): লগইন করা সদস্য একজন
     // দাতা/কমিটি সদস্যকে অনুরোধ পাঠান। পড়তে পারবেন শুধু পাঠানো
@@ -1039,60 +957,54 @@ service cloud.firestore {
     match /donorRequests/{id} {
       allow read: if isStaff()
                   || (request.auth != null
-                      && resource.data.requesterUid == request.auth.uid)
-                  || (signedIn() && resource.data.targetEmail != ''
-                      && resource.data.targetEmail == request.auth.token.email);
+                      && od().requesterUid == request.auth.uid)
+                  || (signedIn() && od().targetEmail != ''
+                      && od().targetEmail == request.auth.token.email);
       allow create: if request.auth != null
-                    && request.resource.data.requesterUid == request.auth.uid
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.keys().hasOnly(
+                    && nd().requesterUid == request.auth.uid
+                    && nd().status == 'pending'
+                    && nd().keys().hasOnly(
                          ['targetType', 'targetId', 'targetName', 'targetGroup',
                           'targetEmail', 'requesterUid', 'requesterEmail',
                           'requesterName', 'requesterPhone', 'hospital',
                           'date', 'message', 'status', 'at', 'createdAt'])
-                    && request.resource.data.targetType in ['committee', 'volunteer']
-                    && request.resource.data.targetId is string
-                    && request.resource.data.targetId.size() >= 1
-                    && request.resource.data.targetId.size() <= 80
-                    && request.resource.data.targetName is string
-                    && request.resource.data.targetName.size() <= 120
-                    && request.resource.data.get('targetGroup', '') is string
-                    && request.resource.data.get('targetGroup', '').size() <= 5
-                    && request.resource.data.get('targetEmail', '') is string
-                    && request.resource.data.get('targetEmail', '').size() <= 120
-                    && request.resource.data.requesterEmail is string
-                    && request.resource.data.requesterEmail.size() <= 120
-                    && emailOk(request.resource.data.requesterEmail)
-                    && request.resource.data.requesterName is string
-                    && request.resource.data.requesterName.size() >= 1
-                    && request.resource.data.requesterName.size() <= 80
-                    && request.resource.data.requesterPhone is string
-                    && request.resource.data.requesterPhone
+                    && nd().targetType in ['committee', 'volunteer']
+                    && nd().targetId is string
+                    && nd().targetId.size() >= 1
+                    && nd().targetId.size() <= 80
+                    && strMax(nd().targetName, 120)
+                    && optStr('targetGroup', 5)
+                    && optStr('targetEmail', 120)
+                    && strMax(nd().requesterEmail, 120)
+                    && emailOk(nd().requesterEmail)
+                    && nd().requesterName is string
+                    && nd().requesterName.size() >= 1
+                    && nd().requesterName.size() <= 80
+                    && nd().requesterPhone is string
+                    && nd().requesterPhone
                          .matches('01[3-9][0-9]{8}')
-                    && !phoneBanned(request.resource.data.requesterPhone)
-                    && request.resource.data.hospital is string
-                    && request.resource.data.hospital.size() >= 1
-                    && request.resource.data.hospital.size() <= 200
-                    && request.resource.data.get('date', '') is string
-                    && request.resource.data.get('date', '').size() <= 10
-                    && request.resource.data.get('message', '') is string
-                    && request.resource.data.get('message', '').size() <= 500
-                    && request.resource.data.at is int;
-      allow update: if request.resource.data.diff(resource.data)
+                    && !phoneBanned(nd().requesterPhone)
+                    && nd().hospital is string
+                    && nd().hospital.size() >= 1
+                    && nd().hospital.size() <= 200
+                    && optStr('date', 10)
+                    && optStr('message', 500)
+                    && nd().at is int;
+      allow update: if nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['status', 'respondedAt', 'respondedBy'])
-                    && request.resource.data.status
+                    && nd().status
                        in ['accepted', 'declined', 'cancelled']
-                    && resource.data.status == 'pending'
+                    && od().status == 'pending'
                     && (isStaff()
-                        || (signedIn() && resource.data.targetEmail != ''
-                            && resource.data.targetEmail
+                        || (signedIn() && od().targetEmail != ''
+                            && od().targetEmail
                                == request.auth.token.email
-                            && request.resource.data.status
+                            && nd().status
                                in ['accepted', 'declined'])
                         || (request.auth != null
-                            && resource.data.requesterUid == request.auth.uid
-                            && request.resource.data.status == 'cancelled'));
+                            && od().requesterUid == request.auth.uid
+                            && nd().status == 'cancelled'));
       allow delete: if isStaff();
     }
     // সদস্যের পোস্ট (v75): লগইন করা সদস্য পাঠান (pending), স্টাফ
@@ -1102,52 +1014,47 @@ service cloud.firestore {
     match /memberPosts/{id} {
       allow read: if isStaff()
                   || (request.auth != null
-                      && resource.data.uid == request.auth.uid);
+                      && od().uid == request.auth.uid);
       allow create: if request.auth != null
-                    && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.get('announce', false) == false
-                    && request.resource.data.keys().hasOnly(
+                    && nd().uid == request.auth.uid
+                    && nd().status == 'pending'
+                    && nd().get('announce', false) == false
+                    && nd().keys().hasOnly(
                          ['title', 'titleEn', 'date', 'place', 'type',
                           'category', 'image', 'images', 'desc', 'descEn',
                           'announce', 'uid', 'authorName', 'authorEmail',
                           'authorBadge', 'status', 'publishAt', 'at', 'createdAt'])
-                    && request.resource.data.title is string
-                    && request.resource.data.title.size() >= 1
-                    && request.resource.data.title.size() <= 200
-                    && request.resource.data.get('date', '') is string
-                    && request.resource.data.get('date', '').size() <= 10
-                    && request.resource.data.get('place', '') is string
-                    && request.resource.data.get('place', '').size() <= 200
-                    && request.resource.data.get('category', 'story')
+                    && nd().title is string
+                    && nd().title.size() >= 1
+                    && nd().title.size() <= 200
+                    && optStr('date', 10)
+                    && optStr('place', 200)
+                    && nd().get('category', 'story')
                        in ['story', 'experience', 'campaign', 'news',
                            'donorfind', 'bloodcard', 'donation', 'platelet',
                            'thalassemia', 'warning', 'event', 'notice']
-                    && request.resource.data.get('image', '') is string
-                    && request.resource.data.get('image', '').size() <= 2000
-                    && (!('images' in request.resource.data)
-                        || imagesOk(request.resource.data.images))
-                    && request.resource.data.desc is string
-                    && request.resource.data.desc.size() >= 1
-                    && request.resource.data.desc.size() <= 5000
-                    && request.resource.data.authorName is string
-                    && request.resource.data.authorName.size() <= 120
-                    && request.resource.data.authorEmail is string
-                    && request.resource.data.authorEmail.size() <= 120
-                    && emailOk(request.resource.data.authorEmail)
-                    && request.resource.data.get('authorBadge', 'member')
+                    && optStr('image', 2000)
+                    && (!('images' in nd())
+                        || imagesOk(nd().images))
+                    && nd().desc is string
+                    && nd().desc.size() >= 1
+                    && nd().desc.size() <= 5000
+                    && strMax(nd().authorName, 120)
+                    && strMax(nd().authorEmail, 120)
+                    && emailOk(nd().authorEmail)
+                    && nd().get('authorBadge', 'member')
                        == 'member'
-                    && request.resource.data.at is int;
+                    && nd().at is int;
       allow update: if isStaff()
-                    && request.resource.data.diff(resource.data)
+                    && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['status', 'reviewedAt', 'reviewedBy'])
-                    && request.resource.data.status
+                    && nd().status
                        in ['approved', 'rejected'];
       allow delete: if isStaff()
                     || (request.auth != null
-                        && resource.data.uid == request.auth.uid
-                        && resource.data.status == 'pending');
+                        && od().uid == request.auth.uid
+                        && od().status == 'pending');
     }
 
     // ডুপ্লিকেট ফোন প্রতিরোধ: ডক আইডি = 11 ডিজিটের নম্বর।
@@ -1159,43 +1066,40 @@ service cloud.firestore {
       allow list, update: if isStaff();
       allow delete: if isStaff()
                     || (signedIn()
-                        && resource.data.get('donorId', '')
+                        && od().get('donorId', '')
                            == request.auth.uid);
       allow create: if request.auth != null
                     && phone.matches('01[3-9][0-9]{8}')
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['donorId', 'createdAt'])
-                    && request.resource.data.donorId is string
-                    && request.resource.data.donorId.size() >= 1
-                    && request.resource.data.donorId.size() <= 60
-                    && (existsAfter(/databases/$(database)/documents/donors/$(request.resource.data.donorId))
-                        || existsAfter(/databases/$(database)/documents/donorPrivate/$(request.resource.data.donorId)));
+                    && nd().donorId is string
+                    && nd().donorId.size() >= 1
+                    && nd().donorId.size() <= 60
+                    && (existsAfter(/databases/$(database)/documents/donors/$(nd().donorId))
+                        || existsAfter(/databases/$(database)/documents/donorPrivate/$(nd().donorId)));
     }
     // রিপোর্ট (ভুয়া অনুরোধ / টাকা দাবি / ভুল নম্বর / অসদাচরণ):
     // তৈরি সবার জন্য শর্তসাপেক্ষে, পড়া/সমাধান/মোছা শুধু স্টাফ।
     match /reports/{id} {
       allow create: if request.auth != null
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['targetType', 'targetId', 'targetLabel', 'reason',
                           'note', 'evidence', 'reporterEmail', 'resolved', 'createdAt'])
-                    && request.resource.data.resolved == false
-                    && request.resource.data.targetType
+                    && nd().resolved == false
+                    && nd().targetType
                          in ['request', 'donor', 'committee']
-                    && request.resource.data.targetId is string
-                    && request.resource.data.targetId.size() >= 1
-                    && request.resource.data.targetId.size() <= 80
-                    && request.resource.data.get('targetLabel', '') is string
-                    && request.resource.data.get('targetLabel', '').size() <= 160
-                    && request.resource.data.reason
+                    && nd().targetId is string
+                    && nd().targetId.size() >= 1
+                    && nd().targetId.size() <= 80
+                    && optStr('targetLabel', 160)
+                    && nd().reason
                          in ['fake', 'money', 'wrongphone', 'misconduct', 'other']
-                    && request.resource.data.get('note', '') is string
-                    && request.resource.data.note is string
-                    && request.resource.data.note.size() >= 10
-                    && request.resource.data.note.size() <= 1000
-                    && request.resource.data.get('evidence', '') is string
-                    && request.resource.data.get('evidence', '').size() <= 250000
-                    && request.resource.data.get('reporterEmail', '') is string
-                    && request.resource.data.get('reporterEmail', '').size() <= 120;
+                    && nd().get('note', '') is string
+                    && nd().note is string
+                    && nd().note.size() >= 10
+                    && nd().note.size() <= 1000
+                    && optStr('evidence', 250000)
+                    && optStr('reporterEmail', 120);
       allow read, update, delete: if isStaff();
     }
     // অ্যাডমিন কার্যক্রম লগ: শুধু স্টাফ যোগ করতে পারবেন এবং নিজের
@@ -1204,20 +1108,17 @@ service cloud.firestore {
     match /adminLogs/{id} {
       allow read: if isStaff();
       allow create: if isStaff()
-                    && request.resource.data.keys().hasOnly(
+                    && nd().keys().hasOnly(
                          ['actorEmail', 'actorName', 'action', 'target',
                           'detail', 'at'])
-                    && request.resource.data.actorEmail
+                    && nd().actorEmail
                          == request.auth.token.email
-                    && request.resource.data.get('actorName', '') is string
-                    && request.resource.data.get('actorName', '').size() <= 120
-                    && request.resource.data.action is string
-                    && request.resource.data.action.size() >= 1
-                    && request.resource.data.action.size() <= 80
-                    && request.resource.data.get('target', '') is string
-                    && request.resource.data.get('target', '').size() <= 160
-                    && request.resource.data.get('detail', '') is string
-                    && request.resource.data.get('detail', '').size() <= 500;
+                    && optStr('actorName', 120)
+                    && nd().action is string
+                    && nd().action.size() >= 1
+                    && nd().action.size() <= 80
+                    && optStr('target', 160)
+                    && optStr('detail', 500);
       allow update, delete: if false;
     }
 
@@ -1231,48 +1132,41 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list, update, delete: if isStaff();
       allow create: if signedIn()
-                    && request.resource.data.firstUid == request.auth.uid
-                    && request.resource.data.kind in ['same-ip', 'same-device']
-                    && request.resource.data.firstEmail == request.auth.token.email
-                    && request.resource.data.at is int
-                    && request.resource.data.createdAt == request.time
-                    && request.resource.data.keys().hasOnly(
+                    && nd().firstUid == request.auth.uid
+                    && nd().kind in ['same-ip', 'same-device']
+                    && nd().firstEmail == request.auth.token.email
+                    && nd().at is int
+                    && nd().createdAt == request.time
+                    && nd().keys().hasOnly(
                          ['kind', 'firstUid', 'firstEmail', 'at', 'createdAt']);
     }
     // 22.8.23: same IP/device multi-account alerts for staff.
     // IMEI cannot be read by a website; device = fingerprint hash.
     match /adminAlerts/{id} {
       allow create: if signedIn()
-                    && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.email == request.auth.token.email
-                    && request.resource.data.type in ['same-ip', 'same-device']
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.phone is string
-                    && request.resource.data.phone.size() <= 14
-                    && request.resource.data.donorId is string
-                    && request.resource.data.donorId.size() <= 80
-                    && request.resource.data.ip is string
-                    && request.resource.data.ip.size() <= 64
-                    && request.resource.data.deviceHash is string
-                    && request.resource.data.deviceHash.size() <= 80
-                    && request.resource.data.device is string
-                    && request.resource.data.device.size() <= 220
-                    && request.resource.data.firstUid is string
-                    && request.resource.data.firstUid.size() <= 128
-                    && request.resource.data.firstEmail is string
-                    && request.resource.data.firstEmail.size() <= 120
-                    && request.resource.data.at is int
-                    && request.resource.data.createdAt == request.time
-                    && request.resource.data.keys().hasOnly(
+                    && nd().uid == request.auth.uid
+                    && nd().email == request.auth.token.email
+                    && nd().type in ['same-ip', 'same-device']
+                    && nd().status == 'pending'
+                    && strMax(nd().phone, 14)
+                    && strMax(nd().donorId, 80)
+                    && strMax(nd().ip, 64)
+                    && strMax(nd().deviceHash, 80)
+                    && strMax(nd().device, 220)
+                    && strMax(nd().firstUid, 128)
+                    && strMax(nd().firstEmail, 120)
+                    && nd().at is int
+                    && nd().createdAt == request.time
+                    && nd().keys().hasOnly(
                          ['type', 'status', 'uid', 'email', 'phone',
                           'donorId', 'ip', 'deviceHash', 'device',
                           'firstUid', 'firstEmail', 'at', 'createdAt']);
       allow read: if isStaff();
       allow update: if isStaff()
-                    && request.resource.data.diff(resource.data)
+                    && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
-                    && request.resource.data.status == 'resolved';
+                    && nd().status == 'resolved';
       allow delete: if isStaff();
     }
     // মডারেটর/অ্যাডমিন তালিকা: নিজেরটা নিজে দেখতে পারবেন, বদলাবেন শুধু অ্যাডমিন
