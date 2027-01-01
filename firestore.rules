@@ -580,9 +580,29 @@ service cloud.firestore {
       allow update: if isStaff()
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '');
-      // 22.8.33: committee profile has NO owner edit. Committee
-      // info is managed only by staff (admin panel); committee
-      // members are auto-verified in UI (badge always shown).
+      // 22.8.35: committee owner Edit Profile may change ONLY
+      // photo + bio/bioEn. Core committee info (name/role/blood/
+      // phone/email/address/badge/order) stays exactly as the
+      // committee page and is staff-managed (admin panel) only.
+      // Owner = token email matches committee email, or the known
+      // login aliases for the member with phone 01890249777.
+      allow update: if signedIn()
+                    && (request.auth.token.email
+                          == resource.data.get('email', '')
+                        || (request.auth.token.email in
+                              ['itzalamin160@gmail.com',
+                               'itzalamin1600@gmail.com']
+                            && resource.data.get('phone', '')
+                                 == '01890249777'))
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['photo', 'bio', 'bioEn'])
+                    && request.resource.data.get('photo', '') is string
+                    && request.resource.data.get('photo', '').size() <= 260000
+                    && request.resource.data.get('bio', '') is string
+                    && request.resource.data.get('bio', '').size() <= 300
+                    && request.resource.data.get('bioEn', '') is string
+                    && request.resource.data.get('bioEn', '').size() <= 300;
       allow delete: if isStaff();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়
