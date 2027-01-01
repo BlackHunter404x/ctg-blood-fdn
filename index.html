@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- CBF Digital Platform — Release 2027.01 “Manobota” (মানবতা) | Build 2.2027.60 | Channel: Local Preview (not live)
-     Version naming: CBF Digital Platform — Release YYYY.MM “Codename” | Build MAJOR.MINOR.PATCH (numeric traceability preserved; 2.2027.60 remains the exact build ID for GitHub/Drive/backup).
-     This build: professional international Bengali+English wording/names, clear formal terminology; no design/theme/function change. -->
+<!-- CBF Digital Platform — Release 2027.01 “Manobota” (মানবতা) | Build 2.2027.62 | Channel: Local Preview (not live)
+     Version naming: CBF Digital Platform — Release YYYY.MM “Codename” | Build MAJOR.MINOR.PATCH (numeric traceability preserved; 2.2027.62 remains the exact build ID for GitHub/Drive/backup).
+     This build: Admin Panel header label, full organisation name big + highlighted (no ellipsis), bigger logo, committee faces equal round circle frames, light visible snowfall. (RTDB rules file database-v2.2027.61.rules.json from 61 must still deploy with it.) -->
 <html lang="bn" data-theme="crimson">
 <head>
 <meta charset="utf-8">
@@ -1848,13 +1848,114 @@ input[readonly].peLocked,select:disabled.peLocked{opacity:.85;background:var(--g
 .homeWrap>p:has(#allNoticesHome){margin:0!important;text-align:left!important}
 #allNoticesHome{position:static!important;margin:0}
 .noticeBanner .nbInner{flex-wrap:wrap;align-items:center}
+
+/* Version 2.2027.61: premium loading + top cancel + visible realistic snow.
+   Spinner: conic-gradient ring (red->gold) + counter-rotating dashed
+   inner ring + pulsing blood-drop core. Cancel pill sits at the TOP
+   corner of the loading card (user: cancel button/icon upore). */
+.enterCard{position:relative;background:linear-gradient(165deg,#fff,#fff5f7);border:1px solid rgba(216,31,54,.18);border-radius:26px;padding:34px 42px 30px;box-shadow:0 24px 60px rgba(140,10,32,.28),inset 0 1px 0 #fff}
+.enterCard img{box-shadow:0 0 0 4px #fff,0 0 0 6px rgba(245,179,1,.75),0 10px 24px rgba(140,10,32,.25)}
+.gateCard{position:relative}
+.loadCancel{position:absolute;top:12px;right:12px;z-index:5;display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(200,16,46,.45);background:#fff;color:#a30d27;border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(140,10,32,.18);line-height:1}
+.loadCancel:hover,.loadCancel:focus-visible{background:#c8102e;color:#fff;outline:none}
+.loadCancel .x{font-size:1rem;line-height:1}
+.gateSpinner{position:relative;width:68px;height:68px;margin:6px auto 18px;border:0;border-radius:50%;animation:none;filter:drop-shadow(0 6px 14px rgba(216,31,54,.35))}
+.gateSpinner::before{content:"";position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 0deg,transparent 0 18%,rgba(216,31,54,.25) 38%,#d81f36 62%,#f5b301 82%,transparent 100%);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+ animation:gateSpin .9s linear infinite}
+.gateSpinner>i{position:absolute;inset:11px;border-radius:50%;border:3px dashed rgba(216,31,54,.55);animation:gateSpinRev 2.6s linear infinite}
+.gateSpinner::after{content:"";position:absolute;inset:27px;border-radius:50% 50% 50% 4px;transform:rotate(45deg);
+ background:radial-gradient(circle at 35% 30%,#ff8fa3,#d81f36 62%,#8c0a20);animation:gatePulse 1.15s ease-in-out infinite}
+@keyframes gateSpinRev{to{transform:rotate(-360deg)}}
+@keyframes gatePulse{0%,100%{scale:.82;opacity:.75}50%{scale:1.08;opacity:1}}
+@media(prefers-reduced-motion:reduce){.gateSpinner::before{animation-duration:2.4s}.gateSpinner>i{animation-duration:6s}.gateSpinner::after{animation:none}}
+/* Snow visible again but realistic: above content (z80, below header/
+   drawer/fab/modals), soft white flakes with faint outline on light
+   themes — never the bright star snow of 22.8.53, never invisible
+   like 22.8.56 background-only. */
+#snowCanvas{z-index:80!important;opacity:.92!important}
+
+/* Version 2.2027.62: Admin Panel label + full org name big/highlighted
+   (NO ellipsis anywhere on the brand) + bigger logo + committee faces
+   EQUAL round circle frames + light visible snow.
+   Brand: name never truncates — desktop one line, phone wraps to two
+   full lines. Room is funded by moving nav to its own centred second
+   row at 1024-1359px; >=1360px stays one line. Committee: top-4 were
+   118x148 rectangles, rest 48px circles, leaders 96x120 — now every
+   committee/leadership face is the SAME circle size. */
+header .brand{flex:0 0 auto;max-width:none;overflow:visible;gap:12px;align-items:center}
+header .brandText{min-width:0;overflow:visible}
+header .brandName{display:block;font-size:19px;font-weight:900;line-height:1.15;letter-spacing:.1px;
+ white-space:nowrap;overflow:visible;text-overflow:clip}
+header .brandSub{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.6px;line-height:1.3;
+ white-space:nowrap;overflow:visible;text-overflow:clip;color:#c9930a;opacity:.95}
+header .logo{width:56px;height:56px;flex:0 0 56px;border:2px solid rgba(245,179,1,.85);
+ box-shadow:0 0 0 3px rgba(245,179,1,.22),0 8px 20px rgba(140,10,32,.28)}
+html[lang="en"] header .brandName{font-size:18px}
+@media(min-width:1024px) and (max-width:1359px){
+ header{flex-wrap:wrap;row-gap:2px;padding:6px 14px 8px}
+ header .brand{order:1}
+ header .headBtns{order:2;margin-left:auto!important}
+ header .rowNav{order:3;flex:1 1 100%;width:100%;justify-content:center;gap:4px;overflow:visible;padding:2px 0 0}
+ .rowNav>a{font-size:16px;padding:8px 11px}
+ html[lang="en"] .rowNav>a{font-size:15px;padding:8px 10px}
+ header #rowArrow{font-size:16px;padding:8px 17px}
+}
+@media(min-width:1360px){
+ header{gap:10px;padding:0 16px}
+ .rowNav>a{font-size:16.5px;padding:9px 10px}
+ html[lang="en"] .rowNav>a{font-size:15.5px;padding:9px 9px}
+ header #rowArrow{font-size:16.5px;padding:8px 18px}
+}
+@media(min-width:1520px){
+ header .brandName{font-size:20px}
+ html[lang="en"] header .brandName{font-size:19px}
+ header .logo{width:58px;height:58px;flex-basis:58px}
+ .rowNav>a{font-size:17.5px;padding:10px 12px}
+ html[lang="en"] .rowNav>a{font-size:16.5px;padding:10px 11px}
+ header #rowArrow{font-size:17.5px;padding:9px 20px}
+}
+@media(max-width:1023px){
+ header .brand{flex:1 1 auto;min-width:0;max-width:none;gap:10px}
+ header .brandName{font-size:17px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.18}
+ html[lang="en"] header .brandName{font-size:16px}
+ header .brandSub{display:none}
+ header .logo{width:52px;height:52px;flex-basis:52px}
+}
+@media(max-width:640px){
+ header .brand{max-width:none}
+ header .brandName{font-size:16px}
+ html[lang="en"] header .brandName{font-size:15px}
+ header .logo{width:50px;height:50px;flex-basis:50px}
+}
+@media(max-width:430px){
+ header .brand{gap:8px}
+ header .brandName{font-size:15px}
+ html[lang="en"] header .brandName{font-size:14px}
+ header .logo{width:46px;height:46px;flex-basis:46px}
+}
+/* Committee + leadership faces: one equal round circle frame for ALL
+   (president/advisors/vice-president no bigger than anyone else). */
+#page-team .avatar,#aboutLeaders .avatar{width:112px!important;height:112px!important;flex:0 0 112px;
+ border-radius:50%!important;object-fit:cover!important;object-position:center 18%!important;
+ margin:0 auto;border:3px solid rgba(245,179,1,.75);
+ box-shadow:0 0 0 3px rgba(216,31,54,.16),0 12px 26px rgba(140,10,32,.24)}
+#page-team .teamTop .card h3,#page-team #teamList .card h3{font-size:1.12rem}
+.dAvatar{width:56px;height:56px;flex:0 0 56px;border-radius:50%;object-fit:cover!important;object-position:center 18%!important}
+@media(max-width:640px){
+ #page-team .avatar,#aboutLeaders .avatar{width:96px!important;height:96px!important;flex-basis:96px}
+}
+/* Snow: light, background-feeling, but clearly visible (61 was dense). */
+#snowCanvas{z-index:80!important;opacity:.85!important}
 </style>
 </head>
 <body class="maintenance authChecking">
 <script>if(/^#\/?volunteer-apply([/?]|$)/.test(location.hash||""))document.body.classList.add("publicApply","vaPink");else{var _pm=(location.hash||"").match(/^#\/?(bloodbanks|verify)([/?]|$)/);if(_pm){document.body.classList.add("publicPage");document.body.dataset.publicRoute=_pm[1]}}</script>
 <header><div class="bar">
 <a class="brand" href="#/home">
-<span class="logo"><img src="logo.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF) লোগো / Chattogram Blood Foundation logo" width="46" height="46" decoding="async"></span>
+<span class="logo"><img src="logo.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF) লোগো / Chattogram Blood Foundation logo" width="56" height="56" decoding="async"></span>
 <span class="brandText"><span class="brandName" title="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF) — Chattogram Blood Foundation" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</span><span class="brandSub">CHATTOGRAM BLOOD FOUNDATION · CBF</span></span>
 </a>
 <div class="headBtns">
@@ -1871,7 +1972,7 @@ input[readonly].peLocked,select:disabled.peLocked{opacity:.85;background:var(--g
 <a href="#/team" data-route="team" data-i18n="navTeam">কমিটি</a>
 <a href="#/events" data-route="events" data-i18n="navEvents">কার্যক্রম</a>
 <a href="#/contact" data-route="contact" data-i18n="navContact">সহায়তা</a>
-<a href="#/admin" data-route="admin" class="adminNav" style="display:none" data-i18n="adminH">অ্যাডমিন</a>
+<a href="#/admin" data-route="admin" class="adminNav" style="display:none" data-i18n="adminH">অ্যাডমিন প্যানেল</a>
 <button id="rowArrow" type="button" aria-controls="rowMore" aria-expanded="false"><span data-i18n="navMore">আরও</span><span class="arr" aria-hidden="true">⌄</span></button>
 <div class="rowMore" id="rowMore">
 <a href="#/myrequests" data-route="myrequests" data-i18n="navMyRequests">আমার অনুরোধ</a>
@@ -1899,7 +2000,7 @@ input[readonly].peLocked,select:disabled.peLocked{opacity:.85;background:var(--g
 <a href="#/partners" data-route="partners" data-i18n="navPartners">সহযোগী সংগঠন</a>
 <a href="#/blog" data-route="blog" data-vis="showBlog" data-i18n="navBlog">ব্লগ</a>
 <a href="#/developer" data-route="developer" data-i18n="navDeveloper">ডেভেলপার</a>
-<a href="#/admin" data-route="admin" class="adminNav" style="display:none" data-i18n="adminH">অ্যাডমিন</a>
+<a href="#/admin" data-route="admin" class="adminNav" style="display:none" data-i18n="adminH">অ্যাডমিন প্যানেল</a>
 </nav>
 <div id="noticeBanner" class="noticeBanner highlight" hidden role="status" aria-live="polite"><div class="nbInner">
 <span class="nbIcon" id="nbIcon" aria-hidden="true">📢</span>
@@ -2456,14 +2557,14 @@ input[readonly].peLocked,select:disabled.peLocked{opacity:.85;background:var(--g
 <p class="row"><button type="button" class="btn sm" id="drSubmit" data-i18n="drSend">অনুরোধ পাঠান</button>
 <button type="button" class="btn ghost sm" id="drCancel" data-i18n="cancel">বাতিল</button></p>
 </div></div>
-<div id="enterSplash" role="status" aria-label="CBF"><div class="enterCard"><img src="logo.jpg" alt="CBF logo" width="72" height="72"><div class="gateSpinner" aria-hidden="true"></div><p id="enterMsg" class="msg" hidden></p><button type="button" class="btn sm" id="enterRetry" hidden>↻</button></div></div>
+<div id="enterSplash" role="status" aria-label="CBF"><div class="enterCard"><button type="button" class="loadCancel" id="enterCancel"><span class="x" aria-hidden="true">✕</span><span data-i18n="cancel">বাতিল</span></button><img src="logo.jpg" alt="CBF logo" width="72" height="72"><div class="gateSpinner" aria-hidden="true"><i></i></div><p id="enterMsg" class="msg" hidden></p><button type="button" class="btn sm" id="enterRetry" hidden>↻</button></div></div>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
 <button class="pillBtn gateLang" id="gateLangBtn" type="button">EN</button>
 <div class="gateCard">
 <img class="gateLogo" src="logo.jpg" alt="CBF logo" width="92" height="92">
 <h1 id="gateTitle" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 <p class="gateSlogan" data-i18n="slogan">রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ</p>
-<div id="gateCheckingPane" role="status" aria-label="CBF"><div class="gateSpinner" aria-hidden="true"></div></div>
+<div id="gateCheckingPane" role="status" aria-label="CBF"><button type="button" class="loadCancel" id="gateCancel"><span class="x" aria-hidden="true">✕</span><span data-i18n="cancel">বাতিল</span></button><div class="gateSpinner" aria-hidden="true"><i></i></div></div>
 <div id="gateLoginPane">
 <p class="msg" id="gateMsg" role="status"></p>
 <div class="gateSection">
@@ -2888,7 +2989,7 @@ matchT:"রক্তের গ্রুপ ম্যাচিং",condition:"শ
 dashT:"সদস্য তথ্যপ্যানেল",dashPhone:"নিবন্ধিত ফোন নম্বর",dashBtn:"আমার রেকর্ড দেখুন",dashHint:"নিজের ফোন নম্বর দিয়েই শুধু খুঁজুন। অন্যের নম্বর দিয়ে খোঁজা উচিত নয় — গোপনীয়তার প্রতি সম্মান রাখুন।",
 dashNeed:"ফোন নম্বর দিন।",dashSearching:"খোঁজা হচ্ছে…",dashNone:"এই নম্বরে কোনো প্রকাশ্য দাতা রেকর্ড পাওয়া যায়নি। নম্বর গোপন রাখা থাকলে বা যাচাই বাকি থাকলে রেকর্ড এখানে দেখাবে না — সংগঠনের সঙ্গে যোগাযোগ করুন।",
 dashStatus:"অবস্থা",dashReady:"🟢 রক্ত দিতে প্রস্তুত",dashResting:"🟡 বিশ্রামে আছেন",dashTotal:"মোট রেকর্ডকৃত রক্তদান",dashFail:"রেকর্ড আনা যায়নি। পরে আবার চেষ্টা করুন।",groupLbl:"গ্রুপ",
-adminH:"অ্যাডমিন",memberLogin:"সদস্য প্রবেশ",adminRole:"অ্যাডমিন",modRoleLbl:"ভূমিকা",welcomeBack:"স্বাগতম",logout:"লগআউট",footServices:"সেবা",footOrg:"সংগঠন",
+adminH:"অ্যাডমিন প্যানেল",memberLogin:"সদস্য প্রবেশ",adminRole:"অ্যাডমিন",modRoleLbl:"ভূমিকা",welcomeBack:"স্বাগতম",logout:"লগআউট",footServices:"সেবা",footOrg:"সংগঠন",
 superAdmin:"সুপার অ্যাডমিন",moderator:"মডারেটর",loginFail:"লগইন হয়নি",loading:"অনুগ্রহ করে অপেক্ষা করুন…",loadFail:"তথ্য আনা যায়নি। ইন্টারনেট বা ডেটাবেসের অনুমতি (Rules) যাচাই করুন।",
 tabDonors:"দাতা যাচাই",tabReqs:"আবেদন",tabTeam:"কমিটি",tabSet:"সেটিংস",tabMods:"মডারেটর",tabReport:"রিপোর্ট",tabEvents:"ইভেন্ট ও নোটিশ",tabComplaints:"প্রশ্ন/অভিযোগ",
 femaleHidden:"নারী — নম্বর প্রকাশ হবে না",phoneHidden:"নম্বর গোপন",phone:"ফোন",lastDonation:"শেষ রক্তদান",approve:"অনুমোদন করুন",reject:"বাতিল করুন",noPendingDonors:"যাচাইয়ের অপেক্ষায় কোনো দাতা নেই।",confirmReject:"বাতিল করবেন?",
@@ -2951,7 +3052,7 @@ matchT:"Blood Group Matching",condition:"Condition",canGive:"Can donate to",canT
 dashT:"Member Dashboard",dashPhone:"Registered Phone Number",dashBtn:"View My Record",dashHint:"Search only with your own phone number. Please respect privacy — do not search with someone else's number.",
 dashNeed:"Please enter a phone number.",dashSearching:"Searching…",dashNone:"No public donor record found for this number. If your number is hidden or verification is pending, it will not show here — please contact the organisation.",
 dashStatus:"Status",dashReady:"🟢 Ready to donate",dashResting:"🟡 Resting",dashTotal:"Total recorded donations",dashFail:"Could not load the record. Please try again later.",groupLbl:"Group",
-adminH:"Admin",memberLogin:"Member Login",adminRole:"Admin",modRoleLbl:"Role",welcomeBack:"Welcome",logout:"Logout",footServices:"Services",footOrg:"Organisation",
+adminH:"Admin Panel",memberLogin:"Member Login",adminRole:"Admin",modRoleLbl:"Role",welcomeBack:"Welcome",logout:"Logout",footServices:"Services",footOrg:"Organisation",
 superAdmin:"Super Admin",moderator:"Moderator",loginFail:"Login failed",loading:"Loading…",loadFail:"Could not load data. Please check your internet or database rules.",
 tabDonors:"Donor Verification",tabReqs:"Requests",tabTeam:"Committee",tabSet:"Settings",tabMods:"Moderators",tabReport:"Reports",tabEvents:"Events & Notice",tabComplaints:"Questions/Complaints",
 femaleHidden:"Female — number will not be published",phoneHidden:"Number hidden",phone:"Phone",lastDonation:"Last donation",approve:"Approve",reject:"Reject",noPendingDonors:"No donors awaiting verification.",confirmReject:"Reject this donor?",
@@ -3514,16 +3615,36 @@ function renderVisitorStats(){
  v.textContent=statsCache.visitors!==undefined?num(statsCache.visitors):t("counterLoading");
  o.textContent=statsCache.online!==undefined?num(statsCache.online):t("counterLoading");
 }
+/* 2.2027.61 online count correct: presence value is a heartbeat
+   timestamp (was boolean true with no time, so stale nodes from
+   crashed/old sessions stayed counted forever). Count ONLY fresh
+   heartbeats (<90s); legacy true / old timestamps are stale, excluded
+   from the count and deleted by staff (RTDB rules allow staff stale
+   delete). Recount every 30s so users expire even with no snapshot. */
+let _onlineRaw=null,_onlineCleanAt=0,_onlineTick=null;
+function countOnlineFresh(){
+ if(!_onlineRaw)return;
+ const now=Date.now(),stale=[];
+ let n=0;
+ for(const k in _onlineRaw){const v=_onlineRaw[k];
+  if(typeof v==="number"&&v>now-90000&&v<now+300000)n++;else stale.push(k)}
+ statsCache.online=n;renderVisitorStats();
+ if(stale.length&&role&&presenceMod&&presenceDb&&now-_onlineCleanAt>60000){
+  _onlineCleanAt=now;
+  stale.slice(0,100).forEach(k=>{try{presenceMod.remove(presenceMod.ref(presenceDb,"onlineUsers/"+k)).catch(()=>{})}catch(e){}})}
+}
 function startCounterListeners(){
  if(!role||!presenceMod||!presenceDb||counterUnsubs.length)return;
  const m=presenceMod,rtdb=presenceDb;
  counterUnsubs.push(
-  m.onValue(m.ref(rtdb,"onlineUsers"),snap=>{statsCache.online=snap.size||0;renderVisitorStats()},()=>{statsCache.online=t("counterFail");renderVisitorStats()}),
+  m.onValue(m.ref(rtdb,"onlineUsers"),snap=>{_onlineRaw=snap.val()||{};countOnlineFresh()},()=>{statsCache.online=t("counterFail");renderVisitorStats()}),
   m.onValue(m.ref(rtdb,"visits/total"),snap=>{statsCache.visitors=snap.val()||0;renderVisitorStats()},()=>{statsCache.visitors=t("counterFail");renderVisitorStats()})
  );
+ clearInterval(_onlineTick);_onlineTick=setInterval(countOnlineFresh,30000);
 }
 function stopCounterListeners(){
  counterUnsubs.forEach(u=>{try{u()}catch(e){}});counterUnsubs=[];
+ clearInterval(_onlineTick);_onlineTick=null;_onlineRaw=null;
  delete statsCache.visitors;delete statsCache.online;renderVisitorStats();
 }
 function renderStats(animate=true){
@@ -3554,22 +3675,42 @@ async function loadStats(){
  statsCache.donors=donors;statsCache.donations=donations;renderStats(true);
  if(window.requestIdleCallback)requestIdleCallback(()=>initPresence(),{timeout:4000});else setTimeout(initPresence,2500);
 }
-let presenceStarted=false;
+let presenceUid=null,presenceTimer=null;
+async function stopPresence(){
+ clearInterval(presenceTimer);presenceTimer=null;
+ const uid=presenceUid;presenceUid=null;
+ if(uid&&presenceMod&&presenceDb){
+  try{await presenceMod.onDisconnect(presenceMod.ref(presenceDb,"onlineUsers/"+uid)).cancel()}catch(e){}
+  try{await presenceMod.remove(presenceMod.ref(presenceDb,"onlineUsers/"+uid))}catch(e){}}
+}
 async function initPresence(){
- if(presenceStarted||!firebaseConfig.databaseURL)return;presenceStarted=true;
+ if(!firebaseConfig.databaseURL||!currentUser)return;
+ if(presenceUid===currentUser.uid)return; /* already heartbeating */
  try{
   const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
   const rtdb=m.getDatabase(app);presenceMod=m;presenceDb=rtdb;
+  if(!currentUser)return;
+  if(presenceUid&&presenceUid!==currentUser.uid)await stopPresence();
   /* 22.8.5: presence node is own auth uid only (RTDB rules enforce);
-     logged-out gate visitors are not counted and cannot write. */
-  if(!currentUser){presenceStarted=false;return}
-  const me=m.ref(rtdb,"onlineUsers/"+currentUser.uid);m.onDisconnect(me).remove();await m.set(me,true);
-  const today=new Date().toISOString().slice(0,10);
-  if(localStorage.getItem("cbf-visit")!==today){localStorage.setItem("cbf-visit",today);
-   await m.runTransaction(m.ref(rtdb,"visits/total"),v=>(v||0)+1);
-   await m.runTransaction(m.ref(rtdb,"visits/daily/"+today),v=>(v||0)+1)}
+     logged-out gate visitors are not counted and cannot write.
+     2.2027.61: value = heartbeat timestamp, refreshed every 25s and
+     on tab-visible; onDisconnect + logout + pagehide remove it. */
+  const uid=currentUser.uid,me=m.ref(rtdb,"onlineUsers/"+uid);
+  presenceUid=uid;
+  const beat=()=>{if(presenceUid===uid)m.set(me,Date.now()).catch(()=>{})};
+  try{m.onDisconnect(me).remove();await m.set(me,Date.now())}catch(e){}
+  clearInterval(presenceTimer);presenceTimer=setInterval(beat,25000);
+  if(!window.__cbfPresenceHooks){window.__cbfPresenceHooks=true;
+   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&presenceUid&&presenceMod&&presenceDb)presenceMod.set(presenceMod.ref(presenceDb,"onlineUsers/"+presenceUid),Date.now()).catch(()=>{})});
+   addEventListener("pagehide",()=>{if(presenceUid&&presenceMod&&presenceDb)presenceMod.remove(presenceMod.ref(presenceDb,"onlineUsers/"+presenceUid)).catch(()=>{})})}
+  try{
+   const today=new Date().toISOString().slice(0,10);
+   if(localStorage.getItem("cbf-visit")!==today){localStorage.setItem("cbf-visit",today);
+    await m.runTransaction(m.ref(rtdb,"visits/total"),v=>(v||0)+1);
+    await m.runTransaction(m.ref(rtdb,"visits/daily/"+today),v=>(v||0)+1)}
+  }catch(e){}
   startCounterListeners(); /* no-op unless staff; auth handler starts it after login */
- }catch(e){presenceStarted=false}
+ }catch(e){}
 }
 
 /* ================= Verified badges ================= */
@@ -5170,7 +5311,7 @@ function renderLeaders(){
  const box=$("aboutLeaders");if(!box)return;
  const list=teamDisplayList(typeof allTeam!=="undefined"?allTeam:[]); /* v93: ALL committee in leadership, not only top 4 */
  box.innerHTML=list.map(m=>`<div class="card hover" style="text-align:center">
-  ${m.photo?`<img class="avatar" style="width:96px;height:120px;margin:0 auto" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:""}
+  ${m.photo?`<img class="avatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:""}
   <h3 style="margin:10px 0 2px">${esc(loc(m,"name"))}</h3>
   <p class="muted" style="margin:0">${esc(loc(m,"role"))}</p><div class="bbActions" style="justify-content:center"><a class="btn ghost sm" href="#/profile/${esc(encodeURIComponent(m.id))}">👤 ${t("profView")}</a></div></div>`).join("");
 }
@@ -6292,7 +6433,7 @@ async function forgotPassword(emailArg){
 }
 const _fpBtn=$("forgotPwBtn");if(_fpBtn)_fpBtn.onclick=()=>forgotPassword();
 const _gfBtn=$("gateForgotBtn");if(_gfBtn)_gfBtn.onclick=()=>{openLogin();loginTab("password");setTimeout(()=>$("pwEmail").focus(),80)};
-const doLogout=async()=>{authGateState="checking";ownProfile=null;clearOwnProfileCache();try{localStorage.removeItem("cbf-bc")}catch(e){}if(typeof _bcPhotoData!=="undefined")_bcPhotoData="";currentUser=null;role=null;isSuper=false;document.body.classList.remove("committeeMember");applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();try{stopReqLive()}catch(e){}adminCurrentTab="donors";try{if(typeof _mrUnsub!=="undefined"&&_mrUnsub){_mrUnsub();_mrUnsub=null}}catch(e){}otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
+const doLogout=async()=>{authGateState="checking";ownProfile=null;clearOwnProfileCache();try{localStorage.removeItem("cbf-bc")}catch(e){}if(typeof _bcPhotoData!=="undefined")_bcPhotoData="";currentUser=null;role=null;isSuper=false;document.body.classList.remove("committeeMember");applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();try{await stopPresence()}catch(e){}try{stopReqLive()}catch(e){}adminCurrentTab="donors";try{if(typeof _mrUnsub!=="undefined"&&_mrUnsub){_mrUnsub();_mrUnsub=null}}catch(e){}otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
 $("logoutBtn").onclick=doLogout;$("headLogoutBtn").onclick=doLogout;$("mobileLogoutBtn").onclick=doLogout;
 let authSeq=0;
 async function resolveStaffRole(u){
@@ -6381,6 +6522,17 @@ let _enterMsgLast="";function enterMsgSet(m,retry){if(m&&m===_enterMsgLast&&!ret
  if(e){e.textContent=m||"";e.hidden=!m}
  if(b){b.hidden=!retry;b.textContent="↻ "+(lang==="en"?"Try again":"আবার চেষ্টা করুন");
   b.onclick=()=>{enterMsgSet("",false);if(currentUser)checkProfileGate(currentUser)}}}
+/* 2.2027.61 cancel (top button): stop the loading wait at once.
+   Pending profile check is invalidated (seq++), retry timer cleared;
+   logged-in user goes straight home with cached/fallback profile,
+   otherwise back to the login gate. Nothing keeps spinning. */
+function cancelLoading(){
+ profileCheckSeq++;clearTimeout(_profileRetryTimer);_profileRetryN=0;enterMsgSet("",false);
+ if(currentUser&&enterHomeFallback(currentUser))return;
+ setAuthGate("gate");
+}
+const _ec=$("enterCancel");if(_ec)_ec.onclick=cancelLoading;
+const _gc=$("gateCancel");if(_gc)_gc.onclick=()=>{if(authGateState==="checking")setAuthGate("gate")};
 /* 22.8.45: fallback profile + non-blocking entry. A logged-in user
    ALWAYS reaches home; the real profile replaces the fallback when
    the background lookup succeeds. No overlay, no retry button. */
@@ -6712,7 +6864,7 @@ onAuthStateChanged(auth,async u=>{
  const _phoneBanP=(u&&u.phoneNumber&&!u.email)
    ?authTimeout(isBanned("phone",normPhone(u.phoneNumber)),1800,false):Promise.resolve(false);
  const _settingsP=u?authTimeout(loadSettings(),2000,null):Promise.resolve(null);
- if(!u)stopReqLive();
+ if(!u){stopReqLive();stopPresence()}
  const [_banned,_phoneBanned,_role]=await Promise.all([_banP,_phoneBanP,_staffP]);
  if(seq!==authSeq)return;
  if(_banned&&!_role){justLoggedIn=false;currentUser=null;role=null;isSuper=false;clearOwnProfileCache();try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
@@ -7893,10 +8045,10 @@ function _snowStart(){ /* 22.8.43 idle-deferred */
   document.body.appendChild(cv);
   var ctx=cv.getContext("2d");if(!ctx)return;
   var W=0,H=0,flakes=[],raf=0,last=0;
-  function count(){var n=Math.round(innerWidth/8);n=Math.max(70,Math.min(170,n));if(innerWidth<640)n=Math.max(80,Math.min(100,n));return lite?Math.min(60,n):n} /* 22.8.56 dense but soft */
-  function make(init){var r=.8+Math.random()*2.4;return{x:Math.random()*W,y:init?Math.random()*H:-6,r:r,
-    s:.25+Math.random()*.65,ph:Math.random()*6.283,sw:.15+Math.random()*.45,
-    a:.16+Math.random()*.3-(r>2.4?.06:0)}} /* 22.8.56 small, low alpha, depth */
+  function count(){var n=Math.round(innerWidth/11);n=Math.max(70,Math.min(115,n));if(innerWidth<640)n=Math.max(55,Math.min(75,n));return lite?Math.min(45,n):n} /* 2.2027.62 light + visible: fewer flakes, not dense */
+  function make(init){var r=.9+Math.random()*2.7,d=r/3.6;return{x:Math.random()*W,y:init?Math.random()*H:-8,r:r,
+    s:.3+d*.75+Math.random()*.25,ph:Math.random()*6.283,sw:.15+Math.random()*.5,
+    a:.30+d*.38}} /* 2.2027.62 depth, softer alpha: light snowfall, still visible */
   function resize(){var sc=innerWidth<640?.7:.85;W=cv.width=Math.round(innerWidth*sc);H=cv.height=Math.round(innerHeight*sc);cv.style.width="100%";cv.style.height="100%";
     var n=count();while(flakes.length<n)flakes.push(make(true));flakes.length=n}
   function frame(ts){
@@ -7908,11 +8060,14 @@ function _snowStart(){ /* 22.8.43 idle-deferred */
       f.y+=f.s;f.ph+=.012;f.x+=Math.sin(f.ph)*f.sw*.35;
       if(f.y>H+6){flakes[i]=make(false);continue}
       if(f.x<-6)f.x=W+6;else if(f.x>W+6)f.x=-6;
-      /* 22.8.56 realistic soft round flake: no star arms, no bright
-         centre, no ring; muted colour so it sits in the background */
-      var col=dark?("rgba(255,255,255,"+f.a+")"):(pink?("rgba(190,95,120,"+f.a+")"):("rgba(125,155,195,"+f.a+")"));
+      /* 2.2027.61 realistic soft flake, VISIBLE on light pages:
+         white core + soft halo + faint blue/rose outline (white alone
+         vanished on white/pink cards). No star arms, no hard ring. */
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r*1.9,0,6.283);
+      ctx.fillStyle="rgba(255,255,255,"+(f.a*.16)+")";ctx.fill();
       ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);
-      ctx.fillStyle=col;ctx.fill()
+      ctx.fillStyle="rgba(255,255,255,"+f.a+")";ctx.fill();
+      if(!dark){ctx.lineWidth=.7;ctx.strokeStyle=pink?("rgba(190,95,120,"+(f.a*.55)+")"):("rgba(110,150,200,"+(f.a*.6)+")");ctx.stroke()}
     }
   }
   resize();
