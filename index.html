@@ -1266,6 +1266,19 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 .gateForm .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .gatePending{display:inline-block;background:#fff3cd;color:#7a5200;border:1px solid #f0c94a;border-radius:999px;padding:4px 12px;font-weight:800}
 @media(max-width:560px){.gateCard{padding:24px 16px}}
+/* Version 22.8.3 subtle help/complaint button: small, not highlighted/tall */
+.helpMiniWrap{position:relative;display:inline-block;text-align:center}
+.helpMiniBtn{background:transparent;border:1px solid var(--line,#d8d8d8);color:var(--muted,#666);border-radius:999px;padding:5px 13px;font-size:.85rem;font-weight:600;cursor:pointer;line-height:1.35;opacity:.85}
+.helpMiniBtn:hover{opacity:1}
+.gateCard .helpMiniBtn{color:#777}
+.helpMiniPanel{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);min-width:198px;background:var(--card,#fff);color:var(--text,#1b1b1b);border:1px solid var(--line,#e3e3e3);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.22);padding:6px;z-index:60;text-align:left}
+.helpMiniPanel[hidden]{display:none}
+.helpMiniOpt{display:block;width:100%;box-sizing:border-box;background:none;border:0;color:inherit;text-decoration:none;text-align:left;padding:8px 10px;border-radius:9px;font-size:.92rem;font-weight:600;cursor:pointer}
+.helpMiniOpt:hover{background:rgba(216,31,54,.08)}
+.homeHelpMini{text-align:center;margin:20px 0 4px}
+.helpPageMini{text-align:center;margin:2px 0 14px}
+.gateHelpMini{margin-top:16px}
+#fbModal{z-index:420!important}
 </style>
 </head>
 <body class="maintenance authChecking">
@@ -1341,6 +1354,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 </div>
 <div class="homeUrgentHead"><h2 class="secTitle" data-i18n="liveReqTitle">চলমান জরুরি আবেদন</h2></div>
 <div id="homeReqList" class="grid homeReqGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+<div class="homeHelpMini"><span class="helpMiniWrap"><button class="helpMiniBtn" type="button" aria-haspopup="true" aria-expanded="false">🆘 <span data-i18n="helpMiniBtn">সাহায্য / অভিযোগ</span> ▾</button><span class="helpMiniPanel" hidden role="menu"><button class="helpMiniOpt" type="button" data-help-act="complaint" role="menuitem">✉️ <span data-i18n="helpOptComplaint">অভিযোগ করুন</span></button><button class="helpMiniOpt" type="button" data-help-act="feedback" role="menuitem">💬 <span data-i18n="helpOptFeedback">মতামত / feedback জানান</span></button><a class="helpMiniOpt" data-help-act="contact" role="menuitem" href="#/contact">📞 <span data-i18n="helpOptContact">সাহায্য / যোগাযোগ</span></a></span></span></div>
 </div></section>
 
 <!-- ============ MY PROFILE: own identity only (v82) ============ -->
@@ -1572,6 +1586,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 <div class="pageHead"><span class="kicker" data-i18n="navContact">সাহায্য</span>
 <h2 data-i18n="contactH">সাহায্য</h2>
 <p class="sub" data-i18n="contactSub">হেল্পলাইন, অ্যাম্বুলেন্স, ব্লাড ব্যাংক ও অভিযোগ</p></div>
+<div class="helpPageMini"><span class="helpMiniWrap"><button class="helpMiniBtn" type="button" aria-haspopup="true" aria-expanded="false">🆘 <span data-i18n="helpMiniBtn">সাহায্য / অভিযোগ</span> ▾</button><span class="helpMiniPanel" hidden role="menu"><button class="helpMiniOpt" type="button" data-help-act="complaint" role="menuitem">✉️ <span data-i18n="helpOptComplaint">অভিযোগ করুন</span></button><button class="helpMiniOpt" type="button" data-help-act="feedback" role="menuitem">💬 <span data-i18n="helpOptFeedback">মতামত / feedback জানান</span></button><a class="helpMiniOpt" data-help-act="contact" role="menuitem" href="#/contact">📞 <span data-i18n="helpOptContact">সাহায্য / যোগাযোগ</span></a></span></span></div>
 <div class="contactCards" id="contactCards"></div>
 <h3 class="secTitle">🆘 <span data-i18n="helpDeskT">হেল্প ডেস্ক</span></h3>
 <p class="secSub" data-i18n="helpDeskSub">সাহায্যের জন্য সরাসরি দায়িত্বপ্রাপ্তদের কল বা WhatsApp করুন</p>
@@ -1822,6 +1837,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 <button class="btn ghost" id="gateEmailBtn" type="button">✉️ <span data-i18n="gateEmailOtp">ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)</span></button>
 </div>
 <p class="muted small" data-i18n="warning">রক্তের জন্য কাউকে টাকা দেবেন না। রক্ত কেনাবেচা অপরাধ।</p>
+<div class="gateHelpMini"><span class="helpMiniWrap"><button class="helpMiniBtn" type="button" aria-haspopup="true" aria-expanded="false">🆘 <span data-i18n="helpMiniBtn">সাহায্য / অভিযোগ</span> ▾</button><span class="helpMiniPanel" hidden role="menu"><button class="helpMiniOpt" type="button" data-help-act="complaint" role="menuitem">✉️ <span data-i18n="helpOptComplaint">অভিযোগ করুন</span></button><button class="helpMiniOpt" type="button" data-help-act="feedback" role="menuitem">💬 <span data-i18n="helpOptFeedback">মতামত / feedback জানান</span></button><a class="helpMiniOpt" data-help-act="contact" role="menuitem" href="#/contact">📞 <span data-i18n="helpOptContact">সাহায্য / যোগাযোগ</span></a></span></span></div>
 </div>
 <div id="gateRegisterPane" hidden>
 <h2 data-i18n="gateRegH">আপনার প্রোফাইল তৈরি করুন</h2>
@@ -1947,6 +1963,8 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 <p class="sub" data-i18n="fbSub">ওয়েবসাইটে কোনো সমস্যা বা বাগ দেখলে, অথবা কোনো পরামর্শ থাকলে এখানে জানান — সরাসরি CBF টিমের কাছে যাবে।</p>
 <div class="field"><label for="fbCat" data-i18n="fbCat">ধরন</label>
 <select id="fbCat">
+<option value="complaint" data-i18n="fbCatComplaint">অভিযোগ</option>
+<option value="feedback" data-i18n="fbCatFeedback">মতামত / Feedback</option>
 <option value="bug" data-i18n="fbCatBug">ওয়েবসাইট সমস্যা / বাগ</option>
 <option value="suggestion" data-i18n="fbCatSug">পরামর্শ</option>
 <option value="other" data-i18n="fbCatOther">অন্যান্য</option>
@@ -2427,6 +2445,8 @@ Object.assign(T.en,{homeMonthlyT:"Monthly Summary",homeReqTotal:"Total blood req
 Object.assign(T.bn,{pcLayout:"কার্ডের ধরন বেছে নিন",pcLayoutId:"🪪 আইডি স্টাইল",pcLayoutPremium:"✨ প্রিমিয়াম শেয়ার",bcPromoNote:"প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।",bcPromoCard:"প্রচার কার্ড · অফিসিয়াল সদস্য কার্ড নয়",phoneIdxBackfill:"পুরনো সদস্যদের phoneIndex তৈরি করুন",phoneIdxDone:"{n} জনের phoneIndex তৈরি হয়েছে।",phoneIdxNone:"সব সদস্যের phoneIndex আগেই আছে।",repOther:"অন্যান্য / হিসাব বাকি"});
 Object.assign(T.en,{pcLayout:"Choose card style",pcLayoutId:"🪪 ID Style",pcLayoutPremium:"✨ Premium Share",bcPromoNote:"Promotional card — this is NOT an official verified member card. The official card is available from your profile only after verification and approval.",bcPromoCard:"Promotional card · Not an official member card",phoneIdxBackfill:"Create phoneIndex for existing members",phoneIdxDone:"phoneIndex created for {n} member(s).",phoneIdxNone:"All members already have a phoneIndex.",repOther:"Other / unaccounted"});
 Object.assign(T.bn,{gateSub:"ওয়েবসাইটে ঢুকতে প্রথমে লগইন করুন। লগইনের পর আপনার প্রোফাইল ও অনন্য আইডি তৈরি হবে।",gateEmailOtp:"ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)",gateRegH:"আপনার প্রোফাইল তৈরি করুন",gateRegSub:"তথ্যগুলো দিন ও সম্মতি দিন — প্রোফাইল ও অনন্য ভলান্টিয়ার আইডি অটো তৈরি হয়ে যাবে।",gateCreate:"প্রোফাইল ও আইডি তৈরি করুন",gateChecking:"লগইন যাচাই হচ্ছে…",gateNeedGoogle:"নতুন প্রোফাইল ও আইডি তৈরি করতে Google দিয়ে লগইন করুন।",gateCreated:"✅ প্রোফাইল তৈরি হয়েছে। আপনার আইডি: {id}",gatePending:"যাচাই বাকি — স্টাফ অনুমোদনের পর তালিকায় দেখা যাবে",gateNeedAll:"নাম, ফোন, রক্তের গ্রুপ, লিঙ্গ ও বিভাগ/জেলা/উপজেলা দিন।",gateFail:"প্রোফাইল তৈরি করা যায়নি। আবার চেষ্টা করুন।"});
+Object.assign(T.bn,{helpMiniBtn:"সাহায্য / অভিযোগ",helpOptComplaint:"অভিযোগ করুন",helpOptFeedback:"মতামত / feedback জানান",helpOptContact:"সাহায্য / যোগাযোগ",fbCatComplaint:"অভিযোগ",fbCatFeedback:"মতামত / Feedback",gateFallback:"⚠️ সার্ভারের অনুমতি (rules) এখনো চালু না হওয়ায় প্রোফাইল সরাসরি তৈরি করা যায়নি। আপনার তথ্য Google Sheet-এ সংরক্ষণ করা হয়েছে, হারাবে না। যাচাইয়ের পর আপনার আইডি দেওয়া হবে।",gateFallbackShort:"আপনার তথ্য সংরক্ষিত আছে — যাচাইয়ের পর আইডি দেওয়া হবে।"});
+Object.assign(T.en,{helpMiniBtn:"Help / Complaint",helpOptComplaint:"Make a complaint",helpOptFeedback:"Send feedback",helpOptContact:"Help / Contact",fbCatComplaint:"Complaint",fbCatFeedback:"Feedback",gateFallback:"⚠️ Your profile could not be created directly because the server permission (rules) is not active yet. Your details have been saved to Google Sheet and will not be lost. Your ID will be given after verification.",gateFallbackShort:"Your details are saved — your ID will be given after verification."});
 Object.assign(T.en,{gateSub:"Please log in first to enter the website. After login your profile and unique ID will be created.",gateEmailOtp:"Log in with Email OTP (existing members)",gateRegH:"Create your profile",gateRegSub:"Fill in your details and give consent — your profile and unique volunteer ID will be created automatically.",gateCreate:"Create profile & ID",gateChecking:"Checking login…",gateNeedGoogle:"Please log in with Google to create a new profile and ID.",gateCreated:"✅ Profile created. Your ID: {id}",gatePending:"Pending verification — you will appear in the list after staff approval",gateNeedAll:"Please give name, phone, blood group, gender and division/district/upazila.",gateFail:"Could not create profile. Please try again."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
@@ -4507,7 +4527,23 @@ function renderBlog(){
 
 /* ================= Feedback / bug report ================= */
 let _fbOpenedAt=0;
-function openFeedback(){$("fbModal").hidden=false;_fbOpenedAt=Date.now();$("fbMsgStatus").textContent="";requestAnimationFrame(()=>renderCaptcha("fb"));$("fbCat").focus()}
+function openFeedback(cat){$("fbModal").hidden=false;_fbOpenedAt=Date.now();$("fbMsgStatus").textContent="";if(cat)$("fbCat").value=cat;requestAnimationFrame(()=>renderCaptcha("fb"));$("fbCat").focus()}
+/* Version 22.8.3: subtle help button (gate/home/Help) -> small options panel */
+function closeHelpPanels(except){document.querySelectorAll(".helpMiniPanel").forEach(pn=>{if(pn!==except){pn.hidden=true;const b=pn.parentElement.querySelector(".helpMiniBtn");if(b)b.setAttribute("aria-expanded","false")}})}
+document.querySelectorAll(".helpMiniWrap").forEach(w=>{
+ const btn=w.querySelector(".helpMiniBtn"),panel=w.querySelector(".helpMiniPanel");
+ btn.onclick=e=>{e.stopPropagation();const open=panel.hidden;closeHelpPanels(panel);panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));
+  const ca=panel.querySelector('[data-help-act="contact"]');
+  if(ca){if(authGateState==="in"){ca.href="#/contact"}else{const hot=(typeof S!=="undefined"&&(S.hotline||S.whatsapp))||DEFAULT_CONTACT_PHONE;ca.href="tel:"+String(hot).replace(/[^\d+]/g,"")}}};
+ panel.addEventListener("click",e=>e.stopPropagation());
+ panel.querySelectorAll("[data-help-act]").forEach(o=>{o.onclick=()=>{
+  const act=o.dataset.helpAct;panel.hidden=true;btn.setAttribute("aria-expanded","false");
+  if(act==="complaint"||act==="feedback"){openFeedback(act)}
+  else if(authGateState==="in"){location.hash="#/contact";route()}
+ };});
+});
+document.addEventListener("click",()=>closeHelpPanels());
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHelpPanels()});
 function closeFeedback(){$("fbModal").hidden=true}
 $("footFeedback").onclick=e=>{e.preventDefault();openFeedback()};
 $("fbClose").onclick=closeFeedback;
@@ -4523,7 +4559,7 @@ $("fbSubmit").onclick=async()=>{
  if(!rateOk("fb")){st.textContent=t("tooMany");toast(t("tooMany"),true);return}
  if(await ipBanned()){st.textContent=t("banBlocked");toast(t("banBlocked"),true);return}
  $("fbSubmit").disabled=true;
- try{await addDoc(collection(db,"complaints"),{type:"feedback",category:val("fbCat"),name:val("fbName"),phone:contact,message:val("fbMsg"),page:location.hash||"#/home",resolved:false,createdAt:serverTimestamp()});
+ try{await addDoc(collection(db,"complaints"),{type:val("fbCat")==="complaint"?"complaint":"feedback",category:val("fbCat"),name:val("fbName"),phone:contact,message:val("fbMsg"),page:location.hash||"#/home",resolved:false,createdAt:serverTimestamp()});
  sheetBackup("Complaints",[val("fbName"),contact,"["+val("fbCat")+"] "+val("fbMsg")]);
  st.textContent=t("fbDone");toast(t("fbDone"));$("fbMsg").value="";setTimeout(closeFeedback,1400)}
  catch(e){st.textContent=t("msgFail");toast(t("msgFail"),true)}
@@ -4850,6 +4886,8 @@ async function checkProfileGate(u){
  const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
  if(!google||!u.email){ownProfile=null;setAuthGate("gate");
   const gm=$("gateMsg");if(gm)gm.textContent=t("gateNeedGoogle");toast(t("gateNeedGoogle"),true);return}
+ try{const fb=JSON.parse(localStorage.getItem("cbf-fallback-profile")||"null");
+  if(fb&&u.email&&fb.email===u.email.toLowerCase()){ownProfile=fb;setAuthGate("in");toast(t("gateFallbackShort"));return}}catch(e){}
  ownProfile=null;
  const gn=$("gName");if(gn&&!gn.value)gn.value=u.displayName||"";
  setAuthGate("register");
@@ -4902,8 +4940,21 @@ $("gSubmit").onclick=async()=>{
   toast(t("gateCreated",{id:num(vid)}));
   setAuthGate("in");location.hash="#/me";route();
  }catch(e){const dup=e&&String(e.message||"").includes("dup-phone");
-  msg.textContent=dup?t("dupPhone"):t("gateFail");toast(dup?t("dupPhone"):t("gateFail"),true);
-  console.error("Auto profile create failed",e)}
+  console.error("Auto profile create failed",e);
+  if(dup){msg.textContent=t("dupPhone");toast(t("dupPhone"),true)}
+  else{/* Version 22.8.3 fallback: rules not yet published / transaction denied.
+     Save full registration to Google Sheet so data is never lost, tell the
+     user clearly, let them in with pending-fallback profile; staff creates
+     the verified profile + ID from the Sheet (found by email on next login). */
+   const em=u.email.toLowerCase(),phone2=normPhone(val("gPhone"));
+   sheetBackup("Donors",[val("gName"),phone2,em,normGroup(val("gGroup")),val("gGender"),val("gDistrict"),val("gUpazila"),"","pending-fallback",val("gDivision"),val("gArea"),val("gLast"),$("gHide").checked?"hide-phone":"show-phone",u.uid]);
+   ownProfile={id:u.uid,name:val("gName"),group:normGroup(val("gGroup")),gender:val("gGender"),hide:$("gHide").checked,
+    division:val("gDivision"),district:val("gDistrict"),upazila:val("gUpazila"),area:val("gArea"),
+    last:val("gLast"),verified:false,status:"pending-fallback",email:em,uid:u.uid,volunteerId:""};
+   try{localStorage.setItem("cbf-fallback-profile",JSON.stringify(ownProfile))}catch(_){}
+   msg.textContent=t("gateFallback");toast(t("gateFallback"),true);
+   setTimeout(()=>{setAuthGate("in");location.hash="#/me";route()},2600);
+  }}
  btn.disabled=false;
 };
 onAuthStateChanged(auth,async u=>{
@@ -5555,7 +5606,7 @@ async function adminTab(k){
   }catch(e){}
   const list=sn.docs.map(d=>({id:d.id,...d.data()}))
    .sort((a,b)=>((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
-  const catLbl={bug:"fbCatBug",suggestion:"fbCatSug",other:"fbCatOther",blood:"subBlood",membership:"subMember",complaint:"subComplaint"};
+  const catLbl={bug:"fbCatBug",suggestion:"fbCatSug",other:"fbCatOther",blood:"subBlood",membership:"subMember",complaint:"subComplaint",feedback:"fbCatFeedback"};
   body(repHtml+(list.length?list.map(c=>`<div class="card" style="margin-bottom:12px">
    <b>${esc(c.name||t("anonymous"))}</b> <span class="muted small">${esc(num(c.phone||""))}</span>
    ${c.type==="feedback"?`<span class="badge red">🐞 ${t("fbBadgeFeedback")}</span>`:""}${c.category?` <span class="badge amber">${t(catLbl[c.category]||"fbCatOther")}</span>`:""}${c.page?` <span class="muted small">${esc(c.page)}</span>`:""}
