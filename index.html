@@ -1156,6 +1156,8 @@ header{backdrop-filter:none;-webkit-backdrop-filter:none}
 .homeReqCard{padding:16px 18px}.homeReqCard .hrLine{margin:6px 0;line-height:1.45}
 .dGroup{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:5px 12px;border-radius:999px;background:linear-gradient(180deg,#e82c46,#a80f26);color:#fff;font-weight:900;font-size:1.05rem;box-shadow:0 6px 16px rgba(200,16,46,.30)}
 .profBloodBadge{font-size:1rem}
+.bloodNone{background:linear-gradient(180deg,#8a8f98,#5c6169)!important;box-shadow:none;font-size:.82rem!important;min-width:0}
+.teamBlood{margin:6px 0 2px}
 .donorCard .dMeta{font-size:1rem;font-weight:600}
 .dActions .btn{min-height:42px}
 .avatar,.dAvatar,.teamTop .avatar,.profileCard .avatar{object-fit:contain!important;object-position:center top!important}
@@ -2014,6 +2016,11 @@ async function logLoginToSheet(email,method){
 const GROUPS=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
 const COMPAT={"O-":GROUPS,"O+":["O+","A+","B+","AB+"],"A-":["A-","A+","AB-","AB+"],"A+":["A+","AB+"],"B-":["B-","B+","AB-","AB+"],"B+":["B+","AB+"],"AB-":["AB-","AB+"],"AB+":["AB+"]};
 const normGroup=v=>{const x=enDigits(String(v||"")).trim().toUpperCase().replace(/POSITIVE/g,"+").replace(/NEGATIVE/g,"-").replace(/এবি/g,"AB").replace(/ও/g,"O").replace(/এ/g,"A").replace(/বি/g,"B").replace(/পজিটিভ/g,"+").replace(/নেগেটিভ/g,"-").replace(/[\s_]/g,"");return GROUPS.includes(x)?x:""};
+/* v119: every profile (committee included) always shows blood group;
+   unknown group shows placeholder, never invented. */
+const bloodBadgeHtml=g=>{const ng=normGroup(g);return ng?`<span class="dGroup profBloodBadge">🩸 ${esc(ng)}</span>`:`<span class="dGroup profBloodBadge bloodNone">🩸 ${t("profBlood")}: ${t("profBloodNone")}</span>`};
+const bloodRowVal=g=>{const ng=normGroup(g);return ng?`<span class="dGroup profBloodBadge">🩸 ${esc(ng)}</span>`:`<span class="muted">${t("profBloodNone")}</span>`};
+const bloodCardBadge=g=>{const ng=normGroup(g);return ng?`<span class="dGroup">${esc(ng)}</span>`:`<span class="dGroup bloodNone" title="${t("profBlood")}">🩸 ${t("profBloodNone")}</span>`};
 const enDigits=s=>String(s||"").replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
 const siteLink=hash=>location.origin+location.pathname+hash;
 async function shareText(text,hash){
@@ -2191,8 +2198,8 @@ Object.assign(T.bn,{mdTitle:"ম্যানুয়ালি দাতা য�
 Object.assign(T.en,{mdTitle:"Add Donor Manually",mdSub:"Add a donor directly without an application and give a verified badge.",mdDistrict:"District",mdUpazila:"Upazila / Thana",mdArea:"Area",mdVerified:"Add as verified",mdAdd:"Add Donor",mdNeed:"Please enter a name and valid phone number.",mdDone:"✅ Donor added.",mdFail:"Could not add, please try again.",csvTitle:"Import Donors from CSV",csvSub:"Columns: name, phone, group, gender, division, district, upazila, area, badge (red/blue/committee/none). Everyone is imported as verified.",csvSample:"Download Sample CSV",csvImport:"Import",csvPreview:"{n} donor(s) found ({ok} valid, {bad} invalid).",csvNoFile:"Please choose a CSV file first.",csvDone:"✅ Import finished: {ok} succeeded, {bad} failed.",csvWorking:"Importing… {n}/{total}",pendingTitle:"Applications Awaiting Verification"});
 Object.assign(T.bn,{approvedId:"অনুমোদিত হয়েছে — ভলান্টিয়ার আইডি: {id}",vidBackfill:"🪪 পুরনো অনুমোদিত সদস্যদের অটো আইডি দিন",vidBackfillDone:"{n} জন সদস্যের ভলান্টিয়ার আইডি তৈরি হয়েছে।",vidBackfillNone:"সব অনুমোদিত সদস্যের আইডি আগেই আছে।",mVolId:"ভলান্টিয়ার আইডি (প্রাইভেট — শুধু অ্যাডমিন/মডারেটর দেখবেন)",volIdLbl:"ভলান্টিয়ার আইডি"});
 Object.assign(T.en,{approvedId:"Approved — Volunteer ID: {id}",vidBackfill:"🪪 Auto-assign IDs to existing approved members",vidBackfillDone:"Volunteer IDs created for {n} member(s).",vidBackfillNone:"All approved members already have an ID.",mVolId:"Volunteer ID (private — admin/moderator only)",volIdLbl:"Volunteer ID"});
-Object.assign(T.bn,{profView:"প্রোফাইল দেখুন",profBack:"কমিটিতে ফিরুন",profNotFound:"এই সদস্যের প্রোফাইল পাওয়া যায়নি।",profDetails:"সদস্যের তথ্য",profRole:"পদবি",profCat:"কমিটি / বিভাগ",profBlood:"রক্তের গ্রুপ",profArea:"এলাকা / ঠিকানা",profBio:"পরিচিতি",profEmail:"ইমেইল",profPhone:"ফোন / WhatsApp",profFacebook:"Facebook প্রোফাইল",profShare:"প্রোফাইল শেয়ার করুন",mBlood:"রক্তের গ্রুপ (পাবলিক প্রোফাইলে দেখাবে)",mArea:"এলাকা (বাংলা, পাবলিক)",mAreaEn:"এলাকা (English, ঐচ্ছিক)",mBio:"পরিচিতি (বাংলা, পাবলিক)",mBioEn:"পরিচিতি (English, ঐচ্ছিক)",mEmail:"ইমেইল (পাবলিক প্রোফাইলে দেখাবে, ঐচ্ছিক)",mFb:"Facebook প্রোফাইল লিংক (পাবলিক, ঐচ্ছিক)",profPublicNote:"নিচের রক্তের গ্রুপ, বিভাগ, জেলা, উপজেলা, এলাকা, পরিচিতি, ইমেইল ও Facebook — এগুলো সদস্যের পাবলিক প্রোফাইলে সবাই দেখতে পারবেন। শুধু ভলান্টিয়ার আইডি প্রাইভেট — ওটা কখনো প্রকাশ হবে না।",profFbBad:"Facebook লিংক ঠিক নেই — https://www.facebook.com/ দিয়ে শুরু হওয়া লিংক দিন।"});
-Object.assign(T.en,{profView:"View Profile",profBack:"Back to Committee",profNotFound:"This member's profile was not found.",profDetails:"Member Details",profRole:"Role",profCat:"Committee / Category",profBlood:"Blood Group",profArea:"Area / Address",profBio:"About",profEmail:"Email",profPhone:"Phone / WhatsApp",profFacebook:"Facebook Profile",profShare:"Share Profile",mBlood:"Blood Group (shown on public profile)",mArea:"Area (Bangla, public)",mAreaEn:"Area (English, optional)",mBio:"About (Bangla, public)",mBioEn:"About (English, optional)",mEmail:"Email (shown on public profile, optional)",mFb:"Facebook profile link (public, optional)",profPublicNote:"Blood group, division, district, upazila, area, about, email and Facebook below will be visible to everyone on the member's public profile. Only the Volunteer ID is private — it is never published.",profFbBad:"Facebook link is not valid — enter a link starting with https://www.facebook.com/"});
+Object.assign(T.bn,{profView:"প্রোফাইল দেখুন",profBack:"কমিটিতে ফিরুন",profNotFound:"এই সদস্যের প্রোফাইল পাওয়া যায়নি।",profDetails:"সদস্যের তথ্য",profRole:"পদবি",profCat:"কমিটি / বিভাগ",profBlood:"রক্তের গ্রুপ",profBloodNone:"এখনো বসানো হয়নি",profArea:"এলাকা / ঠিকানা",profBio:"পরিচিতি",profEmail:"ইমেইল",profPhone:"ফোন / WhatsApp",profFacebook:"Facebook প্রোফাইল",profShare:"প্রোফাইল শেয়ার করুন",mBlood:"রক্তের গ্রুপ (পাবলিক প্রোফাইলে দেখাবে)",mArea:"এলাকা (বাংলা, পাবলিক)",mAreaEn:"এলাকা (English, ঐচ্ছিক)",mBio:"পরিচিতি (বাংলা, পাবলিক)",mBioEn:"পরিচিতি (English, ঐচ্ছিক)",mEmail:"ইমেইল (পাবলিক প্রোফাইলে দেখাবে, ঐচ্ছিক)",mFb:"Facebook প্রোফাইল লিংক (পাবলিক, ঐচ্ছিক)",profPublicNote:"নিচের রক্তের গ্রুপ, বিভাগ, জেলা, উপজেলা, এলাকা, পরিচিতি, ইমেইল ও Facebook — এগুলো সদস্যের পাবলিক প্রোফাইলে সবাই দেখতে পারবেন। শুধু ভলান্টিয়ার আইডি প্রাইভেট — ওটা কখনো প্রকাশ হবে না।",profFbBad:"Facebook লিংক ঠিক নেই — https://www.facebook.com/ দিয়ে শুরু হওয়া লিংক দিন।"});
+Object.assign(T.en,{profView:"View Profile",profBack:"Back to Committee",profNotFound:"This member's profile was not found.",profDetails:"Member Details",profRole:"Role",profCat:"Committee / Category",profBlood:"Blood Group",profBloodNone:"not added yet",profArea:"Area / Address",profBio:"About",profEmail:"Email",profPhone:"Phone / WhatsApp",profFacebook:"Facebook Profile",profShare:"Share Profile",mBlood:"Blood Group (shown on public profile)",mArea:"Area (Bangla, public)",mAreaEn:"Area (English, optional)",mBio:"About (Bangla, public)",mBioEn:"About (English, optional)",mEmail:"Email (shown on public profile, optional)",mFb:"Facebook profile link (public, optional)",profPublicNote:"Blood group, division, district, upazila, area, about, email and Facebook below will be visible to everyone on the member's public profile. Only the Volunteer ID is private — it is never published.",profFbBad:"Facebook link is not valid — enter a link starting with https://www.facebook.com/"});
 Object.assign(T.bn,{loginSub:"Google অথবা ফোন নম্বর দিয়ে অ্যাকাউন্ট খুলুন / লগইন করুন",tabGoogle:"Google",tabPhone:"ফোন নম্বর",googleLogin:"Google দিয়ে অ্যাকাউন্ট খুলুন / লগইন",googleNote:"আপনার Gmail দিয়ে এক ক্লিকেই হয়ে যাবে — আলাদা পাসওয়ার্ড লাগবে না।",phoneLoginNote:"আপনার মোবাইলে SMS-এ ৬ সংখ্যার কোড যাবে। কোড কারো সঙ্গে শেয়ার করবেন না।",sendOtp:"OTP কোড পাঠান",sendingOtp:"কোড পাঠানো হচ্ছে…",otpLbl:"SMS-এ পাওয়া ৬ সংখ্যার কোড",otpPh:"৬ সংখ্যার কোড",verifyOtp:"কোড দিয়ে লগইন করুন",verifying:"যাচাই হচ্ছে…",otpSent:"✅ {phone} নম্বরে কোড পাঠানো হয়েছে। SMS দেখে কোডটি বসান।",otpBad:"কোডটি সঠিক নয়। আবার দেখে বসান।",otpExpired:"কোডের মেয়াদ শেষ। আবার কোড পাঠান।",resendOtp:"আবার কোড পাঠান",resendWait:"আবার পাঠানো যাবে {n} সেকেন্ড পর",changeNumber:"নম্বর বদলান",phoneQuota:"আজকের SMS সীমা শেষ হয়ে গেছে। পরে আবার চেষ্টা করুন অথবা Google দিয়ে লগইন করুন।",phoneNotEnabled:"ফোন লগইন এখনো চালু হয়নি। Google দিয়ে লগইন করুন।",tooMany:"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।",captchaFail:"নিরাপত্তা যাচাই হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।",netFail:"ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।",loginOk:"✅ লগইন হয়েছে। স্বাগতম!"});
 Object.assign(T.en,{loginSub:"Create an account / log in with Google or your phone number",tabGoogle:"Google",tabPhone:"Phone Number",googleLogin:"Create account / log in with Google",googleNote:"One click with your Gmail — no separate password needed.",phoneLoginNote:"A 6-digit code will be sent by SMS to your mobile. Never share the code with anyone.",sendOtp:"Send OTP Code",sendingOtp:"Sending code…",otpLbl:"6-digit code from the SMS",otpPh:"6-digit code",verifyOtp:"Log in with Code",verifying:"Verifying…",otpSent:"✅ Code sent to {phone}. Please enter the code from the SMS.",otpBad:"That code is not correct. Please check and try again.",otpExpired:"The code has expired. Please send a new code.",resendOtp:"Resend Code",resendWait:"You can resend in {n} seconds",changeNumber:"Change Number",phoneQuota:"Today's SMS limit is reached. Please try later or log in with Google.",phoneNotEnabled:"Phone login is not enabled yet. Please log in with Google.",tooMany:"Too many attempts. Please wait a while and try again.",captchaFail:"Security check failed. Please refresh the page and try again.",netFail:"No internet connection. Please try again.",loginOk:"✅ Logged in. Welcome!"});
 Object.assign(T.bn,{chatTitle:"লাইভ চ্যাট",chatSub:"CBF টিমকে সরাসরি মেসেজ করুন",chatNamePh:"আপনার নাম (ঐচ্ছিক)",chatPh:"মেসেজ লিখুন…",chatSend:"পাঠান",chatHello:"আসসালামু আলাইকুম! রক্ত বা সংগঠন সম্পর্কে যেকোনো প্রশ্ন লিখুন — CBF টিম উত্তর দেবে। জরুরি রক্ত লাগলে হেল্পলাইনে কল করুন।",chatYou:"আপনি",chatTeam:"CBF টিম",chatSlow:"একটু ধীরে পাঠান, আবার চেষ্টা করুন।",chatFail:"মেসেজ পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",tabChat:"লাইভ চ্যাট",chatNone:"এখনো কোনো চ্যাট আসেনি।",chatReplyPh:"উত্তর লিখুন…",chatReply:"উত্তর পাঠান",chatVisitor:"ভিজিটর",chatNew:"নতুন",chatBack:"সব চ্যাট",waGreet:"আসসালামু আলাইকুম! আমি CBF ওয়েবসাইট থেকে মেসেজ করছি। রক্ত/সংগঠন সম্পর্কে জানতে চাই।",mailSubject:"CBF ওয়েবসাইট থেকে মেসেজ"});
@@ -2696,7 +2703,7 @@ function renderDonors(){
   const area=profilePlace(x);
   const initial=esc(String(x.name||"🩸").trim().charAt(0));
   return `<div class="card hover donorCard"><div class="donorTop"><span class="dAvatar" aria-hidden="true">${initial}</span>
-  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}"${x.platelet&&!pr.ready?' style="text-decoration:line-through"':""}>${esc(x.name)}</a>${x.badge==="none"?"":vBadge((x.badge==="committee"||x.badge==="gold")?"committee":x.badge==="blue"?"blue":"member",17)}</h3><span class="dGroup">${esc(x.group)}</span></div>
+  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}"${x.platelet&&!pr.ready?' style="text-decoration:line-through"':""}>${esc(x.name)}</a>${x.badge==="none"?"":vBadge((x.badge==="committee"||x.badge==="gold")?"committee":x.badge==="blue"?"blue":"member",17)}</h3>${bloodCardBadge(x.group)}</div>
   <p class="dMeta">📍 ${esc(area)}</p>
   ${x.volunteerId?`<p class="dMeta">🪪 ${t("volIdLbl")}: <b>${esc(num(x.volunteerId))}</b></p>`:""}
   <p class="dMeta">${t("lastDonationLbl")}: ${x.last?esc(fmtDate(x.last)):t("neverDonated")}</p>
@@ -2708,7 +2715,7 @@ function renderDonors(){
   const prof="#/profile/"+encodeURIComponent(m.id);
   const contact=phOk?`<button type="button" class="btn ghost sm" data-phone="${esc(ph)}">📞 ${esc(num(ph.slice(0,5)+"••••••"))} — ${t("showNumber")}</button>`:"";
   return `<div class="card hover donorCard"><div class="donorTop">${m.photo?`<img class="dAvatar" src="${esc(safeImg(m.photo))}" alt="" loading="lazy" style="object-fit:contain;object-position:center top;background:#fdeef1">`:`<span class="dAvatar" aria-hidden="true">🩸</span>`}
-  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",17)}</h3>${GROUPS.includes(m.bloodGroup)?`<span class="dGroup">${esc(m.bloodGroup)}</span>`:""}</div>
+  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
   <p style="margin:2px 0"><span class="badge red">${t("committeeLbl")}</span> <span class="badge">${esc(loc(m,"role"))}</span></p>
   ${profilePlace(m)?`<p class="dMeta">📍 ${esc(profilePlace(m))}</p>`:""}
   <div class="dActions">${contact}<a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div></div>`};
@@ -3121,6 +3128,7 @@ function renderTeam(){
   return `<div class="card hover ${women?"hl":""}" style="text-align:center">
   <a class="profLink" href="${esc(prof)}">${m.photo?`<img class="avatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:`<div class="avatar" style="display:grid;place-items:center;font-size:2.2rem">🩸</div>`}
   <h3>${esc(loc(m,"name"))}${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",18)}</h3></a><p><span class="badge ${women?"red":""}">${esc(loc(m,"role"))}</span></p>
+  <p class="teamBlood">${bloodCardBadge(m.bloodGroup)}</p>
   <p class="muted small">${esc(loc(m,"cat"))}${m.tenure?" · "+t("tenure")+": "+esc(num(m.tenure)):""}</p>
   ${profilePlace(m)?`<p class="muted small">📍 ${esc(profilePlace(m))}</p>`:""}
   ${women&&S.womenContact?`<p class="small">${t("womenContactLbl")}: ${esc(S.womenContact)}</p>`:""}
@@ -3506,16 +3514,17 @@ function renderMyProfile(){
  row("profName",esc(name));
  if(m){row("profProfession",esc(loc(m,"profession")));row("profRole",esc(loc(m,"role")));
   row("profCommitteeStyle",esc(badgeStyleLabel(m.badge))+(m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",16):""));
-  row("profBlood",GROUPS.includes(m.bloodGroup)?`<span class="dGroup profBloodBadge">🩸 ${esc(m.bloodGroup)}</span>`:"");
+  row("profBlood",bloodRowVal(m.bloodGroup));
   row("profAddressFull",esc(profilePlace(m)));
 
   row("lastDonationLbl",m.lastDonation?esc(fmtDate(m.lastDonation)):"");
   if(isBdMobile(normPhone(m.phone||"")))row("profPhone",esc(num(normPhone(m.phone))))}
  if(d){row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
   row("profCommitteeStyle",esc(badgeStyleLabel(d.badge))+(d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",16):""));
-  row("profBlood",d.group?`<span class="dGroup profBloodBadge">🩸 ${esc(d.group)}</span>`:"");row("profAddressFull",esc(profilePlace(d)));
+  row("profBlood",bloodRowVal(d.group));row("profAddressFull",esc(profilePlace(d)));
 
   row("lastDonationLbl",d.last?esc(fmtDate(d.last)):t("neverDonated"))}
+ if(!m&&!d)row("profBlood",bloodRowVal(""));
  if(em)row("profEmail",esc(em));
  const bloodGrp=m&&GROUPS.includes(m.bloodGroup)?m.bloodGroup:d?(d.group||""):"";
  const readyTxt=d?(donorReady(d).ready?t("ready"):t("resting",{n:num(donorReady(d).left)})):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}).replace(/<[^>]+>/g,""):"";
@@ -3523,7 +3532,7 @@ function renderMyProfile(){
   ${photo?`<img class="avatar" src="${esc(safeImg(photo))}" alt="${esc(name)}" referrerpolicy="no-referrer">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
   <h2>${esc(name)}${m&&m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",20):d&&d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",20):""}</h2>
   <p><span class="badge red">${esc(roleTxt)}</span>${d&&d.volunteerId?` <span class="badge">🪪 ${esc(num(d.volunteerId))}</span>`:""}</p>
-  <p class="profChips">${bloodGrp?`<span class="dGroup profBloodBadge">🩸 ${esc(bloodGrp)}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
+  <p class="profChips">${bloodBadgeHtml(bloodGrp)}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
   ${(m||d)?`<div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button><a class="btn ghost sm" href="#/bloodcard">🎴 ${t("photoCardShort")}</a></div>`:""}
   ${!m&&!d?`<p class="muted">${t("myNotLinked")}</p>`:""}
  </div>
@@ -3559,7 +3568,7 @@ function renderProfile(){
   row("profCommitteeStyle",esc(badgeStyleLabel(d.badge))+(d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",16):""));
   row("profAddressFull",esc(profilePlace(d)));
   row("profEmail",d.email?esc(d.email):"");
-  row("profBlood",d.group?`<span class="dGroup profBloodBadge">🩸 ${esc(d.group)}</span>`:"");
+  row("profBlood",bloodRowVal(d.group));
 
   if(d.phone&&d.gender!=="f"&&!d.hide)row("profPhone",esc(num(normPhone(d.phone))));
   row("lastDonationLbl",d.last?esc(fmtDate(d.last)):t("neverDonated"));
@@ -3571,7 +3580,7 @@ function renderProfile(){
    <div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>
    <h2>${esc(d.name)}${d.badge==="none"?"":vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",20)}</h2>
    ${d.volunteerId?`<p><span class="badge red">🪪 ${t("volIdLbl")}: ${esc(num(d.volunteerId))}</span></p>`:""}
-   <p><span class="badge ${r.ready?"green":"amber"}">${r.ready?t("ready"):t("resting",{n:num(r.left)})}</span> <span class="badge red">${esc(d.group||"")}</span></p>
+   <p><span class="badge ${r.ready?"green":"amber"}">${r.ready?t("ready"):t("resting",{n:num(r.left)})}</span> ${bloodBadgeHtml(d.group)}</p>
    <div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
   </div></div><div class="profColR">
   ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}${restHtml(d)}</div>`:""}
@@ -3602,7 +3611,7 @@ function renderProfile(){
  if(isStaffRole())rows.push(`<div class="profRow"><b>${t("profId")}</b><span id="profIdVal">…</span></div>`);
  row("profAddressFull",esc(profilePlace(m)));
  row("tenure",m.tenure?esc(num(m.tenure)):"");
- row("profBlood",GROUPS.includes(m.bloodGroup)?`<span class="dGroup profBloodBadge">🩸 ${esc(m.bloodGroup)}</span>`:"");
+ row("profBlood",bloodRowVal(m.bloodGroup));
 
  row("lastDonationLbl",m.lastDonation?esc(fmtDate(m.lastDonation)):"");
  row("profPhone",phOk?esc(num(ph)):"");
@@ -3612,6 +3621,7 @@ function renderProfile(){
   ${m.photo?`<img class="avatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
   <h2>${esc(loc(m,"name"))}${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",20)}</h2>
   <p><span class="badge ${women?"red":""}">${esc(loc(m,"role"))}</span></p>
+  <p class="profChips">${bloodBadgeHtml(m.bloodGroup)}</p>
   ${bio?`<p class="muted" style="text-align:left;white-space:pre-line">${esc(bio)}</p>`:""}
   ${women&&S.womenContact?`<p class="small">${t("womenContactLbl")}: ${esc(S.womenContact)}</p>`:""}
   <div class="bbActions" style="justify-content:center">${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div>
@@ -3662,7 +3672,7 @@ function renderLeaders(){
  box.innerHTML=list.map(m=>`<div class="card hover" style="text-align:center">
   ${m.photo?`<img class="avatar" style="width:96px;height:120px;margin:0 auto" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}" loading="lazy">`:""}
   <h3 style="margin:10px 0 2px">${esc(loc(m,"name"))}</h3>
-  <p class="muted" style="margin:0">${esc(loc(m,"role"))}</p></div>`).join("");
+  <p class="muted" style="margin:0">${esc(loc(m,"role"))}</p><p class="teamBlood">${bloodCardBadge(m.bloodGroup)}</p></div>`).join("");
 }
 async function renderVerify(){
  const inp=$("verifyId"),box=$("verifyBox");if(!inp||!box)return;
@@ -3676,7 +3686,7 @@ async function renderVerify(){
   if(!d||d.verified===false){box.innerHTML=`<div class="empty" style="color:#b00020;font-weight:800">${t("verifyBad")}</div>`;return}
   box.innerHTML=`<div class="card" style="text-align:center"><h3>${t("verifyOk")}</h3>
    <p style="font-size:1.25rem;margin:6px 0"><b>${esc(d.name)}</b>${d.badge==="none"?"":vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",18)}</p>
-   <p><span class="badge red">🩸 ${esc(d.group||"")}</span> <span class="badge">🪪 ${esc(num(d.volunteerId||""))}</span></p>
+   <p>${bloodBadgeHtml(d.group)} <span class="badge">🪪 ${esc(num(d.volunteerId||""))}</span></p>
    <p class="muted">📍 ${esc(profilePlace(d))}</p></div>`};
  const b=$("verifyBtn");if(b)b.onclick=run;
  inp.onkeydown=e=>{if(e.key==="Enter")run()};
@@ -4278,14 +4288,14 @@ function renderVolunteers(){const box=$("volList");if(!box)return;
   .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  const teamCard=m=>{const prof="#/profile/"+encodeURIComponent(m.id);
   return `<div class="card hover donorCard"><div class="donorTop">${m.photo?`<img class="dAvatar" src="${esc(safeImg(m.photo))}" alt="" loading="lazy" style="object-fit:contain;object-position:center top;background:#fdeef1">`:`<span class="dAvatar" aria-hidden="true">🩸</span>`}
-  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",17)}</h3>${GROUPS.includes(m.bloodGroup)?`<span class="dGroup">${esc(m.bloodGroup)}</span>`:""}</div>
+  <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
   <p style="margin:2px 0"><span class="badge red">${t("committeeLbl")}</span> <span class="badge">${esc(loc(m,"role"))}</span></p>
   ${profilePlace(m)?`<p class="dMeta">📍 ${esc(profilePlace(m))}</p>`:""}
   <div class="dActions"><a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button></div></div>`};
  const donorCard=x=>{const area=profilePlace(x);
   const initial=esc(String(x.name||"🩸").trim().charAt(0));
   return `<div class="card hover donorCard"><div class="donorTop"><span class="dAvatar" aria-hidden="true">${initial}</span>
-  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}">${esc(x.name)}</a>${x.badge==="none"?"":vBadge((x.badge==="committee"||x.badge==="gold")?"committee":x.badge==="blue"?"blue":"member",17)}</h3><span class="dGroup">${esc(x.group)}</span></div>
+  <h3><a class="profLink" href="#/volunteer/${esc(encodeURIComponent(x.id))}">${esc(x.name)}</a>${x.badge==="none"?"":vBadge((x.badge==="committee"||x.badge==="gold")?"committee":x.badge==="blue"?"blue":"member",17)}</h3>${bloodCardBadge(x.group)}</div>
   ${area?`<p class="dMeta">📍 ${esc(area)}</p>`:""}
   ${x.volunteerId?`<p class="dMeta">🪪 ${t("volIdLbl")}: <b>${esc(num(x.volunteerId))}</b></p>`:""}
   <div class="dActions"><a class="btn ghost sm" href="#/volunteer/${esc(encodeURIComponent(x.id))}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="volunteer:${esc(x.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(x.id)}:${esc(x.name)}">🚩 ${t("reportT")}</button></div></div>`};
