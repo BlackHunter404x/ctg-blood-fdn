@@ -580,51 +580,9 @@ service cloud.firestore {
       allow update: if isStaff()
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '');
-      // 22.8.32: bio/bioEn owner-editable (Facebook-style profile).
-      // 22.8.30: committee members are AUTO verified (badge always
-      // shown in UI, no verification step). Committee owner updates
-      // own donor-necessary profile fields directly, NO approval
-      // (name BN/EN, bloodGroup, phone, email, photo, profession,
-      // place, last donation). Stored bio/education/facebook data
-      // is kept but no longer owner-edited. role/roleEn/category/
-      // order/verified/badge/volunteerId are NOT owner-changeable
-      // (explicit equality below too). Email real Gmail only.
-      allow update: if signedIn()
-                    && resource.data.get('email', '') == request.auth.token.email
-                    && isGmail(request.auth.token.email)
-                    && request.resource.data.diff(resource.data)
-                         .affectedKeys()
-                         .hasOnly(['name', 'nameEn', 'bloodGroup',
-                                   'phone', 'email', 'photo', 'bio', 'bioEn',
-                                   'profession', 'professionEn',
-                                   'division', 'district', 'upazila',
-                                    'area', 'areaEn', 'lastDonation'])
-                    && request.resource.data.get('badge', '')
-                       == resource.data.get('badge', '')
-                    && request.resource.data.get('verified', false)
-                       == resource.data.get('verified', false)
-                    && request.resource.data.get('role', '')
-                       == resource.data.get('role', '')
-                    && request.resource.data.get('roleEn', '')
-                       == resource.data.get('roleEn', '')
-                    && request.resource.data.get('name', '') is string
-                    && request.resource.data.get('name', '').size() <= 80
-                    && request.resource.data.get('nameEn', '') is string
-                    && request.resource.data.get('nameEn', '').size() <= 80
-                    && (request.resource.data.get('bloodGroup', '') == ''
-                        || request.resource.data.get('bloodGroup', '') in
-                           ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])
-                    && (request.resource.data.get('phone', '') == ''
-                        || request.resource.data.get('phone', '')
-                             .matches('01[3-9][0-9]{8}'))
-                    && (request.resource.data.get('email', '') == ''
-                        || isGmail(request.resource.data.email))
-                    && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 260000
-                    && request.resource.data.get('bio', '') is string
-                    && request.resource.data.get('bio', '').size() <= 300
-                    && request.resource.data.get('bioEn', '') is string
-                    && request.resource.data.get('bioEn', '').size() <= 300;
+      // 22.8.33: committee profile has NO owner edit. Committee
+      // info is managed only by staff (admin panel); committee
+      // members are auto-verified in UI (badge always shown).
       allow delete: if isStaff();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়

@@ -1421,7 +1421,12 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 </head>
 <body class="maintenance authChecking">
 <style>
-/* Version 22.8.32: Facebook-style profile (cover, circular avatar,
+/* Version 22.8.33: executive-committee profile = committee-page info
+   exactly, NO profile edit for committee (incl. owner); committee
+   verified badge always; general verified = green text/chip below
+   name; more structured original social-profile design (cover,
+   avatar, intro, details, actions) — no copied assets/layout code.
+   Version 22.8.32: Facebook-style profile (cover, circular avatar,
    bio, icon details, Edit Profile modal; no always-open form).
    Version 22.8.29: profile edit for everyone + photo crop */
 /* Version 22.8.30: committee auto-verified; general/volunteer verified
@@ -1454,6 +1459,23 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 .peModal .peCropFrame{width:220px;border-radius:50%;aspect-ratio:1/1}
 .peModal .peCropFrame.square{border-radius:18px}
 .peModal textarea{width:100%;border-radius:14px;padding:12px 14px;border:1.5px solid var(--glassBorder,var(--line));background:var(--glassStrong);color:inherit;font:inherit}
+/* 22.8.33 structured profile */
+.profLayout{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start}
+.profColL,.profColR{display:grid;gap:18px;min-width:0}
+.profLayout .profileCard{overflow:hidden;border-radius:30px;border:1px solid rgba(168,14,46,.16);box-shadow:0 24px 60px rgba(60,8,24,.16)}
+.profLayout .fbCover{height:205px;background:radial-gradient(circle at 82% 18%,rgba(255,190,90,.85),transparent 24%),radial-gradient(circle at 12% 88%,rgba(255,70,95,.55),transparent 30%),linear-gradient(122deg,#071a3a 0%,#123a7d 42%,#7d0a24 78%,#c8102e 100%);position:relative}
+.profLayout .fbCover:after{content:"";position:absolute;inset:auto 0 0;height:54px;background:linear-gradient(transparent,rgba(0,0,0,.28))}
+.profLayout .profileCard .avatar.fbAvatar{width:176px;height:176px;margin-top:-88px;border-width:7px;box-shadow:0 18px 42px rgba(0,0,0,.34),0 0 0 3px rgba(200,16,46,.25)}
+.profLayout .profileCard h2{margin:14px 0 4px;font-size:1.85rem;line-height:1.2}
+.verifiedGreen{display:inline-flex;align-items:center;gap:6px;margin:4px auto 2px;padding:5px 14px;border-radius:999px;background:#e7f8ef;color:#087a43;border:1.5px solid #35b878;font-weight:900}
+html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGreen{background:rgba(18,128,92,.25);color:#7ee2ae}
+.fbIntroTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.fbDetails{border-radius:26px;border:1px solid rgba(168,14,46,.14);box-shadow:0 18px 44px rgba(60,8,24,.10);padding:20px}
+.fbDetails .profRow{border-bottom:1px solid rgba(127,127,127,.16)}
+.fbDetails .profRow:last-child{border-bottom:0}
+.fbDetails .profRow b{color:inherit;opacity:.72}
+.fbActions .btn{box-shadow:0 8px 20px rgba(60,8,24,.14)}
+@media(max-width:900px){.profLayout{grid-template-columns:1fr}}
 @media(max-width:640px){.profLayout .fbCover{height:150px;margin:0 -14px}.profLayout .profileCard{padding:0 14px 22px}.profLayout .profileCard .avatar.fbAvatar{width:138px;height:138px;margin-top:-69px}.fbDetails .profRow b{flex-basis:104px}.peModal{padding:10px 6px}.peModalCard{padding:16px 14px;border-radius:18px}.fbActions .btn{flex:1 1 42%}}
 </style>
 <script>if(/^#\/?volunteer-apply([/?]|$)/.test(location.hash||""))document.body.classList.add("publicApply","vaPink")</script>
@@ -3080,6 +3102,27 @@ const committeeBadgeKind=m=>m&&m.badge==="blue"?"blue":m&&m.badge==="member"?"me
 const committeeBadge=(m,size)=>vBadge(committeeBadgeKind(m),size);
 const donorBadge=(d,size)=>d&&d.verified===true?vBadge(d.badge==="blue"?"blue":(d.badge==="committee"||d.badge==="gold")?"committee":"member",size):"";
 const photocardAllowed=(m,d)=>!!m||!!(d&&d.verified===true);
+/* 22.8.33: committee profile source is the committee-page record
+   itself (allTeam/teamDisplayList). Login aliases only identify
+   which committee record is "me" (e.g. moderator Gmail vs committee
+   email); displayed info always comes from that committee record. */
+const COMMITTEE_LOGIN_ALIASES={"itzalamin160@gmail.com":"01890249777","itzalamin1600@gmail.com":"01890249777"};
+function committeeForLogin(em){
+ const team=teamDisplayList(typeof allTeam!=="undefined"?allTeam:[]);
+ let m=team.find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
+ if(m)return m;
+ const aliasPhone=COMMITTEE_LOGIN_ALIASES[em];
+ if(aliasPhone){m=team.find(x=>normPhone(x.phone||"")===aliasPhone);if(m)return m}
+ let phone="";
+ try{phone=normPhone((ownProfile&&ownProfile.phone)||JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||"")}catch(e){}
+ if(phone)m=team.find(x=>normPhone(x.phone||"")===phone);
+ return m||null}
+function bindCommitteePhotocard(m){
+ document.querySelectorAll(".pcMakeTop").forEach(b=>b.onclick=async()=>{
+  try{await makePhotoCard({name:loc(m,"name"),role:loc(m,"role"),blood:m.bloodGroup||"",
+   phone:normPhone(m.phone||""),photo:m.photo||"",division:m.division||"",district:m.district||"",
+   upazila:m.upazila||"",area:loc(m,"area"),last:m.lastDonation||"",design:_pcDesign,layout:_pcLayout,zoom:100,posY:0})}
+  catch(e){toast(t("pcFail"),true)}})}
 function myPhotocardAllowed(){
  const em=myEmail();if(!em)return false;
  if((typeof allTeam!=="undefined"?allTeam:[]).some(x=>String(x.email||"").trim().toLowerCase()===em))return true;
@@ -3787,6 +3830,7 @@ const PC_DESIGNS=[
 function pcDesignById(id){return PC_DESIGNS.find(d=>d.id===id)||PC_DESIGNS[0]}
 function fbDetailIcon(k){return{profName:"👤",profRole:"🏅",profCat:"👥",profBlood:"🩸",profPhone:"📱",profEmail:"✉️",profAddressFull:"📍",fDivision:"🗺️",fDistrict:"🏙️",fUpazila:"📌",peArea:"🏠",profProfession:"💼",lastDonationLbl:"🗓️",profId:"🪪",profCommitteeStyle:"✓",profFacebook:"🔗",peEducation:"🎓",tenure:"⏳",profRest:"💤",nextEligible:"📅",plateletAdmin:"🩸",lastPlateletLbl:"🗓️",nextPlatelet:"📅"}[k]||"•"}
 function profileEditHtml(p){
+ if(p&&p.type==="committee")return""; /* 22.8.33 committee: no edit modal */
  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-pe-"+p.type+"-"+p.id)||"{}")}catch(e){return{}}})();
  const v=k=>esc(saved[k]!==undefined?saved[k]:(p[k]||""));
  const sel=(id,label)=>`<div class="field"><label for="${id}">${t(label)}</label><select id="${id}"></select></div>`;
@@ -3999,6 +4043,7 @@ function cropProfilePhoto(src,d){return new Promise((res,rej)=>{
   out.length<260000?res(out):rej(new Error("too-big"))};
  im.onerror=()=>rej(new Error("bad-image"));im.src=src})}
 function bindProfileEdit(p){
+ if(p&&p.type==="committee")return; /* 22.8.33 committee: no edit */
  const modal=$("peModal"),form=$("peForm");if(!modal||!form)return;
  const openPe=()=>{modal.hidden=false;document.body.style.overflow="hidden";preview();const f=$("peNameBn");if(f)f.focus()};
  const closePe=()=>{modal.hidden=true;document.body.style.overflow=""};
@@ -4302,51 +4347,53 @@ function renderMyProfile(){
  if(!currentUser){box.innerHTML=`<div class="empty">👤 ${t("myLoginFirst")}<p style="margin-top:12px"><button type="button" class="btn sm" id="meLoginBtn">${t("memberLogin")}</button></p></div>`;
   const b=$("meLoginBtn");if(b)b.onclick=openLogin;return}
  const em=myEmail();
- const m=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
+ const m=committeeForLogin(em);
  let d=m?null:(allDonors.find(x=>em&&String(x.email||"").trim().toLowerCase()===em)||(ownProfile&&String(ownProfile.email||"").toLowerCase()===em?ownProfile:null));
  if(!m&&!d){const su=(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}")}catch(e){return{}}})();
   d={id:(ownProfile&&ownProfile.id)||currentUser.uid,name:(ownProfile&&ownProfile.name)||currentUser.displayName||su.name||"",nameEn:(ownProfile&&ownProfile.nameEn)||"",group:(ownProfile&&(ownProfile.group||ownProfile.bloodGroup))||su.group||"",division:(ownProfile&&ownProfile.division)||su.division||"",district:(ownProfile&&ownProfile.district)||su.district||"",upazila:(ownProfile&&ownProfile.upazila)||su.upazila||"",area:(ownProfile&&ownProfile.area)||su.area||"",phone:(ownProfile&&ownProfile.phone)||su.phone||"",last:(ownProfile&&(ownProfile.last||ownProfile.lastDonation))||"",photo:(ownProfile&&ownProfile.photo)||currentUser.photoURL||"",profession:(ownProfile&&ownProfile.profession)||"",bio:(ownProfile&&ownProfile.bio)||"",hide:!!(ownProfile&&ownProfile.hide),email:em,verified:!!(ownProfile&&ownProfile.verified),_synthetic:true}}
  const gName=currentUser.displayName||(em?em.split("@")[0]:"");
  const gPhoto=currentUser.photoURL&&/^https:\/\//.test(currentUser.photoURL)?currentUser.photoURL:"";
  const name=m?loc(m,"name"):d?d.name:gName;
- const photo=(m&&m.photo)||(d&&d.photo)||gPhoto;
+ const photo=m?(m.photo||""):(d&&d.photo)||gPhoto;
  const roleTxt=m?loc(m,"role"):isStaffRole()?t("myRoleStaff"):t("memberLbl");
  const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><span class="fbIc" aria-hidden="true">${fbDetailIcon(k)}</span><b>${t(k)}</b><span>${v}</span></div>`)};
  row("profName",esc(name));
- if(m){row("profProfession",esc(loc(m,"profession")));row("profRole",esc(loc(m,"role")));
-  row("profCommitteeStyle",esc(badgeStyleLabel(committeeBadgeKind(m)))+committeeBadge(m,16));
+ if(m){/* 22.8.33 exactly committee-page info, nothing extra */
+  row("profRole",esc(loc(m,"role")));
+  row("profCat",esc(loc(m,"cat")));
+  row("tenure",m.tenure?esc(num(m.tenure)):"");
   row("profBlood",bloodRowVal(m.bloodGroup));
   row("profAddressFull",esc(profilePlace(m)));
-
-  row("lastDonationLbl",m.lastDonation?esc(fmtDate(m.lastDonation)):"");
-  if(isBdMobile(normPhone(m.phone||"")))row("profPhone",esc(num(normPhone(m.phone))))}
+  if(isBdMobile(normPhone(m.phone||"")))row("profPhone",esc(num(normPhone(m.phone))));
+  if(m.email)row("profEmail",esc(m.email))}
  if(d){row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
   if(d.verified)row("profCommitteeStyle",esc(t("verifiedLbl"))+donorBadge(d,16));
   row("profBlood",bloodRowVal(d.group));row("profAddressFull",esc(profilePlace(d)));
 
   row("lastDonationLbl",d.last?esc(fmtDate(d.last)):t("neverDonated"))}
  if(!m&&!d)row("profBlood",bloodRowVal(""));
- if(em)row("profEmail",esc(em));
- const myBio=m?loc(m,"bio"):(d&&d.bio)||"";
- const _addr=m||d;if(_addr){row("fDivision",esc(_addr.division||divisionForDistrict(_addr.district)));row("fDistrict",esc(_addr.district||""));row("fUpazila",esc(_addr.upazila||""));row("peArea",esc(m?loc(m,"area"):(_addr.area||"")))}
+ if(em&&!m)row("profEmail",esc(em));
+ const myBio=m?"":(d&&d.bio)||"";
+ const _addr=d;if(_addr){row("fDivision",esc(_addr.division||divisionForDistrict(_addr.district)));row("fDistrict",esc(_addr.district||""));row("fUpazila",esc(_addr.upazila||""));row("peArea",esc(m?loc(m,"area"):(_addr.area||"")))}
  const bloodGrp=m&&GROUPS.includes(m.bloodGroup)?m.bloodGroup:d?(d.group||""):"";
- const readyTxt=d?(donorReady(d).ready?t("ready"):t("resting",{n:num(donorReady(d).left)})):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}).replace(/<[^>]+>/g,""):"";
+ const readyTxt=d?(donorReady(d).ready?t("ready"):t("resting",{n:num(donorReady(d).left)})):"";
  box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
   ${photo?`<img class="avatar fbAvatar" src="${esc(safeImg(photo))}" alt="${esc(name)}" referrerpolicy="no-referrer">`:`<div class="avatar fbAvatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
   <h2>${esc(name)}${m?committeeBadge(m,20):donorBadge(d,20)}</h2>
   <p><span class="badge red">${esc(roleTxt)}</span>${d&&d.volunteerId?` <span class="badge">🪪 ${esc(num(d.volunteerId))}</span>`:""}</p>
-  ${myBio?`<p class="fbBio">${esc(myBio)}</p>`:`<p class="fbBio muted small">${t("fbAddBio")}</p>`}
+  ${d&&d.verified===true?`<p><span class="verifiedGreen">✓ ${t("verifiedLbl")}</span></p>`:""}
+  ${m?"":myBio?`<p class="fbBio">${esc(myBio)}</p>`:`<p class="fbBio muted small">${t("fbAddBio")}</p>`}
   <p class="profChips">${bloodBadgeHtml(bloodGrp)}${m?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:d&&d.verified===false?`<span class="nonVerified">${t("nonVerified")}</span>`:d&&d.verified?`<span class="badge green">✓ ${t("verifiedLbl")}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
-  ${(m||d)?`<div class="fbActions"><button type="button" class="btn fbEditBtn peOpenBtn" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button>${photocardAllowed(m,d)?`<button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</div>`:""}
+  ${(m||d)?`<div class="fbActions">${m?"":`<button type="button" class="btn fbEditBtn peOpenBtn" id="meEditBtn">✏️ ${t("profEditShort")}</button>`}<button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button>${photocardAllowed(m,d)?`<button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</div>`:""}
   ${!m&&!d?`<p class="muted">${t("myNotLinked")}</p>`:""}
  </div>
  ${(m||d)?memberCardHtml(m,d):""}</div><div class="profColR">
- ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}${d?restHtml(d):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}):""}</div>`:""}
+ ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}${d?restHtml(d):""}</div>`:""}
  ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
- ${m?profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||em,bio:loc(m,"bio")}):d?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em,bio:d.bio||""}):""}
+ ${d?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em,bio:d.bio||""}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
- if(m)bindProfileEdit({type:"committee",canPhotocard:true,id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:m.email||em,role:loc(m,"role")});
+ if(m)bindCommitteePhotocard(m);
  if(d)bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
  if(d&&!d.verified)bindVerification(d);
  const mc=$("memberCardDl");if(mc)mc.onclick=()=>downloadMemberCard(m,d).catch(()=>toast(t("pcFail"),true));
@@ -4389,6 +4436,7 @@ function renderProfile(){
    ${d.photo?`<img class="avatar fbAvatar" src="${esc(safeImg(d.photo))}" alt="${esc(d.name)}">`:`<div class="avatar fbAvatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
    <h2>${esc(lang==="en"?(d.nameEn||d.name):d.name)}${donorBadge(d,20)}</h2>
    ${d.volunteerId?`<p><span class="badge red">🪪 ${t("volIdLbl")}: ${esc(num(d.volunteerId))}</span></p>`:""}
+   ${d.verified===true?`<p><span class="verifiedGreen">✓ ${t("verifiedLbl")}</span></p>`:""}
    ${d.bio?`<p class="fbBio">${esc(d.bio)}</p>`:""}
    <p><span class="badge ${r.ready?"green":"amber"}">${r.ready?t("ready"):t("resting",{n:num(r.left)})}</span> ${bloodBadgeHtml(d.group)}</p>
    <div class="fbActions">${(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))?`<button type="button" class="btn fbEditBtn peOpenBtn">✏️ ${t("profEditShort")}</button>${d.verified===true?`<button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:""}`:""}<button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
@@ -4410,25 +4458,19 @@ function renderProfile(){
  const ph=normPhone(m.phone||"");const phOk=isBdMobile(ph);const wa=phOk?"880"+ph.slice(1):"";
  const email=String(m.email||"").trim();
  const fb=m.facebook?fbUrl(m.facebook,""):"";
- const bio=loc(m,"bio");
+ const bio=""; /* 22.8.33 committee profile = committee info only */
  const rows=[];
  const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><span class="fbIc" aria-hidden="true">${fbDetailIcon(k)}</span><b>${t(k)}</b><span>${v}</span></div>`)};
  row("profName",esc(loc(m,"name")));
- row("profProfession",esc(loc(m,"profession")));
- row("peEducation",esc(loc(m,"education")));
  row("profRole",esc(loc(m,"role")));
  row("profCat",esc(loc(m,"cat")));
- row("profCommitteeStyle",esc(badgeStyleLabel(committeeBadgeKind(m)))+committeeBadge(m,16));
  if(isStaffRole())rows.push(`<div class="profRow"><b>${t("profId")}</b><span id="profIdVal">…</span></div>`);
  row("profAddressFull",esc(profilePlace(m)));
- row("fDivision",esc(m.division||divisionForDistrict(m.district)));row("fDistrict",esc(m.district||""));row("fUpazila",esc(m.upazila||""));row("peArea",esc(loc(m,"area")));
  row("tenure",m.tenure?esc(num(m.tenure)):"");
  row("profBlood",bloodRowVal(m.bloodGroup));
 
- row("lastDonationLbl",m.lastDonation?esc(fmtDate(m.lastDonation)):"");
  row("profPhone",phOk?esc(num(ph)):"");
  row("profEmail",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:"");
- row("profFacebook",fb?`<a target="_blank" rel="noopener" href="${esc(fb)}">facebook.com</a>`:"");
  box.innerHTML=`<div class="profLayout"><div class="profColL"><div class="card profileCard premiumProfile"><div class="fbCover" aria-hidden="true"></div>
   ${m.photo?`<img class="avatar fbAvatar" src="${esc(safeImg(m.photo))}" alt="${esc(loc(m,"name"))}">`:`<div class="avatar fbAvatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
   <h2>${esc(loc(m,"name"))}${committeeBadge(m,20)}</h2>
@@ -4436,12 +4478,12 @@ function renderProfile(){
   <p class="profChips">${bloodBadgeHtml(m.bloodGroup)}</p>
   ${bio?`<p class="fbBio">${esc(bio)}</p>`:""}
   ${women&&S.womenContact?`<p class="small">${t("womenContactLbl")}: ${esc(S.womenContact)}</p>`:""}
-  <div class="fbActions">${(isStaffRole()||(m.email&&myEmail()===String(m.email).toLowerCase()))?`<button type="button" class="btn fbEditBtn peOpenBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:""}${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div>
+  <div class="fbActions">${(isStaffRole()||committeeForLogin(myEmail())===m)?`<button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:""}${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div>
  </div></div><div class="profColR">
  ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}</div>`:""}
- ${(isStaffRole()||(m.email&&myEmail()===String(m.email).toLowerCase()))?profileEditHtml({type:"committee",canPhotocard:true,id:m.id,name:loc(m,"name"),nameBn:m.name||"",nameEn:m.nameEn||"",blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||"",bio:bio}):""}
+
  ${profilePostsHtml([m.name,m.nameEn],m.email||"")}</div></div>`;
- if(isStaffRole()||(m.email&&myEmail()===String(m.email).toLowerCase()))bindProfileEdit({type:"committee",canPhotocard:true,id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:phOk?ph:"",email:m.email||"",role:loc(m,"role")});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
+ if(isStaffRole()||committeeForLogin(myEmail())===m)bindCommitteePhotocard(m);bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
  document.title=loc(m,"name")+" — "+t("orgName")+" (CBF)";
  if(isStaffRole())getDoc(doc(db,"committeePrivate",m.id)).then(sn=>{
    const el=$("profIdVal");if(el)el.innerHTML=sn.exists()&&sn.data().volunteerId?`<b>🪪 ${esc(num(sn.data().volunteerId))}</b>`:"—"}).catch(()=>{});
