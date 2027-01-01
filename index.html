@@ -1420,6 +1420,14 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 </style>
 </head>
 <body class="maintenance authChecking">
+<style>
+/* Version 22.8.29: profile edit for everyone + photo crop */
+.peCropFrame{width:180px;aspect-ratio:4/5;overflow:hidden;border:3px solid #c8102e;border-radius:14px;background:#f6e8ec;touch-action:none;cursor:grab;position:relative;flex:0 0 auto}
+.peCropFrame.square{aspect-ratio:1/1}
+.peCropFrame img{width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:center}
+.peCropBtns button.sel{background:#c8102e;color:#fff}
+.peLocked{opacity:.75;background:rgba(127,127,127,.12)}
+</style>
 <script>if(/^#\/?volunteer-apply([/?]|$)/.test(location.hash||""))document.body.classList.add("publicApply","vaPink")</script>
 <header><div class="bar">
 <a class="brand" href="#/home">
@@ -2713,6 +2721,8 @@ Object.assign(T.en,{vaNoticeK:"Notice",vaApplyBtn:"Apply Now",vaKicker:"Voluntee
 /* Version 22.8.23 registration/profile rules */
 Object.assign(T.bn,{forgotBtn:"পাসওয়ার্ড ভুলে গেছেন?",forgotNeedGmail:"নতুন পাসওয়ার্ডের লিংক পেতে আপনার নিবন্ধিত Gmail ঠিকানাটি দিন।",forgotSent:"✅ ওই Gmail-এ নতুন পাসওয়ার্ড বসানোর লিংক পাঠানো হয়েছে (স্প্যাম ফোল্ডারসহ দেখুন)। Google দিয়ে খোলা অ্যাকাউন্টে পাসওয়ার্ড না থাকলে Google লগইন বা ইমেইল OTP দিয়েই ঢুকুন।",forgotFail:"লিংক পাঠানো যায়নি। Gmail ঠিকানা ঠিক আছে কিনা দেখে আবার চেষ্টা করুন, অথবা Google লগইন / ইমেইল OTP ব্যবহার করুন।",gmailOnly:"শুধু আসল, যাচাইকৃত Gmail (@gmail.com) দিয়ে নিবন্ধন করা যাবে। Temp/disposable বা অন্য ইমেইল চলবে না — নিজের Gmail দিয়ে আবার চেষ্টা করুন।",dupPhoneForgot:"এই মোবাইল নম্বর দিয়ে আগে থেকেই একটি অ্যাকাউন্ট আছে — এক নম্বরে একটি অ্যাকাউন্টই হবে। নতুন অ্যাকাউন্ট না খুলে আগের অ্যাকাউন্টে লগইন করুন; পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ ব্যবহার করুন।",tabAlerts:"🚨 সতর্কতা",alertsNone:"কোনো সতর্কতা নেই।",alertSameIp:"একই IP থেকে একাধিক অ্যাকাউন্ট",alertSameDevice:"একই ডিভাইস থেকে একাধিক অ্যাকাউন্ট",alertImeiNote:"ওয়েবসাইট থেকে ফোনের IMEI নেওয়া যায় না (ব্রাউজার অনুমতি দেয় না) — তাই IP + ডিভাইস ফিঙ্গারপ্রিন্ট দিয়ে মিল ধরা হয়।",alertResolve:"সমাধান হয়েছে",alertResolved:"সমাধান হয়েছে",changeFrom:"আগের",changeTo:"নতুন",peMajorNote:"নিজের প্রোফাইলের সব তথ্য নিজেই বদলাতে পারবেন — কোনো অনুমোদন লাগবে না, সেভ করলেই সঙ্গে সঙ্গে সবার কাছে আপডেট দেখাবে।",peEmail:"ইমেইল",peDob:"জন্মতারিখ",peNid:"NID / আইডি নম্বর (ঐচ্ছিক)",peSavedOwn:"✅ প্রোফাইল আপডেট হয়েছে।",joinPrefillNote:"অ্যাকাউন্ট খোলার সময় দেওয়া তথ্য এখানে অটো বসে গেছে — দরকার হলে বদলে নিতে পারবেন, আবার টাইপ করতে হবে না।"});
 Object.assign(T.en,{forgotBtn:"Forgot password?",forgotNeedGmail:"Enter your registered Gmail address to get a new-password link.",forgotSent:"✅ A new-password link was sent to that Gmail (check spam too). If your account was opened with Google and has no password, log in with Google or email OTP instead.",forgotFail:"Could not send the link. Check the Gmail address and try again, or use Google login / email OTP.",gmailOnly:"Registration is only with a real, verified Gmail (@gmail.com). Temp/disposable or other email is not allowed — please try again with your own Gmail.",dupPhoneForgot:"An account already exists with this mobile number — one number, one account. Do not open a new account; log in to the existing one, or use 'Forgot password?' if you forgot the password.",tabAlerts:"🚨 Alerts",alertsNone:"No alerts.",alertSameIp:"Multiple accounts from the same IP",alertSameDevice:"Multiple accounts from the same device",alertImeiNote:"A website cannot read a phone IMEI (browsers do not allow it) — matching uses IP + device fingerprint instead.",alertResolve:"Mark resolved",alertResolved:"Resolved",changeFrom:"Current",changeTo:"Requested",peMajorNote:"You can update all your own profile details yourself — no approval needed; saving updates it for everyone immediately.",peEmail:"Email",peDob:"Date of birth",peNid:"NID / ID number (optional)",peSavedOwn:"✅ Profile updated.",joinPrefillNote:"The details you gave when opening the account are filled in automatically — edit if needed, no need to type again."});
+Object.assign(T.bn,{peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। অতিরিক্ত তথ্য ঐচ্ছিক; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না। জরুরি/ব্যাকআপ নম্বর গোপন থাকবে।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)"});
+Object.assign(T.en,{peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Extra details are optional; saving updates automatically, no approval needed. Emergency/backup numbers stay private.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)"});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","volunteer-apply","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -3740,7 +3750,7 @@ function profileEditHtml(p){
  <div id="peForm" hidden><div class="peGrid"><div>
   <div class="row">
    <div class="field"><label for="peName">${t("peName")}</label><input id="peName" maxlength="80" value="${v("name")}"></div>
-   <div class="field"><label for="peRole">${t("peRole")}</label><input id="peRole" maxlength="80" value="${v("role")}"></div>
+   <div class="field"><label for="peRole">🔒 ${t("peRoleLocked")}</label><input id="peRole" class="peLocked" maxlength="80" value="${v("role")}" readonly aria-readonly="true"></div>
    <div class="field"><label for="peProfession">${t("peProfession")}</label><input id="peProfession" maxlength="120" value="${v("profession")}"></div>
    <div class="field"><label for="peBlood">${t("peBlood")}</label><select id="peBlood"><option value="">—</option>${GROUPS.map(g=>`<option ${g===(saved.blood||p.blood)?"selected":""}>${g}</option>`).join("")}</select></div>
    <div class="field"><label for="pePhone">${t("pePhone")}</label><input id="pePhone" inputmode="tel" maxlength="14" value="${v("phone")}"></div>
@@ -3748,18 +3758,29 @@ function profileEditHtml(p){
    <div class="field"><label for="peEmail">${t("peEmail")}</label><input id="peEmail" type="email" maxlength="120" value="${v("email")}"></div>
    <div class="field"><label for="peDob">${t("peDob")}</label><input id="peDob" type="date" value="${v("dob")}"></div>
    <div class="field"><label for="peNid">${t("peNid")}</label><input id="peNid" maxlength="30" value="${v("nid")}"></div>
+   <div class="field"><label for="peEducation">${t("peEducation")}</label><input id="peEducation" maxlength="160" value="${v("education")}"></div>
+   <div class="field"><label for="peFacebook">${t("peFacebook")}</label><input id="peFacebook" type="url" maxlength="200" placeholder="https://facebook.com/..." value="${v("facebook")}"></div>
+   <div class="field"><label for="peBackup">${t("peBackup")}</label><input id="peBackup" inputmode="tel" maxlength="14" value="${v("backupPhone")}"></div>
+   <div class="field"><label for="peEmergencyName">${t("peEmergencyName")}</label><input id="peEmergencyName" maxlength="80" value="${v("emergencyName")}"></div>
+   <div class="field"><label for="peEmergencyPhone">${t("peEmergencyPhone")}</label><input id="peEmergencyPhone" inputmode="tel" maxlength="14" value="${v("emergencyPhone")}"></div>
   </div>
+  <div class="field"><label for="peBio">${t("peBio")}</label><textarea id="peBio" maxlength="600" rows="3">${v("bio")}</textarea></div>
+  <p class="row"><label><input type="checkbox" id="peHide" ${saved.hide!==undefined?(saved.hide?"checked":""):(p.hide?"checked":"")}> ${t("peHide")}</label>
+  <label><input type="checkbox" id="pePlatelet" ${saved.platelet!==undefined?(saved.platelet?"checked":""):(p.platelet?"checked":"")}> ${t("pePlatelet")}</label></p>
+  <p class="muted small">${t("peExtraNote")}</p>
   <p class="muted small">🔒 ${t("peMajorNote")}</p>
   <div class="row">${sel("peDivision","fDivision")}${sel("peDistrict","fDistrict")}
    <div class="field"><label for="peUpazila">${t("fUpazila")}</label><input id="peUpazila" list="peUpazilaList" maxlength="80" value="${v("upazila")}"><datalist id="peUpazilaList"></datalist></div>
    <div class="field"><label for="peArea">${t("peArea")}</label><input id="peArea" maxlength="120" value="${v("area")}"></div>
   </div>
   <label for="pePhotoFile">${t("pePhoto")}</label>
-  <p class="row" style="align-items:center">${p.photo?`<img id="pePreview" class="avatar" style="width:80px;height:100px" src="${esc(safeImg(p.photo))}" alt="">`:`<img id="pePreview" class="avatar" style="width:80px;height:100px;display:none" alt="">`}
-  <input type="file" id="pePhotoFile" accept="image/*" aria-label="${t("pePhotoUpload")}"></p>
+  <p class="muted small" style="font-weight:800">${t("peCrop")}</p>
+  <p class="row peCropBtns"><button type="button" class="btn ghost sm" data-pe-crop="passport">${t("peCropPassport")}</button><button type="button" class="btn ghost sm" data-pe-crop="square">${t("peCropSquare")}</button></p>
+  <div class="row" style="align-items:flex-start"><div class="peCropFrame" id="peCropFrame">${p.photo?`<img id="pePreview" src="${esc(safeImg(p.photo))}" alt="">`:`<img id="pePreview" style="display:none" alt="">`}</div>
+  <input type="file" id="pePhotoFile" accept="image/*" aria-label="${t("pePhotoUpload")}"></div>
   <p class="row"><button type="button" class="btn ghost sm" id="pePhotoRemove">${t("pePhotoRemove")}</button></p>
   <div class="row"><div class="field"><label for="peZoom">${t("pcZoom")}</label><input type="range" id="peZoom" min="100" max="220" step="5" value="${esc(saved.zoom||100)}"></div>
-  <div class="field"><label for="pePosY">${t("pcPosY")}</label><input type="range" id="pePosY" min="0" max="100" step="5" value="${esc(saved.posY!==undefined?saved.posY:0)}"></div></div>
+  <div class="field"><label for="pePosY">${t("pcPosY")}</label><input type="range" id="pePosY" min="0" max="100" step="5" value="${esc(saved.posY!==undefined?saved.posY:50)}"></div><div class="field"><label for="pePosX">${t("pePosX")}</label><input type="range" id="pePosX" min="0" max="100" step="5" value="${esc(saved.posX!==undefined?saved.posX:50)}"></div></div>
   <p class="muted small">${t("pePhotoLocal")}</p>
   <p class="row"><button type="button" class="btn sm" id="peSave">${t("peSave")}</button></p>
  </div>
@@ -3770,7 +3791,7 @@ function profileEditHtml(p){
  <p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="pcDownload">${t("pcDownload")}</button></p></div>
  </div></div></div>`;
 }
-let _pePhotoData="",_pePhotoRemoved=false,_pcDesign="crimson-silk",_pcLayout="id",_pcImgCache={};
+let _pePhotoData="",_pePhotoRemoved=false,_peCropAspect="passport",_peCropTouched=false,_pcDesign="crimson-silk",_pcLayout="id",_pcImgCache={};
 function pcLoadImg(src){if(!src)return Promise.resolve(null);
  if(_pcImgCache[src])return _pcImgCache[src];
  _pcImgCache[src]=new Promise(res=>{const im=new Image();
@@ -3923,6 +3944,20 @@ function drawPhotoCard(cv,d,logo,photo){
  x.restore();
 }
 
+function fileToDataUrl(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||""));r.onerror=rej;r.readAsDataURL(f)})}
+/* 22.8.29 actual crop: square 600x600 / passport 600x750, zoom+move, jpeg <260k */
+function cropProfilePhoto(src,d){return new Promise((res,rej)=>{
+ const im=new Image();im.onload=()=>{
+  const W=600,H=d.crop==="square"?600:750,zoom=Math.max(1,Math.min(2.2,(+d.zoom||100)/100));
+  const base=Math.max(W/im.width,H/im.height)*zoom,w=im.width*base,h=im.height*base;
+  const px=(+d.posX||50)/100,py=(+d.posY||50)/100;
+  let q=.72,out="";
+  for(let i=0;i<5;i++){const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+   const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
+   x.drawImage(im,(W-w)*px,(H-h)*py,w,h);out=cv.toDataURL("image/jpeg",q);
+   if(out.length<200000)break;q=Math.max(.42,q-.1)}
+  out.length<260000?res(out):rej(new Error("too-big"))};
+ im.onerror=()=>rej(new Error("bad-image"));im.src=src})}
 function bindProfileEdit(p){
  const tg=$("peToggle"),form=$("peForm");if(!tg||!form)return;
  _pePhotoData="";_pePhotoRemoved=false;
@@ -3944,10 +3979,28 @@ function bindProfileEdit(p){
  fillPlaceFields("peDivision","peDistrict","peUpazilaList",
   saved.division!==undefined?saved.division:(p.division||""),
   saved.district!==undefined?saved.district:(p.district||""));
+ _peCropAspect=saved.crop==="square"?"square":"passport";_peCropTouched=false;
+ const cropFrame=$("peCropFrame"),cropImg=$("pePreview");
+ const applyCropPreview=()=>{if(!cropFrame||!cropImg)return;cropFrame.classList.toggle("square",_peCropAspect==="square");
+  const z=(+val("peZoom")||100)/100,px=(+val("pePosX")||50)-50,py=(+val("pePosY")||50)-50;
+  cropImg.style.transform=`scale(${z}) translate(${px*0.6}%,${py*0.6}%)`;
+  document.querySelectorAll("[data-pe-crop]").forEach(b=>b.classList.toggle("sel",b.dataset.peCrop===_peCropAspect))};
+ document.querySelectorAll("[data-pe-crop]").forEach(b=>b.onclick=()=>{_peCropAspect=b.dataset.peCrop;_peCropTouched=true;applyCropPreview();preview()});
+ if(cropFrame){let drag=null;
+  cropFrame.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,px:+val("pePosX")||50,py:+val("pePosY")||50};cropFrame.setPointerCapture(e.pointerId)});
+  cropFrame.addEventListener("pointermove",e=>{if(!drag)return;const r=cropFrame.getBoundingClientRect();
+   const nx=Math.max(0,Math.min(100,drag.px+(e.clientX-drag.x)/r.width*100)),ny=Math.max(0,Math.min(100,drag.py+(e.clientY-drag.y)/r.height*100));
+   if($("pePosX"))$("pePosX").value=nx;if($("pePosY"))$("pePosY").value=ny;_peCropTouched=true;applyCropPreview()});
+  cropFrame.addEventListener("pointerup",()=>{drag=null;preview()});}
+ ["peZoom","pePosX","pePosY"].forEach(id=>{const el=$(id);if(el)el.addEventListener("input",()=>{_peCropTouched=true;applyCropPreview()})});
  const read=()=>({name:val("peName").slice(0,80),role:val("peRole").slice(0,80),profession:val("peProfession").slice(0,120),design:_pcDesign,layout:_pcLayout,zoom:+val("peZoom")||100,posY:+val("pePosY")||0,blood:GROUPS.includes(val("peBlood"))?val("peBlood"):"",
   phone:normPhone(val("pePhone")),division:val("peDivision"),district:val("peDistrict"),
   upazila:val("peUpazila").slice(0,80),area:val("peArea").slice(0,120),last:val("peLast"),
-  email:val("peEmail").toLowerCase().slice(0,120),dob:val("peDob"),nid:enDigits(val("peNid")).slice(0,30)});
+  email:val("peEmail").toLowerCase().slice(0,120),dob:val("peDob"),nid:enDigits(val("peNid")).slice(0,30),
+  bio:val("peBio").slice(0,600),education:val("peEducation").slice(0,160),facebook:val("peFacebook").slice(0,200),
+  backupPhone:normPhone(val("peBackup")),emergencyName:val("peEmergencyName").slice(0,80),emergencyPhone:normPhone(val("peEmergencyPhone")),
+  hide:!!($("peHide")&&$("peHide").checked),platelet:!!($("pePlatelet")&&$("pePlatelet").checked),
+  posX:+val("pePosX")||50,crop:_peCropAspect});
  let pcTimer=null;
  const preview=()=>{clearTimeout(pcTimer);pcTimer=setTimeout(async()=>{
    const cv=$("pcPreview");if(!cv)return;
@@ -3955,12 +4008,12 @@ function bindProfileEdit(p){
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(_pePhotoRemoved?"":(_pePhotoData||p.photo||""))]);
    if($("pcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},90)};
  tg.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden){preview();$("peName").focus()}};
- ["peName","peRole","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosY"].forEach(id=>{
+ ["peName","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY","peBio","peEducation","peFacebook"].forEach(id=>{
   const el=$(id);if(el){el.addEventListener("input",preview);el.addEventListener("change",preview)}});
  const file=$("pePhotoFile");
  if(file)file.onchange=()=>{const f=file.files&&file.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{_pePhotoRemoved=false;_pePhotoData=String(r.result||"");
-   const im=$("pePreview");if(im){im.src=_pePhotoData;im.style.display=""}preview()};r.readAsDataURL(f)};
+   const im=$("pePreview");if(im){im.src=_pePhotoData;im.style.display=""}_peCropTouched=true;applyCropPreview();preview()};r.readAsDataURL(f)};
  const rm=$("pePhotoRemove");
  if(rm)rm.onclick=()=>{_pePhotoRemoved=true;_pePhotoData="";
   const im=$("pePreview");if(im)im.style.display="none";
@@ -3968,6 +4021,8 @@ function bindProfileEdit(p){
  const save=async()=>{
   const d=read();
   if(d.phone&&!isBdMobile(d.phone)){toast(t("phoneBad"),true);return false}
+  if((d.backupPhone&&!isBdMobile(d.backupPhone))||(d.emergencyPhone&&!isBdMobile(d.emergencyPhone))){toast(t("phoneBad"),true);return false}
+  if(d.facebook&&!/^https:\/\/(www\.)?(facebook\.com|fb\.com)\//i.test(d.facebook)){toast(t("peFbBad"),true);return false}
   if(d.email&&!isRealGmail(d.email)){toast(t("gmailOnly"),true);return false}
   if(isFutureDate(d.dob)||isFutureDate(d.last)){toast(t("dateFuture"),true);return false}
   if(d.district&&d.division&&divisionForDistrict(d.district)!==d.division){toast(t("placeMismatch"),true);return false}
@@ -3988,21 +4043,22 @@ function bindProfileEdit(p){
     (p.type==="committee"&&p.email&&em&&p.email.toLowerCase()===em));
   let photoData="";
   const pf=$("pePhotoFile");
-  if(pf&&pf.files&&pf.files[0]){try{photoData=await compressPhoto(pf.files[0])}catch(e){toast(t("vaPhotoBad"),true);return false}}
+  if(pf&&pf.files&&pf.files[0]){try{photoData=await cropProfilePhoto(_pePhotoData||await fileToDataUrl(pf.files[0]),d)}catch(e){toast(t("vaPhotoBad"),true);return false}}
   else if(_pePhotoRemoved)photoData="";
-  const hasPhotoChange=!!(pf&&pf.files&&pf.files[0])||_pePhotoRemoved;
+  else if(_peCropTouched&&p.photo&&/^data:image\//.test(p.photo)){try{photoData=await cropProfilePhoto(p.photo,d)}catch(e){photoData=""}}
+  const hasPhotoChange=!!(pf&&pf.files&&pf.files[0])||_pePhotoRemoved||!!photoData;
   if(p.type==="committee"&&isStaffRole()){
-   const upd={bloodGroup:d.blood,phone:d.phone,lastDonation:d.last,
+   const upd={bloodGroup:d.blood,phone:d.phone,lastDonation:d.last,facebook:d.facebook,
     division:d.division,district:d.district,upazila:d.upazila};
    if(hasPhotoChange)upd.photo=photoData;
    if(d.email)upd.email=d.email;
    if(lang==="en")upd.areaEn=d.area;else upd.area=d.area;
    if(d.name){if(lang==="en")upd.nameEn=d.name;else upd.name=d.name}
    if(d.role){if(lang==="en")upd.roleEn=d.role;else upd.role=d.role}
-   if(lang==="en")upd.professionEn=d.profession;else upd.profession=d.profession;
+   if(lang==="en"){upd.professionEn=d.profession;upd.bioEn=d.bio;upd.educationEn=d.education}else{upd.profession=d.profession;upd.bio=d.bio;upd.education=d.education}
    try{await updateDoc(doc(db,"committee",p.id),upd);
-    if(d.dob||d.nid)await setDoc(doc(db,"committeePrivate",p.id),
-      {...(d.dob?{dob:d.dob}:{}),...(d.nid?{nid:d.nid}:{})},{merge:true}).catch(()=>{});
+    await setDoc(doc(db,"committeePrivate",p.id),
+      {dob:d.dob,nid:d.nid,backupPhone:d.backupPhone,emergencyName:d.emergencyName,emergencyPhone:d.emergencyPhone},{merge:true}).catch(()=>{});
     toast(t("peSavedStaff"));loadTeam();return true}
    catch(e){toast(t("peSavedLocal"));return true}
   }
@@ -4021,7 +4077,7 @@ function bindProfileEdit(p){
       if(oldPhone)tx.delete(doc(db,"phoneIndex",oldPhone));
       tx.set(doc(db,"phoneIndex",d.phone),{donorId:p.id,createdAt:serverTimestamp()});
      }
-     const upd={division:d.division,district:d.district,upazila:d.upazila,area:d.area,last:d.last,profession:d.profession};
+     const upd={division:d.division,district:d.district,upazila:d.upazila,area:d.area,last:d.last,profession:d.profession,bio:d.bio,education:d.education,facebook:d.facebook,hide:d.hide,platelet:d.platelet};
      if(d.name)upd.name=d.name;
      if(d.blood)upd.group=d.blood;
      if(d.email)upd.email=d.email;
@@ -4033,6 +4089,7 @@ function bindProfileEdit(p){
      if(d.email)priv.email=d.email;
      if(d.dob)priv.dob=d.dob;
      if(d.nid)priv.nid=d.nid;
+     priv.backupPhone=d.backupPhone;priv.emergencyName=d.emergencyName;priv.emergencyPhone=d.emergencyPhone;
      tx.set(privRef,priv,{merge:true});
      if(ownProfile&&ownProfile.id===p.id)Object.assign(ownProfile,upd,{phone:d.phone||ownProfile.phone});
     });
@@ -4047,16 +4104,16 @@ function bindProfileEdit(p){
       tx.set(doc(db,"phoneIndex",d.phone),{donorId:currentUser.uid,createdAt:serverTimestamp()});
      });
     }
-    const upd={division:d.division,district:d.district,upazila:d.upazila,lastDonation:d.last};
+    const upd={division:d.division,district:d.district,upazila:d.upazila,lastDonation:d.last,facebook:d.facebook};
     if(d.blood)upd.bloodGroup=d.blood;
     if(d.phone)upd.phone=d.phone;
     if(d.email)upd.email=d.email;
     if(hasPhotoChange)upd.photo=photoData;
-    if(lang==="en"){upd.areaEn=d.area;upd.professionEn=d.profession;if(d.name)upd.nameEn=d.name}
-    else{upd.area=d.area;upd.profession=d.profession;if(d.name)upd.name=d.name}
+    if(lang==="en"){upd.areaEn=d.area;upd.professionEn=d.profession;upd.bioEn=d.bio;upd.educationEn=d.education;if(d.name)upd.nameEn=d.name}
+    else{upd.area=d.area;upd.profession=d.profession;upd.bio=d.bio;upd.education=d.education;if(d.name)upd.name=d.name}
     await updateDoc(doc(db,"committee",p.id),upd);
-    if(d.dob||d.nid)await setDoc(doc(db,"committeePrivate",p.id),
-      {...(d.dob?{dob:d.dob}:{}),...(d.nid?{nid:d.nid}:{})},{merge:true}).catch(()=>{});
+    await setDoc(doc(db,"committeePrivate",p.id),
+      {dob:d.dob,nid:d.nid,backupPhone:d.backupPhone,emergencyName:d.emergencyName,emergencyPhone:d.emergencyPhone},{merge:true}).catch(()=>{});
     loadTeam();
    }
    toast(t("peSavedOwn"));return true;
@@ -4241,7 +4298,7 @@ function renderMyProfile(){
  ${rows.length?`<div class="card profDetails"><h3>${t("myIdentityT")}</h3>${rows.join("")}${d?restHtml(d):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}):""}</div>`:""}
  ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
- ${m?profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||em}):d?profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",email:d.email||em}):""}
+ ${m?profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),bio:loc(m,"bio"),education:loc(m,"education"),facebook:m.facebook||"",email:m.email||em}):d?profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",bio:d.bio||"",education:d.education||"",facebook:d.facebook||"",hide:!!d.hide,platelet:!!d.platelet,email:d.email||em}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
  if(m)bindProfileEdit({type:"committee",id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:m.email||em,role:loc(m,"role")});
  if(d)bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
@@ -4267,6 +4324,8 @@ function renderProfile(){
   const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><b>${t(k)}</b><span>${v}</span></div>`)};
   row("profName",esc(d.name));
   row("profProfession",esc(d.profession||d.occupation||""));
+  row("peEducation",esc(d.education||""));
+  if(d.facebook&&/^https:\/\/(www\.)?(facebook\.com|fb\.com)\//i.test(d.facebook))row("profFacebook",`<a target="_blank" rel="noopener" href="${esc(d.facebook)}">facebook.com</a>`);
   row("profId",d.volunteerId?`<b>🪪 ${esc(num(d.volunteerId))}</b>`:"");
   row("profCommitteeStyle",esc(badgeStyleLabel(d.badge))+(d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",16):""));
   row("profAddressFull",esc(profilePlace(d)));
@@ -4287,7 +4346,7 @@ function renderProfile(){
    <div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
   </div></div><div class="profColR">
   ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}${restHtml(d)}</div>`:""}
-  ${profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",email:d.email||""})}
+  ${profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",bio:d.bio||"",education:d.education||"",facebook:d.facebook||"",hide:!!d.hide,platelet:!!d.platelet,email:d.email||""})}
   ${profilePostsHtml([d.name],d.email||"")}</div></div>`;
   bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||""),email:d.email||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
   document.title=d.name+" — "+t("orgName")+" (CBF)";
@@ -4308,6 +4367,7 @@ function renderProfile(){
  const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><b>${t(k)}</b><span>${v}</span></div>`)};
  row("profName",esc(loc(m,"name")));
  row("profProfession",esc(loc(m,"profession")));
+ row("peEducation",esc(loc(m,"education")));
  row("profRole",esc(loc(m,"role")));
  row("profCat",esc(loc(m,"cat")));
  row("profCommitteeStyle",esc(badgeStyleLabel(m.badge))+(m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",16):""));
@@ -4330,7 +4390,7 @@ function renderProfile(){
   <div class="bbActions" style="justify-content:center">${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div>
  </div></div><div class="profColR">
  ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}</div>`:""}
- ${profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession")})}
+ ${profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),bio:loc(m,"bio"),education:loc(m,"education"),facebook:m.facebook||""})}
  ${profilePostsHtml([m.name,m.nameEn],m.email||"")}</div></div>`;
  bindProfileEdit({type:"committee",id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:phOk?ph:"",email:m.email||"",role:loc(m,"role")});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
  document.title=loc(m,"name")+" — "+t("orgName")+" (CBF)";

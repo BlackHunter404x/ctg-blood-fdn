@@ -134,7 +134,8 @@ service cloud.firestore {
                          .hasOnly(['name', 'group', 'phone', 'email',
                                    'photo', 'profession', 'division',
                                    'district', 'upazila', 'area', 'last',
-                                   'hide', 'platelet', 'lastPlatelet'])
+                                   'hide', 'platelet', 'lastPlatelet',
+                                   'bio', 'education', 'facebook'])
                     && request.resource.data.name is string
                     && request.resource.data.name.size() >= 1
                     && request.resource.data.name.size() <= 80
@@ -162,7 +163,16 @@ service cloud.firestore {
                         || request.resource.data.get('last', '')
                              .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
                     && request.resource.data.get('hide', false) is bool
-                    && request.resource.data.get('platelet', false) is bool;
+                    && request.resource.data.get('platelet', false) is bool
+                    && request.resource.data.get('bio', '') is string
+                    && request.resource.data.get('bio', '').size() <= 600
+                    && request.resource.data.get('education', '') is string
+                    && request.resource.data.get('education', '').size() <= 160
+                    && request.resource.data.get('facebook', '') is string
+                    && request.resource.data.get('facebook', '').size() <= 200
+                    && (request.resource.data.get('facebook', '') == ''
+                        || request.resource.data.get('facebook', '')
+                             .matches('https://(www\\.)?(facebook\\.com|fb\\.com)/.*'));
     }
     // দাতার ব্যক্তিগত তথ্য (ফোন, বর্তমান ও স্থায়ী ঠিকানা, NID/জন্মনিবন্ধন, জন্মতারিখ,
     // পেশা, জরুরি যোগাযোগ): জমা সবার জন্য, পড়া/মোছা শুধু স্টাফ — কখনো প্রকাশ নয়
@@ -179,7 +189,7 @@ service cloud.firestore {
                        'permanentDivision', 'permanentDistrict', 'permanentUpazila',
                        'permanentArea', 'permanentLine',
                        'dob', 'occupation', 'emergencyName', 'emergencyPhone',
-                       'plateletWeight', 'plateletVein', 'uid', 'email', 'consent',
+                       'plateletWeight', 'plateletVein', 'uid', 'email', 'consent', 'backupPhone',
                        'regIp', 'deviceHash', 'deviceInfo'])
                     && request.resource.data.phone is string
                     && request.resource.data.phone.matches('01[3-9][0-9]{8}')
@@ -216,7 +226,8 @@ service cloud.firestore {
                              .affectedKeys()
                              .hasOnly(['phone', 'email', 'dob', 'nid',
                                        'occupation', 'emergencyName',
-                                       'emergencyPhone', 'presentDivision',
+                                       'emergencyPhone', 'backupPhone',
+                                       'presentDivision',
                                        'presentDistrict', 'presentUpazila',
                                        'presentArea', 'presentLine'])
                         && request.resource.data.phone is string
@@ -224,7 +235,10 @@ service cloud.firestore {
                              .matches('01[3-9][0-9]{8}')
                         && (request.resource.data.get('email', '') == ''
                             || isGmail(request.resource.data.email))
-                        && okStr('dob', 10) && okStr('nid', 30));
+                        && okStr('dob', 10) && okStr('nid', 30)
+                        && okStr('backupPhone', 14)
+                        && okStr('emergencyName', 80)
+                        && okStr('emergencyPhone', 14));
     }
 
     // Version 22.8.4 verification applications: document data staff-only,
@@ -574,7 +588,8 @@ service cloud.firestore {
                                    'profession', 'professionEn',
                                    'division', 'district', 'upazila',
                                    'area', 'areaEn', 'lastDonation',
-                                   'bio', 'bioEn', 'facebook'])
+                                   'bio', 'bioEn', 'facebook',
+                                   'education', 'educationEn'])
                     && request.resource.data.get('name', '') is string
                     && request.resource.data.get('name', '').size() <= 80
                     && request.resource.data.get('nameEn', '') is string
@@ -588,7 +603,20 @@ service cloud.firestore {
                     && (request.resource.data.get('email', '') == ''
                         || isGmail(request.resource.data.email))
                     && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 260000;
+                    && request.resource.data.get('photo', '').size() <= 260000
+                    && request.resource.data.get('bio', '') is string
+                    && request.resource.data.get('bio', '').size() <= 600
+                    && request.resource.data.get('bioEn', '') is string
+                    && request.resource.data.get('bioEn', '').size() <= 600
+                    && request.resource.data.get('education', '') is string
+                    && request.resource.data.get('education', '').size() <= 160
+                    && request.resource.data.get('educationEn', '') is string
+                    && request.resource.data.get('educationEn', '').size() <= 160
+                    && request.resource.data.get('facebook', '') is string
+                    && request.resource.data.get('facebook', '').size() <= 200
+                    && (request.resource.data.get('facebook', '') == ''
+                        || request.resource.data.get('facebook', '')
+                             .matches('https://(www\\.)?(facebook\\.com|fb\\.com)/.*'));
       allow delete: if isStaff();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়
@@ -602,33 +630,52 @@ service cloud.firestore {
                     && exists(/databases/$(database)/documents/committee/$(id))
                     && get(/databases/$(database)/documents/committee/$(id))
                          .data.get('email', '') == request.auth.token.email
-                    && request.resource.data.keys().hasOnly(['dob', 'nid'])
+                    && request.resource.data.keys().hasOnly(['dob', 'nid', 'backupPhone', 'emergencyName', 'emergencyPhone'])
                     && request.resource.data.get('dob', '') is string
                     && request.resource.data.get('dob', '').size() <= 10
                     && request.resource.data.get('nid', '') is string
-                    && request.resource.data.get('nid', '').size() <= 30;
+                    && request.resource.data.get('nid', '').size() <= 30
+                    && request.resource.data.get('backupPhone', '') is string
+                    && request.resource.data.get('backupPhone', '').size() <= 14
+                    && request.resource.data.get('emergencyName', '') is string
+                    && request.resource.data.get('emergencyName', '').size() <= 80
+                    && request.resource.data.get('emergencyPhone', '') is string
+                    && request.resource.data.get('emergencyPhone', '').size() <= 14;
       allow update: if signedIn()
                     && isGmail(request.auth.token.email)
                     && exists(/databases/$(database)/documents/committee/$(id))
                     && get(/databases/$(database)/documents/committee/$(id))
                          .data.get('email', '') == request.auth.token.email
                     && request.resource.data.diff(resource.data)
-                         .affectedKeys().hasOnly(['dob', 'nid'])
+                         .affectedKeys().hasOnly(['dob', 'nid', 'backupPhone', 'emergencyName', 'emergencyPhone'])
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '')
                     && request.resource.data.get('dob', '') is string
                     && request.resource.data.get('dob', '').size() <= 10
                     && request.resource.data.get('nid', '') is string
-                    && request.resource.data.get('nid', '').size() <= 30;
+                    && request.resource.data.get('nid', '').size() <= 30
+                    && request.resource.data.get('backupPhone', '') is string
+                    && request.resource.data.get('backupPhone', '').size() <= 14
+                    && request.resource.data.get('emergencyName', '') is string
+                    && request.resource.data.get('emergencyName', '').size() <= 80
+                    && request.resource.data.get('emergencyPhone', '') is string
+                    && request.resource.data.get('emergencyPhone', '').size() <= 14;
       allow create, update: if isStaff()
                     && request.resource.data.keys()
-                         .hasOnly(['volunteerId', 'dob', 'nid'])
+                         .hasOnly(['volunteerId', 'dob', 'nid', 'backupPhone',
+                                   'emergencyName', 'emergencyPhone'])
                     && request.resource.data.get('volunteerId', '') is string
                     && request.resource.data.get('volunteerId', '').size() <= 30
                     && request.resource.data.get('dob', '') is string
                     && request.resource.data.get('dob', '').size() <= 10
                     && request.resource.data.get('nid', '') is string
-                    && request.resource.data.get('nid', '').size() <= 30;
+                    && request.resource.data.get('nid', '').size() <= 30
+                    && request.resource.data.get('backupPhone', '') is string
+                    && request.resource.data.get('backupPhone', '').size() <= 14
+                    && request.resource.data.get('emergencyName', '') is string
+                    && request.resource.data.get('emergencyName', '').size() <= 80
+                    && request.resource.data.get('emergencyPhone', '') is string
+                    && request.resource.data.get('emergencyPhone', '').size() <= 14;
     }
     // ইভেন্ট পোস্ট (Facebook-স্টাইল: ক্যাপশন, তারিখ, একাধিক ছবি)।
     // announce=true হলেই কেবল হাইলাইট ব্যানার + ব্রাউজার নোটিফিকেশন;
