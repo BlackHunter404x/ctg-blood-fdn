@@ -1367,6 +1367,15 @@ body.vaPink header .headProfile,body.vaPink header .brandName{color:#fff!importa
 header .headProfile .av{background:#fff!important;color:#8c0a20!important;border:2px solid rgba(255,255,255,.9)!important}
 @media(max-width:640px){header #langBtn{min-width:52px;min-height:40px;padding:6px 10px;font-size:.86rem}header #burger{width:44px;height:40px;font-size:1.5rem}header .headProfile .av{width:38px;height:38px;flex-basis:38px}}
 @media(max-width:430px){header #langBtn{min-width:48px;padding:6px 8px}header #burger{width:42px}}
+/* Version 22.8.27: phone top banner fully visible, no side cut (user screenshot).
+   Replaces the 22.8.25 cover crop on mobile: contain + native 3/1 aspect shows the
+   whole 1600x533 banner edge-to-edge; matching dark fill behind it; banner kept
+   bright/vivid, home content below it slightly less bright. Desktop unchanged. */
+@media(max-width:640px){
+ .homeHero{overflow:hidden;background:linear-gradient(128deg,#12061c,#3d0714 55%,#6d081c)}
+ .homeHero .heroBanner{display:block;width:100%;height:auto;aspect-ratio:3/1;max-height:none;object-fit:contain;object-position:center;background:linear-gradient(128deg,#12061c,#3d0714 55%,#6d081c);filter:brightness(1.08) saturate(1.12) contrast(1.03)}
+ #page-home .homeWrap>*:not(.homeHero){filter:brightness(.96) saturate(.97)}
+}
 </style>
 </head>
 <body class="maintenance authChecking">
