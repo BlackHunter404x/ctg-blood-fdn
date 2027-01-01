@@ -2343,7 +2343,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp,getCountFromServer,increment,onSnapshot,orderBy,limit,deleteField,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp,getCountFromServer,increment,onSnapshot,orderBy,limit,deleteField,runTransaction,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,signInAnonymously,RecaptchaVerifier,signInWithPhoneNumber,sendPasswordResetEmail,signInWithEmailAndPassword,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={apiKey:"AIzaSyCqzjTSNZeTxgC43deO05vzD0oQzSYdsjU",authDomain:"ctg-blood-foundation.firebaseapp.com",projectId:"ctg-blood-foundation",storageBucket:"ctg-blood-foundation.firebasestorage.app",messagingSenderId:"584263330070",appId:"1:584263330070:web:61de89d12ead8006eb4837",databaseURL:"https://ctg-blood-foundation-default-rtdb.asia-southeast1.firebasedatabase.app"};
@@ -2362,7 +2362,7 @@ function isObviousBot(){
 }
 /* ক্লায়েন্ট রেট-লিমিট: একই ব্রাউজার থেকে স্প্যাম/বট জমা ঠেকাতে।
    আসল সুরক্ষা Firestore rules + reCAPTCHA; এটা অতিরিক্ত স্তর মাত্র। */
-const RATE_LIMITS={reg:{min:60000,max:3},req:{min:30000,max:5},cmp:{min:30000,max:5},fb:{min:30000,max:5},otp:{min:60000,max:5},rate:{min:30000,max:3},close:{min:5000,max:5},dash:{min:10000,max:5},like:{min:800,max:80},comment:{min:5000,max:12},donorReq:{min:30000,max:5},memberPost:{min:60000,max:3},report:{min:30000,max:5},va:{min:60000,max:3}};
+const RATE_LIMITS={reg:{min:60000,max:3},req:{min:30000,max:5},cmp:{min:30000,max:5},fb:{min:30000,max:5},otp:{min:90000,max:5},rate:{min:30000,max:3},close:{min:5000,max:5},dash:{min:10000,max:5},like:{min:800,max:80},comment:{min:5000,max:12},donorReq:{min:30000,max:5},memberPost:{min:60000,max:3},report:{min:30000,max:5},va:{min:60000,max:3}};
 function rateOk(key){
  const lim=RATE_LIMITS[key];if(!lim)return true;
  const now=Date.now();let hits=[];
@@ -2737,11 +2737,11 @@ async function recordAccountSignals(uid,email,phone,donorId){
       uid,email:String(email||"").toLowerCase().slice(0,120),phone:normPhone(phone||""),
       donorId:String(donorId||uid).slice(0,80),ip:String(c.ip||"").slice(0,64),
       deviceHash:c.kind==="same-device"?c.hash:"",device:deviceInfoStr().slice(0,220),
-      firstUid:String(first.firstUid).slice(0,128),firstEmail:String(first.firstEmail||"").slice(0,120),
+      firstUid:String(first.firstUid).slice(0,128),firstEmail:"",
       at:Date.now(),createdAt:serverTimestamp()}).catch(()=>{});
     }
    }else{
-    await setDoc(ref,{kind:c.kind,firstUid:uid,firstEmail:String(email||"").toLowerCase().slice(0,120),
+    await setDoc(ref,{kind:c.kind,firstUid:uid,
      at:Date.now(),createdAt:serverTimestamp()}).catch(()=>{});
    }
   }
@@ -3194,7 +3194,7 @@ function myCommitteeRecord(){
  /* Existing committee identity: committee email, login alias, or
     own/signup phone matching the committee record. Visitor (no
     signed-in user) and general/verified members get null. */
- if(!currentUser)return null;
+ if(!currentUser||currentUser.isAnonymous)return null;
  return committeeForLogin(myEmail())}
 function officialPhotocardAllowed(m){const mine=myCommitteeRecord();return!!(m&&mine&&mine.id===m.id)}
 function applyCommitteeOnlyVisibility(){try{document.body.classList.toggle("committeeMember",!!myCommitteeRecord())}catch(e){document.body.classList.remove("committeeMember")}}
@@ -3547,9 +3547,11 @@ function renderRequests(){
   if(!rateOk("close")){toast(t("tooMany"),true);return}
   const viaCbf=confirm(t("viaCbfQ"));
   b.disabled=true;
-  try{await updateDoc(doc(db,"requests",b.dataset.close),{closed:true,
-    status:viaCbf?"awaiting-verification":"completed",viaCbf,closeCode:code,closedAt:Date.now()});
-   updateDoc(doc(db,"requests",b.dataset.close),{closeCode:deleteField()}).catch(()=>{});
+  try{const _cb=writeBatch(db);
+   _cb.set(doc(db,"closeProofs",b.dataset.close),{code,uid:currentUser.uid,at:serverTimestamp()});
+   _cb.update(doc(db,"requests",b.dataset.close),{closed:true,
+    status:viaCbf?"awaiting-verification":"completed",viaCbf,closedAt:Date.now()});
+   await _cb.commit();
    toast(t("closedOk"));loadRequests();openRate(b.dataset.close,code)}
   catch(e){b.disabled=false;toast(t("codeMismatch"),true)}
  });
@@ -5605,7 +5607,7 @@ function otpStep(code){
  if(code)setTimeout(()=>$("otpCode").focus(),60);else setTimeout(()=>$("loginEmail").focus(),60);
 }
 function startResendCountdown(){
- otpResendLeft=30; /* 22.8.37: shorter resend wait */const btn=$("resendOtpBtn");
+ otpResendLeft=90; /* 22.8.48: sync with rules/apps-script 90s */const btn=$("resendOtpBtn");
  clearInterval(otpResendTimer);
  const tick=()=>{btn.disabled=otpResendLeft>0;
   btn.textContent=otpResendLeft>0?t("resendWait",{n:num(otpResendLeft)}):t("resendOtp");
@@ -5672,7 +5674,6 @@ async function verifyEmailOtp(){
    loginMsg(left>0?t("otpBad"):t("otpTooMany"));toast(left>0?t("otpBad"):t("otpTooMany"),true);
    $("otpCode").select();
   }else{
-   try{await updateDoc(ref,{attempts:5})}catch(e){}
    await deleteDoc(ref).catch(()=>{});
    try{localStorage.setItem(MEMBER_EMAIL_KEY,email)}catch(e){}
    justLoggedIn=true;
@@ -6699,8 +6700,8 @@ async function adminTab(k){
    const days=Number(prompt(t("banDuration")+" (1/7/30/90/365, 0="+t("banPermanent")+")","30"));
    if(isNaN(days)||days<0)return;const until=days?Date.now()+days*86400000:0;
    try{await updateDoc(doc(db,"donors",d.id),{verified:false,status:"suspended",suspendedUntil:until});
-    if(d.email)await setDoc(doc(db,"bans",banDocId("email",String(d.email).toLowerCase())),{type:"email",value:String(d.email).toLowerCase(),reason:"suspend",at:Date.now(),by:myEmail(),days,until,permanent:!days});
-    if(d.phone)await setDoc(doc(db,"bans",banDocId("phone",normPhone(d.phone))),{type:"phone",value:normPhone(d.phone),reason:"suspend",at:Date.now(),by:myEmail(),days,until,permanent:!days});
+    if(d.email)await setDoc(doc(db,"bans",banDocId("email",String(d.email).toLowerCase())),{type:"email",value:String(d.email).toLowerCase(),reason:"suspend",at:Date.now(),days,until,permanent:!days});
+    if(d.phone)await setDoc(doc(db,"bans",banDocId("phone",normPhone(d.phone))),{type:"phone",value:normPhone(d.phone),reason:"suspend",at:Date.now(),days,until,permanent:!days});
     logAdmin("member-suspend",d.name||d.id,days?days+"d":"permanent");toast(t("banAdded"));adminTab("donors")}catch(e){toast(t("mdFail"),true)}});
   $("adminBody").querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>{if(!confirm(t("confirmReject")))return;
    const rej=rows.find(x=>x.id===b.dataset.no);const rejPhone=normPhone((rej&&rej.phone)||"");
@@ -6884,7 +6885,7 @@ async function adminTab(k){
     :type==="phone"?isBdMobile(value)
     :/^[0-9a-f.:]{3,64}$/i.test(value);
    if(!ok||value===ADMIN){toast(t("banBad"),true);return}
-   const _bd=Number(val("banDays"))||0;await setDoc(doc(db,"bans",banDocId(type,value)),{type,value,reason:val("banReason").slice(0,200),at:Date.now(),by:(currentUser&&currentUser.email)||"",days:_bd,until:_bd?Date.now()+_bd*86400000:0,permanent:!_bd});
+   const _bd=Number(val("banDays"))||0;await setDoc(doc(db,"bans",banDocId(type,value)),{type,value,reason:val("banReason").slice(0,200),at:Date.now(),days:_bd,until:_bd?Date.now()+_bd*86400000:0,permanent:!_bd});
    toast(t("banAdded"));logAdmin("ban-add",type+":"+value,val("banReason"));adminTab("bans")};
   $("adminBody").querySelectorAll("[data-bandel]").forEach(b=>b.onclick=async()=>{if(confirm(t("confirmDelete"))){await deleteDoc(doc(db,"bans",b.dataset.bandel));toast(t("banRemoved"));logAdmin("ban-remove",b.dataset.bandel,"");adminTab("bans")}});
  }

@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "onlineUsers": {
-      ".read": "auth != null",
+      ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'alaminkhan46772@gmail.com' || auth.token.email === 'itzalamin160@gmail.com' || auth.token.email === 'rhraihan030@gmail.com')",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.isBoolean()"
@@ -11,15 +11,15 @@
     },
     "visits": {
       "total": {
-        ".read": "auth != null",
+        ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'alaminkhan46772@gmail.com' || auth.token.email === 'itzalamin160@gmail.com' || auth.token.email === 'rhraihan030@gmail.com')",
         ".write": "auth != null",
         ".validate": "newData.isNumber() && (!data.exists() ? newData.val() == 1 : newData.val() == data.val() + 1)"
       },
       "daily": {
         "$day": {
-          ".read": "auth != null",
+          ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'alaminkhan46772@gmail.com' || auth.token.email === 'itzalamin160@gmail.com' || auth.token.email === 'rhraihan030@gmail.com')",
           ".write": "auth != null",
-          ".validate": "newData.isNumber() && (!data.exists() ? newData.val() == 1 : newData.val() == data.val() + 1)"
+          ".validate": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.isNumber() && (!data.exists() ? newData.val() == 1 : newData.val() == data.val() + 1)"
         }
       }
     }

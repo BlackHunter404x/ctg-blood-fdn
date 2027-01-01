@@ -28,8 +28,19 @@ service cloud.firestore {
     // 22.8.6: if token has email (Google), claimed email must match it;
     // anonymous OTP sessions have no token email (known limit).
     function emailOk(claimed) {
-      return !('email' in request.auth.token)
-        || claimed == request.auth.token.email;
+      // 22.8.48: anonymous (no token email) may only claim ''.
+      return ('email' in request.auth.token)
+        ? (claimed == request.auth.token.email)
+        : (claimed == '');
+    }
+    function safePhoto(v) {
+      // 22.8.48: block arbitrary https image URLs (admin IP tracking);
+      // only inline data images or Google profile photos.
+      return v == ''
+        || (v is string && v.size() <= 260000
+            && v.matches('data:image/(jpeg|png|webp);base64,.*'))
+        || (v is string && v.size() <= 500
+            && v.matches('https://lh[0-9]+\\.googleusercontent\\.com/.*'));
     }
     function imgAt(imgs, i) {
       return imgs.size() <= i
@@ -62,6 +73,11 @@ service cloud.firestore {
              && get(/databases/$(database)/documents/bans/$('email_' + email)).data.get('until', 0) <= request.time.toMillis());
     }
 
+    function notBannedCaller() {
+      return !('email' in request.auth.token)
+        || !emailBanned(request.auth.token.email);
+    }
+
     // 22.8.46 audit compaction (semantics unchanged, verified by
     // expanding helpers back and diffing): nd()=incoming doc data,
     // od()=existing doc data, optStr/strMax = string+length checks
@@ -77,9 +93,10 @@ service cloud.firestore {
     // রক্তদাতা: শুধু অনুমোদিত দাতা সবার জন্য; নিবন্ধন সবার জন্য (verified:false বাধ্যতামূলক)
     // প্রকাশ্য ডকুমেন্টে ফোন/ঠিকানা/NID ঢোকানো যাবে না — শুধু খোঁজার মতো তথ্য
     match /donors/{id} {
+      allow create: if isAdmin();
       allow read: if (request.auth != null && od().verified == true) || isStaff()
                     || (signedIn() && od().get('uid', '') == request.auth.uid);
-      allow create: if nd().verified == false
+      allow create: if request.auth != null && nd().verified == false
                     && nd().keys().hasOnly(
                          ['name', 'group', 'gender', 'hide', 'division', 'district',
                           'upazila', 'area', 'last', 'platelet', 'lastPlatelet',
@@ -105,8 +122,24 @@ service cloud.firestore {
                         && nd().verified == false
                         && nd().get('uid','') == request.auth.uid
                         && nd().keys().hasOnly(['name','nameEn','group','gender','hide','division','district','upazila','area','last','profession','email','phone','photo','verified','uid','createdAt'])
-                        && nd().get('name','') is string
-                        && nd().get('photo','').size() <= 260000);
+                        && nd().email == request.auth.token.email
+                        && isGmail(nd().email)
+                        && nd().name is string
+                        && nd().name.size() >= 1
+                        && nd().name.size() <= 80
+                        && nd().group in ['A+','A-','B+','B-','AB+','AB-','O+','O-']
+                        && nd().gender in ['m','f']
+                        && nd().hide is bool
+                        && (nd().get('phone','') == ''
+                            || nd().get('phone','').matches('01[3-9][0-9]{8}'))
+                        && optStr('nameEn', 80)
+                        && optStr('division', 60)
+                        && optStr('district', 60)
+                        && optStr('upazila', 80)
+                        && optStr('area', 120)
+                        && optStr('last', 10)
+                        && optStr('profession', 120)
+                        && safePhoto(nd().get('photo','')));
       // Version 22.8.2 auto profile: Google login -> donors/{uid},
       // verified:false/status:pending, unique ID allocated in the same
       // transaction as counters/volunteer (+1) and phoneIndex.
@@ -133,7 +166,7 @@ service cloud.firestore {
                     && optStr('nameEn', 80)
                     && optStr('facebook', 200)
                     && optStr('education', 160)
-                    && optStr('photo', 260000)
+                    && safePhoto(nd().get('photo', ''))
                     && nd().volunteerSerial is int
                     && nd().volunteerSerial >= 2001
                     && nd().volunteerId.matches('CBF-[0-9]{4,}')
@@ -142,11 +175,7 @@ service cloud.firestore {
       // 22.8.39 admin full; moderator may only approve/unapprove
       // a member (verified/status/badge/ID), never delete/restrict.
       allow update, delete: if isAdmin();
-      allow update: if isMod()
-                    && nd().diff(od())
-                         .affectedKeys()
-                         .hasOnly(['verified', 'status', 'badge', 'phone',
-                                   'volunteerId', 'volunteerIdAt']);
+      // 22.8.48: moderator donor update removed (admin only, UI match).
       // 22.8.32: bio owner-editable again (Facebook-style profile).
       // 22.8.30: owner updates own donor-necessary profile fields
       // directly, NO admin approval (name BN/EN, group, phone,
@@ -159,7 +188,10 @@ service cloud.firestore {
       // education/facebook data is kept but no longer owner-edited.
       // Email must stay a real Gmail; phone a valid BD mobile.
       allow update: if signedIn()
+                    && notBannedCaller()
                     && od().get('uid', '') == request.auth.uid
+                    && (nd().get('email', '') == od().get('email', '')
+                        || nd().get('email', '') == request.auth.token.email)
                     && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['name', 'nameEn', 'group', 'phone',
@@ -184,7 +216,7 @@ service cloud.firestore {
                              .matches('01[3-9][0-9]{8}'))
                     && (nd().get('email', '') == ''
                         || isGmail(nd().email))
-                    && optStr('photo', 260000)
+                    && safePhoto(nd().get('photo', ''))
                     && optStr('profession', 120)
                     && optStr('bio', 300)
                     && optStr('division', 60)
@@ -205,7 +237,9 @@ service cloud.firestore {
         return nd().get(key, '') is string
             && nd().get(key, '').size() <= max;
       }
-      allow create: if (isStaff() || !phoneBanned(nd().phone))
+      allow create: if request.auth != null
+                    && (isStaff() || nd().get('uid', '') == request.auth.uid)
+                    && (isStaff() || !phoneBanned(nd().phone))
                     && nd().keys().hasOnly(
                       ['phone', 'address', 'nid',
                        'presentDivision', 'presentDistrict', 'presentUpazila',
@@ -245,7 +279,7 @@ service cloud.firestore {
       // occupation/present place directly, no approval. Stored
       // DOB/NID/backup/emergency data is kept, not owner-edited
       // from profile edit. uid itself can never change.
-      allow read: if isStaff()
+      allow read: if isAdmin()
                   || (signedIn()
                       && od().get('uid', '') == request.auth.uid);
       allow update: if isAdmin()
@@ -264,7 +298,12 @@ service cloud.firestore {
                              .matches('01[3-9][0-9]{8}')
                         && (nd().get('email', '') == ''
                             || isGmail(nd().email))
-                        && okStr('occupation', 80));
+                        && okStr('occupation', 80)
+                        && okStr('presentDivision', 60)
+                        && okStr('presentDistrict', 60)
+                        && okStr('presentUpazila', 80)
+                        && okStr('presentArea', 120)
+                        && okStr('presentLine', 300));
     }
 
     // Version 22.8.4 verification applications: document data staff-only,
@@ -280,17 +319,18 @@ service cloud.firestore {
                     && nd().docNumber is string
                     && nd().docNumber.size() >= 3
                     && nd().docNumber.size() <= 40
-                    && strMax(nd().photo, 260000)
+                    && safePhoto(nd().photo)
                     && nd().keys().hasOnly(
                          ['uid','email','donorId','name','docType','docNumber',
                           'photo','status','at','createdAt']);
-      allow read: if isStaff()
+      allow read: if isAdmin()
                     || (signedIn() && od().uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
     // আবেদনের গোপন কোড: তৈরি সবার জন্য, পড়া শুধু স্টাফ
     match /secrets/{id} {
-      allow create: if nd().keys().hasOnly(['code'])
+      allow create: if request.auth != null
+                    && nd().keys().hasOnly(['code'])
                     && nd().code is string
                     && nd().code.size() >= 6
                     && nd().code.size() <= 8
@@ -408,10 +448,9 @@ service cloud.firestore {
       // application to auto-copy it into the profile (token email must
       // match exactly; phone-only claim is not allowed — it would leak
       // private applications to anyone knowing a number).
-      allow read: if isStaff()
-                    || (request.auth != null && od().uid == request.auth.uid)
-                    || (request.auth != null
-                        && request.auth.token.get('email', '') != ''
+      allow read: if isAdmin()
+                    || (signedIn() && od().uid == request.auth.uid)
+                    || (signedIn()
                         && od().email == request.auth.token.email);
       allow update, delete: if isAdmin();
     }
@@ -419,7 +458,9 @@ service cloud.firestore {
     // জরুরি আবেদন
     match /requests/{id} {
       allow read: if (request.auth != null && od().approved == true) || isStaff();
-      allow create: if !phoneBanned(nd().contact)
+      allow create: if request.auth != null
+                    && emailOk(nd().get('requesterEmail', ''))
+                    && !phoneBanned(nd().contact)
                     && !emailBanned(nd().get('requesterEmail', ''))
                     && nd().approved == false
                     && nd().closed == false
@@ -452,22 +493,36 @@ service cloud.firestore {
                     && optStr('requesterEmail', 120);
       // স্টাফ সব বদলাতে পারবেন; আবেদনকারী সঠিক গোপন কোড দিলে শুধু বন্ধ করতে পারবেন
       allow update: if isStaff()
-        || (nd().diff(od()).affectedKeys()
-              .hasOnly(['closed', 'status', 'closeCode', 'viaCbf', 'closedAt'])
+        || (request.auth != null
+            && nd().diff(od()).affectedKeys()
+              .hasOnly(['closed', 'status', 'viaCbf', 'closedAt'])
+            && !('closeCode' in nd())
             && nd().closed == true
             && nd().status
                  in ['awaiting-verification', 'completed']
             && nd().get('viaCbf', false) is bool
             && nd().get('closedAt', 0) is int
             && exists(/databases/$(database)/documents/secrets/$(id))
-            && nd().closeCode ==
-               get(/databases/$(database)/documents/secrets/$(id)).data.code)
-        // বন্ধের পর public doc থেকে গোপন কোড মুছে ফেলা (শুধু ওই field-টাই)
-        || (od().closed == true
+            && getAfter(/databases/$(database)/documents/closeProofs/$(id)).data.code
+               == get(/databases/$(database)/documents/secrets/$(id)).data.code)
+        // 22.8.48: legacy closeCode cleanup staff-only.
+        || (isStaff()
+            && od().closed == true
             && nd().diff(od()).affectedKeys()
                  .hasOnly(['closeCode'])
             && !('closeCode' in nd()));
       allow delete: if isStaff();
+    }
+    // 22.8.48: write-only close proof; code never lands on public request.
+    match /closeProofs/{id} {
+      allow read: if false;
+      allow delete: if isStaff();
+      allow create, update: if request.auth != null
+                    && nd().keys().hasOnly(['code', 'uid', 'at'])
+                    && nd().code is string
+                    && nd().code.matches('[0-9]{6,8}')
+                    && nd().uid == request.auth.uid
+                    && nd().at == request.time;
     }
     // v93: অনুমোদিত জরুরি আবেদনের মিল-নোটিফিকেশন রেকর্ড (স্টাফ তৈরি করেন;
     // মিলে যাওয়া দাতা সাইটে/নোটিফিকেশনে দেখেন — গ্রুপ+বিভাগ/জেলা/থানা মিলিয়ে)
@@ -492,8 +547,12 @@ service cloud.firestore {
                   || (signedIn() && od().requesterEmail != ''
                       && od().requesterEmail == request.auth.token.email);
       allow create, update: if request.auth != null
+                    && notBannedCaller()
                     && nd().uid == request.auth.uid
                     && id == nd().requestId + '__' + request.auth.uid
+                    && exists(/databases/$(database)/documents/requests/$(nd().requestId))
+                    && nd().requesterEmail
+                       == get(/databases/$(database)/documents/requests/$(nd().requestId)).data.get('requesterEmail', '')
                     && nd().status == 'accepted'
                     && nd().keys().hasOnly(
                          ['requestId', 'uid', 'email', 'name', 'phone', 'group',
@@ -515,6 +574,7 @@ service cloud.firestore {
     match /urgentAcceptPublic/{id} {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null
+                    && notBannedCaller()
                     && nd().uid == request.auth.uid
                     && id == nd().requestId + '__' + request.auth.uid
                     && nd().status == 'accepted'
@@ -603,7 +663,7 @@ service cloud.firestore {
                     && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['photo', 'bio', 'bioEn'])
-                    && optStr('photo', 260000)
+                    && safePhoto(nd().get('photo', ''))
                     && optStr('bio', 300)
                     && optStr('bioEn', 300);
       allow delete: if isAdmin();
@@ -614,7 +674,7 @@ service cloud.firestore {
       // 22.8.30: committeePrivate is staff-only. Profile edit no
       // longer writes DOB/NID/backup/emergency (stored data kept);
       // volunteerId was and stays staff-only, never owner.
-      allow read: if isStaff();
+      allow read: if isAdmin();
       allow create, update: if isAdmin()
                     && nd().keys()
                          .hasOnly(['volunteerId', 'dob', 'nid', 'backupPhone',
@@ -715,7 +775,7 @@ service cloud.firestore {
                         || nd().noticeUpdatedAt is int);
       // স্টাফ (মডারেটরসহ) সরাসরি নোটিশ দিতে পারবেন — শুধু নোটিশ
       // field বদলানো যাবে, বাকি সেটিংস অ্যাডমিনের হাতেই থাকবে (v75)।
-      allow update: if isStaff()
+      allow update: if isAdmin()
                     && nd().diff(od())
                          .affectedKeys()
                          .hasOnly(['notice', 'noticeEn', 'noticeStyle',
@@ -816,11 +876,10 @@ service cloud.firestore {
                       (nd().hash == od().hash
                        && nd().exp == od().exp
                        && nd().at == od().at
-                       && (nd().attempts == od().attempts + 1
-                           || nd().attempts == 5))
-                      // নতুন কোড: অন্তত ৬০ সেকেন্ড পর, attempts আবার ০
+                       && nd().attempts == od().attempts + 1)
+                      // নতুন কোড: অন্তত ৯০ সেকেন্ড পর, attempts আবার ০
                       || (nd().attempts == 0
-                          && nd().at >= od().at + 60000)
+                          && nd().at >= od().at + 90000)
                     );
       // delete শুধু মেয়াদ শেষ হলে বা attempts পুড়ে গেলে — যাতে কেউ
       // অন্যের OTP মুছে ৬০ সেকেন্ডের resend সীমা bypass করতে না পারে
@@ -836,7 +895,7 @@ service cloud.firestore {
       allow list: if isStaff();
       allow create, update: if isAdmin()
                     && nd().keys().hasOnly(
-                         ['type', 'value', 'reason', 'at', 'by',
+                         ['type', 'value', 'reason', 'at',
                           'days', 'until', 'permanent'])
                     && nd().get('days', 0) is int
                     && nd().get('days', 0) >= 0
@@ -856,6 +915,7 @@ service cloud.firestore {
     // (targetEmail == নিজের verified/Google email)। মোছা শুধু স্টাফ।
     match /profileVisits/{id} {
       allow create: if request.auth != null
+                    && notBannedCaller()
                     && nd().keys().hasOnly(
                          ['targetType', 'targetId', 'targetName', 'targetEmail',
                           'viewerEmail', 'viewerName', 'at'])
@@ -866,8 +926,6 @@ service cloud.firestore {
                     && strMax(nd().viewerEmail, 120)
                     && emailOk(nd().viewerEmail)
                     && strMax(nd().viewerName, 120)
-                    && nd().get('publishAt', 0) is int
-                    && nd().get('publishAt', 0) >= 0
                     && nd().at is int;
       allow read: if isStaff()
                   || (signedIn() && od().targetEmail != ''
@@ -880,6 +938,7 @@ service cloud.firestore {
     match /profileRatings/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
+                    && notBannedCaller()
                     && nd().keys().hasOnly(
                          ['targetType', 'targetId', 'stars', 'feedback',
                           'byEmail', 'byName', 'at'])
@@ -909,6 +968,7 @@ service cloud.firestore {
     match /postLikes/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
+                    && notBannedCaller()
                     && id == nd().postId + '__' + request.auth.uid
                     && nd().keys().hasOnly(
                          ['postId', 'uid', 'byEmail', 'byName', 'at'])
@@ -931,6 +991,7 @@ service cloud.firestore {
     match /postComments/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
+                    && notBannedCaller()
                     && nd().keys().hasOnly(
                          ['postId', 'uid', 'byEmail', 'byName', 'text', 'at'])
                     && nd().postId is string
@@ -1016,6 +1077,7 @@ service cloud.firestore {
                   || (request.auth != null
                       && od().uid == request.auth.uid);
       allow create: if request.auth != null
+                    && notBannedCaller()
                     && nd().uid == request.auth.uid
                     && nd().status == 'pending'
                     && nd().get('announce', false) == false
@@ -1068,7 +1130,8 @@ service cloud.firestore {
                     || (signedIn()
                         && od().get('donorId', '')
                            == request.auth.uid);
-      allow create: if request.auth != null
+      allow create: if (isAdmin()
+                        || (signedIn() && nd().donorId == request.auth.uid))
                     && phone.matches('01[3-9][0-9]{8}')
                     && nd().keys().hasOnly(
                          ['donorId', 'createdAt'])
@@ -1082,6 +1145,7 @@ service cloud.firestore {
     // তৈরি সবার জন্য শর্তসাপেক্ষে, পড়া/সমাধান/মোছা শুধু স্টাফ।
     match /reports/{id} {
       allow create: if request.auth != null
+                    && notBannedCaller()
                     && nd().keys().hasOnly(
                          ['targetType', 'targetId', 'targetLabel', 'reason',
                           'note', 'evidence', 'reporterEmail', 'resolved', 'createdAt'])
@@ -1134,11 +1198,10 @@ service cloud.firestore {
       allow create: if signedIn()
                     && nd().firstUid == request.auth.uid
                     && nd().kind in ['same-ip', 'same-device']
-                    && nd().firstEmail == request.auth.token.email
                     && nd().at is int
                     && nd().createdAt == request.time
                     && nd().keys().hasOnly(
-                         ['kind', 'firstUid', 'firstEmail', 'at', 'createdAt']);
+                         ['kind', 'firstUid', 'at', 'createdAt']);
     }
     // 22.8.23: same IP/device multi-account alerts for staff.
     // IMEI cannot be read by a website; device = fingerprint hash.

@@ -1,5 +1,5 @@
-Contact: https://ctg-blood-fdn.pages.dev/#/contact
+Contact: mailto:itzalamin160@gmail.com
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: bn, en
 Canonical: https://ctg-blood-fdn.pages.dev/security.txt
-Policy: https://ctg-blood-fdn.pages.dev/#/contact
+Policy: mailto:itzalamin160@gmail.com
