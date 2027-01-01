@@ -91,7 +91,6 @@ service cloud.firestore {
       allow create: if signedIn()
                     && id == request.auth.uid
                     && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.donorId == request.auth.uid
                     && request.resource.data.email == request.auth.token.email
                     && request.resource.data.verified == false
                     && request.resource.data.status == 'pending'
@@ -155,6 +154,7 @@ service cloud.firestore {
     match /verificationRequests/{id} {
       allow create: if signedIn()
                     && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.donorId == request.auth.uid
                     && request.resource.data.email == request.auth.token.email
                     && request.resource.data.status == 'pending'
                     && request.resource.data.get('name', '') is string
@@ -288,7 +288,7 @@ service cloud.firestore {
     // 22.8.9: live responder listing — name/group/area only, NO phone/email.
     // Logged-in users see who accepted; private urgentAccepts keeps phone.
     match /urgentAcceptPublic/{id} {
-      allow read: if signedIn();
+      allow read: if request.auth != null;
       allow create, update: if request.auth != null
                     && request.resource.data.uid == request.auth.uid
                     && id == request.resource.data.requestId + '__' + request.auth.uid
@@ -315,7 +315,7 @@ service cloud.firestore {
     }
     // সফল রক্তদান ও পরিসংখ্যান: সংখ্যা সবার জন্য, রেকর্ড শুধু স্টাফ
     match /monthlyReports/{id} {
-      allow read: if signedIn();
+      allow read: if request.auth != null;
       allow create, update: if isStaff()
         && request.resource.data.keys().hasOnly(['month','totalRequests','managed','noUpdate','by','updatedAt'])
         && request.resource.data.month == id
@@ -591,7 +591,8 @@ service cloud.firestore {
                       (request.resource.data.hash == resource.data.hash
                        && request.resource.data.exp == resource.data.exp
                        && request.resource.data.at == resource.data.at
-                       && request.resource.data.attempts == resource.data.attempts + 1)
+                       && (request.resource.data.attempts == resource.data.attempts + 1
+                           || request.resource.data.attempts == 5))
                       // নতুন কোড: অন্তত ৬০ সেকেন্ড পর, attempts আবার ০
                       || (request.resource.data.attempts == 0
                           && request.resource.data.at >= resource.data.at + 60000)
@@ -669,7 +670,6 @@ service cloud.firestore {
                     && request.resource.data.feedback.size() <= 1000
                     && request.resource.data.byEmail is string
                     && request.resource.data.byEmail.size() <= 120
-                    && emailOk(request.resource.data.byEmail)
                     && emailOk(request.resource.data.byEmail)
                     && request.resource.data.byEmail != ''
                     && !(request.resource.data.targetType == 'volunteer'
@@ -863,7 +863,7 @@ service cloud.firestore {
     // একই নম্বরে দ্বিতীয় নিবন্ধন rules-এই আটকে যাবে।
     // get সবার জন্য (নিবন্ধনের আগে যাচাই), list/update/delete শুধু স্টাফ।
     match /phoneIndex/{phone} {
-      allow get: if phone.matches('01[3-9][0-9]{8}');
+      allow get: if request.auth != null && phone.matches('01[3-9][0-9]{8}');
       allow list, update, delete: if isStaff();
       allow create: if request.auth != null
                     && phone.matches('01[3-9][0-9]{8}')

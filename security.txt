@@ -1,5 +1,5 @@
-Contact: https://cbf-ctg.netlify.app/#/contact
+Contact: https://ctg-blood-fdn.pages.dev/#/contact
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: bn, en
-Canonical: https://cbf-ctg.netlify.app/security.txt
-Policy: https://cbf-ctg.netlify.app/#/contact
+Canonical: https://ctg-blood-fdn.pages.dev/security.txt
+Policy: https://ctg-blood-fdn.pages.dev/#/contact
