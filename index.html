@@ -3267,20 +3267,21 @@ $("regSubmit").onclick=async()=>{if(!busyStart("regSubmit"))return;try{
 /* v83: built-in committee fallback — previous committee always restored
    even if the Firestore committee collection is empty or unreachable.
    Firestore data, when present, replaces this list. */
+/* Version 22.8.15: committee blood groups from Raihan list (14 known; Raihan + Mahathir unknown placeholder). Phones/DOB/address unchanged. */
 const TEAM_FALLBACK=[
 {id:"fb-president",name:"রবিউল হোসেন রায়হান",nameEn:"Robiul Hossain Raihan",role:"প্রতিষ্ঠাতা ও সভাপতি",roleEn:"Founder & President",phone:"01576712871",photo:"president.jpg",order:1,badge:"committee",email:"rhraihan030@gmail.com"},
-{id:"fb-arifur",name:"আরিফুর রহমান",nameEn:"Arifur Rahman",role:"উপদেষ্টা",roleEn:"Advisor",phone:"01840061304",photo:"arifur.jpg",order:2,badge:"committee"},
-{id:"fb-nayeem",name:"মোহাম্মদ নাঈম উদ্দিন",nameEn:"Mohammad Nayeem Uddin",role:"উপদেষ্টা",roleEn:"Advisor",phone:"01872636192",photo:"nayeem.jpg",order:3,badge:"committee"},
-{id:"fb-sabbir",name:"সাব্বির হোসেন",nameEn:"Md Sabbir Hossen",role:"সহ-সভাপতি",roleEn:"Vice President",phone:"01889873473",photo:"sabbir.jpg",order:4,badge:"committee"},
-{id:"fb-arif",name:"আরিফ বিল্লাহ",nameEn:"Arif Billah",role:"সাধারণ সম্পাদক",roleEn:"General Secretary",phone:"01400433392",photo:"secretary.jpg",order:5,badge:"committee"},
-{id:"fb-shawon",name:"শাওন চৌধুরী রাসেল",nameEn:"Shawon Chowdhury Rasel",role:"সহ-সাধারণ সম্পাদক",roleEn:"Joint General Secretary",phone:"01830873472",photo:"shawon.jpg",order:6,badge:"committee"},
-{id:"fb-istiak",name:"ইশতিয়াক ইবনে ইলিয়াস",nameEn:"Istiak Ibn Elias",role:"সাংগঠনিক সম্পাদক",roleEn:"Organizational Secretary",phone:"01883636196",photo:"istiak.jpg",order:7,badge:"committee"},
+{id:"fb-arifur",name:"আরিফুর রহমান",nameEn:"Arifur Rahman",role:"উপদেষ্টা",roleEn:"Advisor",phone:"01840061304",photo:"arifur.jpg",order:2,badge:"committee",bloodGroup:"B+"},
+{id:"fb-nayeem",name:"মোহাম্মদ নাঈম উদ্দিন",nameEn:"Mohammad Nayeem Uddin",role:"উপদেষ্টা",roleEn:"Advisor",phone:"01872636192",photo:"nayeem.jpg",order:3,badge:"committee",bloodGroup:"A+"},
+{id:"fb-sabbir",name:"সাব্বির হোসেন",nameEn:"Md Sabbir Hossen",role:"সহ-সভাপতি",roleEn:"Vice President",phone:"01889873473",photo:"sabbir.jpg",order:4,badge:"committee",bloodGroup:"O+"},
+{id:"fb-arif",name:"আরিফ বিল্লাহ",nameEn:"Arif Billah",role:"সাধারণ সম্পাদক",roleEn:"General Secretary",phone:"01400433392",photo:"secretary.jpg",order:5,badge:"committee",bloodGroup:"B+"},
+{id:"fb-shawon",name:"শাওন চৌধুরী রাসেল",nameEn:"Shawon Chowdhury Rasel",role:"সহ-সাধারণ সম্পাদক",roleEn:"Joint General Secretary",phone:"01830873472",photo:"shawon.jpg",order:6,badge:"committee",bloodGroup:"AB+"},
+{id:"fb-istiak",name:"ইশতিয়াক ইবনে ইলিয়াস",nameEn:"Istiak Ibn Elias",role:"সাংগঠনিক সম্পাদক",roleEn:"Organizational Secretary",phone:"01883636196",photo:"istiak.jpg",order:7,badge:"committee",bloodGroup:"AB+"},
 {id:"fb-alamin",name:"আল আমিন হাসান অনিক",nameEn:"Al Amin Hasan Anik",role:"সহ-সাংগঠনিক সম্পাদক",roleEn:"Assistant Organizational Secretary",phone:"01890249777",photo:"alamin.jpg?v=chest3",order:8,badge:"committee",bloodGroup:"O+",division:"চট্টগ্রাম",district:"চট্টগ্রাম",upazila:"বন্দর",area:"বন্দর, চট্টগ্রাম",areaEn:"Bandar, Chattogram",email:"alaminkhan46772@gmail.com",profession:"ওয়েব ডেভেলপার ও অ্যাপ ডেভেলপার",professionEn:"Web Developer & App Developer",cat:"কেন্দ্রীয় কার্যনির্বাহী কমিটি",catEn:"Central Executive Committee"},
-{id:"fb-imran",name:"ইমরান হোসেন নিশান",nameEn:"Imran Hossain Nishan",role:"অর্থ ও দপ্তর সম্পাদক",roleEn:"Finance & Office Secretary",phone:"01575700071",photo:"imran.jpg",order:9,badge:"committee"},
-{id:"fb-jannatul",name:"জান্নাতুল ফেরদৌস",nameEn:"Jannatul Ferdous",role:"রক্ত ব্যবস্থাপনা সম্পাদক",roleEn:"Blood Management Secretary",phone:"01878636169",photo:"jannatul.jpg",order:10,badge:"committee"},
-{id:"fb-sakib",name:"কাজী মোহাম্মদ শাকিব",nameEn:"Kazi Mohammad Sakib",role:"সহযোগী রক্ত ব্যবস্থাপনা সম্পাদক",roleEn:"Associate Blood Management Secretary",phone:"01958258112",photo:"sakib.jpg",order:11,badge:"committee"},
-{id:"fb-akbilul",name:"আকবিলুল ইসলাম",nameEn:"Akbillul Islam",role:"স্বাস্থ্য ও হাসপাতাল বিষয়ক সম্পাদক",roleEn:"Health & Hospital Secretary",phone:"01570272314",photo:"akbilul.jpg",order:12,badge:"committee"},
-{id:"fb-nabil",name:"নাবিল মাহমুদ",nameEn:"Nabil Mahmud",role:"তথ্য ও প্রচার সম্পাদক",roleEn:"Information & Publicity Secretary",phone:"01881636197",photo:"nabil.jpg",order:13,badge:"committee"},
+{id:"fb-imran",name:"ইমরান হোসেন নিশান",nameEn:"Imran Hossain Nishan",role:"অর্থ ও দপ্তর সম্পাদক",roleEn:"Finance & Office Secretary",phone:"01575700071",photo:"imran.jpg",order:9,badge:"committee",bloodGroup:"O+"},
+{id:"fb-jannatul",name:"জান্নাতুল ফেরদৌস",nameEn:"Jannatul Ferdous",role:"রক্ত ব্যবস্থাপনা সম্পাদক",roleEn:"Blood Management Secretary",phone:"01878636169",photo:"jannatul.jpg",order:10,badge:"committee",bloodGroup:"O+"},
+{id:"fb-sakib",name:"কাজী মোহাম্মদ শাকিব",nameEn:"Kazi Mohammad Sakib",role:"সহযোগী রক্ত ব্যবস্থাপনা সম্পাদক",roleEn:"Associate Blood Management Secretary",phone:"01958258112",photo:"sakib.jpg",order:11,badge:"committee",bloodGroup:"B-"},
+{id:"fb-akbilul",name:"আকবিলুল ইসলাম",nameEn:"Akbillul Islam",role:"স্বাস্থ্য ও হাসপাতাল বিষয়ক সম্পাদক",roleEn:"Health & Hospital Secretary",phone:"01570272314",photo:"akbilul.jpg",order:12,badge:"committee",bloodGroup:"A+"},
+{id:"fb-nabil",name:"নাবিল মাহমুদ",nameEn:"Nabil Mahmud",role:"তথ্য ও প্রচার সম্পাদক",roleEn:"Information & Publicity Secretary",phone:"01881636197",photo:"nabil.jpg",order:13,badge:"committee",bloodGroup:"O+"},
 {id:"fb-faruq",name:"ফারুক হোসেন",nameEn:"Faruq Hossain",role:"তথ্য ও প্রচার সম্পাদক",roleEn:"Information & Publicity Secretary",phone:"01328170579",photo:"faruq.jpg",order:14,badge:"committee",bloodGroup:"O+",area:"কাপ্তাই রাস্তার মাথা, চট্টগ্রাম",areaEn:"Kaptai Rastar Matha, Chattogram"},
 {id:"fb-ashraful",name:"মোঃ আশরাফুল ইসলাম",nameEn:"Md Asraful Islam",role:"যুগ্ম তথ্য ও প্রচার সম্পাদক",roleEn:"Joint Information & Publicity Secretary",phone:"01933693863",photo:"ashraful.jpg",order:15,badge:"committee",bloodGroup:"AB+",area:"হালিশহর বি-ব্লক, চট্টগ্রাম",areaEn:"Halishahar B-block, Chattogram"},
 {id:"fb-mahathir",name:"মাহাথির ইব্রাহিম অর্ক",nameEn:"Mahathir Ibrahim Orko",role:"পরিবেশ ও জলবায়ু বিষয়ক সম্পাদক",roleEn:"Environment & Climate Secretary",phone:"01836297107",photo:"mahathir.jpg",order:16,badge:"committee"}];
@@ -3312,6 +3313,7 @@ async function loadTeam(){
       ||(m.order&&x.order===m.order)
       ||keyName(m.name)===keyName(x.name)||keyName(m.nameEn)===keyName(x.nameEn));
     if(f)["name","nameEn","role","roleEn","phone","photo","badge","order","bloodGroup","division","district","upazila","area","areaEn","email","profession","professionEn","cat","catEn"].forEach(k=>{if(!m[k]&&f[k])m[k]=f[k]});
+    if(f&&f.bloodGroup)m.bloodGroup=f.bloodGroup; /* 22.8.15 Raihan list authoritative */
     m.division=m.division||"চট্টগ্রাম";m.district=m.district||"চট্টগ্রাম";
    });
    /* Committee are members too: anyone missing from live docs (or with
@@ -5218,6 +5220,7 @@ async function adminFind(){
      ||(m.order&&x.order===m.order)
      ||keyName(m.name)===keyName(x.name)||keyName(m.nameEn)===keyName(x.nameEn));
    if(f)["name","nameEn","role","roleEn","phone","photo","badge","order","bloodGroup","division","district","upazila","area","areaEn","email","profession","professionEn","cat","catEn"].forEach(k=>{if(!m[k]&&f[k])m[k]=f[k]});
+    if(f&&f.bloodGroup)m.bloodGroup=f.bloodGroup; /* 22.8.15 Raihan list authoritative */
   });
   TEAM_FALLBACK.forEach(f=>{
    if(!live.some(m=>normPhone(m.phone||"")===f.phone||keyName(m.name)===keyName(f.name)||keyName(m.nameEn)===keyName(f.nameEn)))
@@ -5542,6 +5545,7 @@ async function adminTab(k){
  if(k==="team"){
   const sn=await getDocs(collection(db,"committee"));
   const list=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||99)-(b.order||99));
+  list.forEach(m=>{m.bloodGroup=normGroup(m.bloodGroup||m.group||m.blood);const f=TEAM_FALLBACK.find(x=>(m.phone&&normPhone(m.phone)===x.phone)||(m.order&&x.order===m.order)||String(m.nameEn||"").toLowerCase()===x.nameEn.toLowerCase());if(f&&f.bloodGroup)m.bloodGroup=f.bloodGroup});
   try{const psn=await getDocs(collection(db,"committeePrivate"));const pmap={};psn.docs.forEach(d=>pmap[d.id]=d.data().volunteerId||"");list.forEach(m=>m.volunteerId=pmap[m.id]||"")}catch(e){}
   body(`<div class="card"><h3 id="mFormTitle">${t("addMember")}</h3><div class="row">
    <div class="field"><label>${t("mName")}</label><input id="mn"></div>
@@ -5571,7 +5575,7 @@ async function adminTab(k){
    <div class="field"><label>${t("badgeType")}</label><select id="mb"><option value="committee">${t("badgeCommittee")}</option><option value="member">${t("badgeMember")}</option><option value="blue">${t("badgeBlue")}</option><option value="none">${t("badgeNone")}</option></select></div></div>
    <p class="muted small">${t("profPublicNote")}</p>
    <p style="margin-top:14px"><button type="button" class="btn sm" id="madd">${t("add")}</button> <button type="button" class="btn ghost sm" id="mCancel" style="display:none">${t("mCancelEdit")}</button></p></div>`
-   +(list.length?list.map(m=>`<div class="card" style="margin-top:12px"><b>${esc(loc(m,"name"))}</b>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",15)} — ${esc(loc(m,"role"))} <span class="muted small">${esc(loc(m,"cat"))} · ${t("orderLbl")} ${num(m.order||99)}${m.phone?" · 📞 "+esc(num(m.phone)):""}${m.volunteerId?" · 🪪 "+t("volIdLbl")+": "+esc(num(m.volunteerId)):""}${profilePlace(m)?" · 📍 "+esc(profilePlace(m)):""}</span>
+   +(list.length?list.map(m=>`<div class="card" style="margin-top:12px"><b>${esc(loc(m,"name"))}</b>${m.badge==="none"?"":vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",15)} — ${esc(loc(m,"role"))} <span class="muted small">${esc(loc(m,"cat"))} · ${t("orderLbl")} ${num(m.order||99)}${m.phone?" · 📞 "+esc(num(m.phone)):""}${m.volunteerId?" · 🪪 "+t("volIdLbl")+": "+esc(num(m.volunteerId)):""}${profilePlace(m)?" · 📍 "+esc(profilePlace(m)):""}</span> ${bloodCardBadge(m.bloodGroup)}
      <span style="float:right"><a class="btn ghost sm" href="#/profile/${esc(encodeURIComponent(m.id))}">👤 ${t("profView")}</a> <button type="button" class="btn ghost sm" data-medit="${esc(m.id)}">${t("mEdit")}</button> <button type="button" class="btn ghost sm" data-mdel="${esc(m.id)}">${t("del")}</button></span></div>`).join(""):`<div class="empty" style="margin-top:14px">${t("noMembers")}</div>`));
   let mEditId=null;
   fillPlaceFields("mdivision","mdistrict","mupazilaList","","");
