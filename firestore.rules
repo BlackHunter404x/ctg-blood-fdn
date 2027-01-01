@@ -29,6 +29,10 @@ service cloud.firestore {
     function phoneBanned(phone) {
       return exists(/databases/$(database)/documents/bans/$('phone_' + phone));
     }
+    function emailBanned(email) {
+      return email is string && email.size() > 0
+        && exists(/databases/$(database)/documents/bans/$('email_' + email));
+    }
 
     // রক্তদাতা: শুধু অনুমোদিত দাতা সবার জন্য; নিবন্ধন সবার জন্য (verified:false বাধ্যতামূলক)
     // প্রকাশ্য ডকুমেন্টে ফোন/ঠিকানা/NID ঢোকানো যাবে না — শুধু খোঁজার মতো তথ্য
@@ -105,6 +109,7 @@ service cloud.firestore {
     match /requests/{id} {
       allow read: if resource.data.approved == true || isStaff();
       allow create: if !phoneBanned(request.resource.data.contact)
+                    && !emailBanned(request.resource.data.get('requesterEmail', ''))
                     && request.resource.data.approved == false
                     && request.resource.data.closed == false
                     && request.resource.data.keys().hasOnly(

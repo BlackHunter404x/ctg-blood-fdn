@@ -11,7 +11,13 @@
      'unsafe-inline' is unavoidable in this single-file app; keep allowlist tight. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://api.ipify.org https://ipapi.co https://script.google.com https://script.googleusercontent.com https://www.google.com https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://www.google.com https://accounts.google.com https://ctg-blood-foundation.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta property="og:title" content="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF)">
-<meta property="og:image" content="logo.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blackhunter404x.github.io/ctg-blood-fdn/">
+<meta property="og:image" content="https://blackhunter404x.github.io/ctg-blood-fdn/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF)">
+<meta name="twitter:description" content="রক্তদাতা খুঁজুন, জরুরি রক্তের আবেদন করুন, রক্তদাতা হিসেবে নিবন্ধন করুন।">
+<meta name="twitter:image" content="https://blackhunter404x.github.io/ctg-blood-fdn/logo.jpg">
 <meta property="og:description" content="রক্তদাতা খুঁজুন, জরুরি রক্তের আবেদন করুন, রক্তদাতা হিসেবে নিবন্ধন করুন।">
 <link rel="icon" type="image/jpeg" href="logo.jpg">
 <link rel="apple-touch-icon" href="logo.jpg">
@@ -1184,6 +1190,45 @@ html[data-theme="white"] footer .footSimple a,html[data-theme="sunset"] footer .
 .homeHero{background:linear-gradient(128deg,#12061c,#3d0714)}
 .homeHero .heroBanner{width:100%;height:auto;aspect-ratio:1600/533;max-height:320px;object-fit:contain;object-position:center bottom;background:linear-gradient(128deg,#12061c,#3d0714)}
 @media(max-width:640px){.homeHero .heroBanner{aspect-ratio:1600/533;max-height:none;object-fit:contain}}
+
+/* ===== v117: banner no duplicate strip, header far-right, premium photocard ===== */
+.homeHero{border-radius:26px;box-shadow:0 24px 54px rgba(60,4,20,.28)}
+.homeHero .heroBanner{width:100%;height:auto;aspect-ratio:1600/533;max-height:none;object-fit:contain;object-position:center;background:linear-gradient(128deg,#12061c,#3d0714)}
+.homeSearch{margin-top:0;border-radius:24px;box-shadow:0 18px 44px rgba(60,4,20,.16)}
+header .bar{max-width:none;width:100%;margin:0;padding:0 14px;box-sizing:border-box}
+header .headBtns{margin-left:auto!important;justify-content:flex-end;flex:0 0 auto}
+header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:1024px){
+ header{display:flex;align-items:center;gap:8px;padding:0 14px}
+ header .bar{display:contents}
+ header .brand{order:1;flex:0 1 auto;height:var(--headerH)}
+ header .rowNav{order:2;flex:1 1 auto;justify-content:center;padding:0;max-width:none;min-width:0}
+ header .headBtns{order:3;margin-left:auto!important;height:var(--headerH)}
+ header #burger{display:none!important}
+}
+@media(max-width:1023px){
+ header .bar{display:flex;align-items:center}
+ header .headBtns{margin-left:auto!important}
+ header #burger{order:9}
+}
+/* premium photocard / bloodcard maker */
+#page-bloodcard .card{border-radius:28px;border:1px solid var(--glassBorder,var(--line));box-shadow:0 24px 56px rgba(90,8,32,.18);padding:26px}
+#page-bloodcard .bcMaker{gap:26px;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr)}
+#page-bloodcard input,#page-bloodcard select,.peGrid input,.peGrid select{border-radius:14px!important;padding:12px 14px!important;border:1.5px solid var(--glassBorder,var(--line))!important;background:var(--glassStrong)!important}
+#page-bloodcard input:focus,#page-bloodcard select:focus,.peGrid input:focus,.peGrid select:focus{outline:3px solid rgba(216,31,54,.25);border-color:#d81f36!important}
+.pcPreviewWrap{background:linear-gradient(160deg,#160a24,#4a0414 58%,#8c0a20);color:#fff;border-radius:26px;padding:20px 18px 22px;box-shadow:0 24px 54px rgba(60,4,20,.34);border:1px solid rgba(245,179,1,.35)}
+.pcPreviewWrap .muted{color:#ffd7de!important}
+.pcDesigns{gap:10px;margin:12px 0 16px}
+.pcDesign{border-radius:16px;padding:8px 5px;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.22);color:#fff;transition:transform .18s,box-shadow .18s,border-color .18s}
+.pcDesign:hover{transform:translateY(-2px)}
+.pcDesign .sw{height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.pcDesign.sel{border-color:#f5b301;box-shadow:0 0 0 3px rgba(245,179,1,.35),0 12px 26px rgba(0,0,0,.30)}
+#pcPreview,#bcPreview{width:100%;max-width:380px;height:auto;aspect-ratio:4/5;border-radius:24px;border:4px solid rgba(255,255,255,.85);box-shadow:0 26px 58px rgba(0,0,0,.42);background:#fff5f6}
+#bcDownload,#pcDownload{background:linear-gradient(135deg,#f5b301,#d81f36)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:13px 24px!important;font-weight:900;box-shadow:0 14px 32px rgba(216,31,54,.38)}
+#pePreview{object-fit:contain!important;object-position:center top!important;background:linear-gradient(160deg,#fff5f6,#ffe3e8);border-radius:16px;border:2px solid rgba(216,31,54,.25)}
+@media(max-width:860px){#page-bloodcard .bcMaker{grid-template-columns:1fr}#page-bloodcard .card{padding:18px}.pcDesigns{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:430px){.pcDesigns{grid-template-columns:repeat(2,1fr)}header .headProfile .nm{display:none}}
+.profRow{padding:11px 12px;border-radius:12px}.profRow:nth-child(even){background:rgba(216,31,54,.055)}html[data-theme="dark"] .profRow:nth-child(even),html[data-theme="midnight"] .profRow:nth-child(even){background:rgba(255,255,255,.06)}.promoNote{background:linear-gradient(135deg,#fff3cd,#ffe3e8);color:#6d1020;border:1.5px dashed #d81f36;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;margin:0 0 16px}
 </style>
 </head>
 <body class="maintenance">
@@ -1255,8 +1300,7 @@ html[data-theme="white"] footer .footSimple a,html[data-theme="sunset"] footer .
 <section class="page" id="page-home"><div class="wrap homeWrap">
 <div class="hero homeHero">
 <img class="heroBanner" id="heroBanner" src="banner-crimson.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশন — রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ / Chattogram Blood Foundation" width="1600" height="533" fetchpriority="high" decoding="async">
-<div class="homeHeroText"><h1 data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
-<p data-i18n="slogan">রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ</p></div>
+<h1 class="srOnly" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 </div>
 <div class="card homeSearch">
 <h3 style="margin-top:0">🔍 <span data-i18n="homeSearchT">এখান থেকেই রক্তদাতা খুঁজুন</span></h3>
@@ -1553,6 +1597,7 @@ html[data-theme="white"] footer .footSimple a,html[data-theme="sunset"] footer .
 <p class="sub" data-i18n="bloodCardSub">আপনার পরিচয়, রক্তের গ্রুপ ও ভলান্টিয়ার আইডি এক কার্ডে — জরুরি মুহূর্তে দ্রুত পরিচয় ও যোগাযোগের জন্য।</p></div>
 <div class="card" style="margin-bottom:20px"><h3>🪪 <span data-i18n="bcMakerT">নিজের ব্লাড কার্ড বানান</span></h3>
 <p class="muted" data-i18n="bcMakerSub">প্রোফাইলের তথ্য উপরে বসান, তারপর পছন্দের থিম বেছে নিন — লাইভ প্রিভিউ দেখে PNG ডাউনলোড করুন। লগইন ছাড়াই যে কেউ বানাতে পারবেন।</p>
+<p class="promoNote" data-i18n="bcPromoNote">প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।</p>
 <div class="bcMaker"><div>
 <div class="row"><div class="field"><label for="bcName" data-i18n="peName">নাম</label><input id="bcName" maxlength="80"></div>
 <div class="field"><label for="bcRole" data-i18n="peRole">পদবী</label><input id="bcRole" maxlength="80"></div>
@@ -2285,6 +2330,7 @@ function authorLineHtml(e){
  const badge=e.authorBadge==="committee"?vBadge("committee",16):vBadge("member",16);
  const kind=e.authorBadge==="committee"?t("authorStaff"):t("authorMember");
  return `<b class="authorLine">${esc(name)}${badge}</b> <span class="badge ${e.authorBadge==="committee"?"red":""}">${esc(kind)}</span>`}
+const fmtDateTime=v=>{if(!v)return "";const d=new Date(v);if(isNaN(d))return "";return num(d.toLocaleString(lang==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}))};
 const fmtDate=v=>{if(!v)return "";const d=new Date(v);if(isNaN(d))return num(String(v).replace("T"," "));return num(d.toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"}))};
 function toast(msg,err){const d=document.createElement("div");d.className="toast"+(err?" err":"");d.textContent=msg;$("toastBox").appendChild(d);setTimeout(()=>{d.style.opacity="0";d.style.transition=".4s";setTimeout(()=>d.remove(),420)},3600)}
 
@@ -2301,6 +2347,8 @@ Object.assign(T.bn,{navDeveloper:"ডেভেলপার",devPageH:"ওয়�
 Object.assign(T.en,{navDeveloper:"Developer",devPageH:"Website Developer",devPageSub:"The person who built and maintains this website",devName:"Al Amin Hasan Anik",devCreditShort:"Developed by Al Amin Hasan Anik",devSkills:"Web Developer & App Developer",devAbout:"He built and maintains this Chattogram Blood Foundation (CBF) website — so donor search, urgent requests, and committee and member information reach everyone easily.",devPhone:"01890-249777"});
 Object.assign(T.bn,{homeMonthlyT:"মাসিক হিসাব",homeReqTotal:"মোট রক্তের অনুরোধ",homeReqManaged:"সফলভাবে ব্যবস্থা করা হয়েছে",homeMonthlyNote:"হিসাব মাসিক রিপোর্ট থেকে আসে",svcFindT:"রক্তদাতা ও সদস্য খুঁজুন",svcFindD:"গ্রুপ ও এলাকা দিয়ে প্রস্তুত দাতা খুঁজুন।",svcReqT:"রক্তের অনুরোধ পাঠান",svcReqD:"রোগীর জন্য জরুরি বা নির্ধারিত রক্তের আবেদন দিন।",svcJoinT:"নতুন ডোনার / সদস্য হোন",svcJoinD:"স্বেচ্ছাসেবী হিসেবে যুক্ত হোন; তথ্য Google Sheet-এও থাকবে।",svcFindBtn:"খুঁজুন",svcReqBtn:"অনুরোধ দিন",svcJoinBtn:"আবেদন করুন",urgentSeeAll:"সব দেখুন →",urgentHelpBtn:"বিস্তারিত দেখুন ও সাহায্য করুন",timeLeftH:"বাকি {n} ঘণ্টা",profEditShort:"প্রোফাইল এডিট",profShareShort:"প্রোফাইল শেয়ার",photoCardShort:"ফটোকার্ড বানান",footFbPage:"ফেসবুক পেজ",footFbGroup:"ফেসবুক গ্রুপ"});
 Object.assign(T.en,{homeMonthlyT:"Monthly Summary",homeReqTotal:"Total blood requests",homeReqManaged:"Successfully managed",homeMonthlyNote:"Figures come from the monthly report",svcFindT:"Find Donors & Members",svcFindD:"Find ready donors by group and area.",svcReqT:"Send a Blood Request",svcReqD:"Post an urgent or scheduled request for a patient.",svcJoinT:"Become a Donor / Member",svcJoinD:"Join as a volunteer; your data is also saved to Google Sheet.",svcFindBtn:"Search",svcReqBtn:"Request",svcJoinBtn:"Apply",urgentSeeAll:"See all →",urgentHelpBtn:"View details & help",timeLeftH:"{n} hours left",profEditShort:"Edit Profile",profShareShort:"Share Profile",photoCardShort:"Make Photocard",footFbPage:"Facebook Page",footFbGroup:"Facebook Group"});
+Object.assign(T.bn,{bcPromoNote:"প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।",bcPromoCard:"প্রচার কার্ড · অফিসিয়াল সদস্য কার্ড নয়",phoneIdxBackfill:"পুরনো সদস্যদের phoneIndex তৈরি করুন",phoneIdxDone:"{n} জনের phoneIndex তৈরি হয়েছে।",phoneIdxNone:"সব সদস্যের phoneIndex আগেই আছে।",repOther:"অন্যান্য / হিসাব বাকি"});
+Object.assign(T.en,{bcPromoNote:"Promotional card — this is NOT an official verified member card. The official card is available from your profile only after verification and approval.",bcPromoCard:"Promotional card · Not an official member card",phoneIdxBackfill:"Create phoneIndex for existing members",phoneIdxDone:"phoneIndex created for {n} member(s).",phoneIdxNone:"All members already have a phoneIndex.",repOther:"Other / unaccounted"});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -2565,7 +2613,7 @@ async function loadStats(){
  const baseline=Number(S.baselineDonations)||0;
  if(typeof donations==="number")donations+=baseline;
  statsCache.donors=donors;statsCache.donations=donations;renderStats(true);
- initPresence();
+ if(window.requestIdleCallback)requestIdleCallback(()=>initPresence(),{timeout:4000});else setTimeout(initPresence,2500);
 }
 let presenceStarted=false;
 async function initPresence(){
@@ -2600,8 +2648,10 @@ function restHtml(d){const r=donorReady(d);if(!d.last)return"";
 /* Platelet: ready 30 days after last platelet donation (RoktoBondhu idea,
    kept inside CBF structure). No date = ready. */
 function plateletReady(d){if(!d||!d.platelet)return{ready:false,left:0};if(!d.lastPlatelet)return{ready:true,left:0};const ts=new Date(d.lastPlatelet).getTime();if(isNaN(ts))return{ready:true,left:0};const days=Math.max(0,Math.floor((Date.now()-ts)/86400000));return{ready:days>=30,left:Math.max(0,30-days)}}
-async function loadDonors(){
- try{const sn=await getDocs(query(collection(db,"donors"),where("verified","==",true),limit(1000)));allDonors=sn.docs.map(d=>({id:d.id,...d.data()}))}
+let _donorsAt=0;
+async function loadDonors(force){
+ if(!force&&allDonors.length&&Date.now()-_donorsAt<30000){renderDonors();renderVolunteers();return}
+ try{const sn=await getDocs(query(collection(db,"donors"),where("verified","==",true),limit(500)));allDonors=sn.docs.map(d=>({id:d.id,...d.data()}));_donorsAt=Date.now()}
  catch(e){allDonors=[]}
  renderDonors();renderVolunteers();if(currentProfileId.startsWith("vol:"))renderProfile();if(currentRoute==="me")renderMyProfile();
 }
@@ -3134,13 +3184,13 @@ async function profileExtraHtml(type,id,ownerEmail,ownerPhone){
    const key=em||String(v.viewerName||"").toLowerCase()||("guest"+(v.at||0));
    if(seenV.has(key))return;seenV.add(key);list.push(v)});
   visitsHtml=`<div class="card profDetails"><h3>👀 ${t("profVisitorsAll")} (${num(list.length)})</h3>`+
-   (list.length?list.map(v=>`<div class="profRow"><b>${esc(v.viewerName||t("profGuest"))}</b><span>${esc(new Date(v.at||0).toLocaleString(lang==="bn"?"bn-BD":"en-GB"))}</span></div>`).join("")
+   (list.length?list.map(v=>`<div class="profRow"><b>${esc(v.viewerName||t("profGuest"))}</b><span>${esc(fmtDateTime(v.at||0))}</span></div>`).join("")
    :`<p class="muted">${t("profVisitsNone")}</p>`)+"</div>"}catch(e){}}
  try{const sn=await getDocs(query(collection(db,"profileRatings"),where("targetId","==",String(id)),limit(100)));
   const list=sn.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.targetType===type).sort((a,b)=>(b.at||0)-(a.at||0));
   const avg=list.length?(list.reduce((a,v)=>a+(+v.stars||0),0)/list.length):0;
   ratingHtml=`<div class="card profDetails"><h3>${t("profRating")}${list.length?` — ⭐ ${num(avg.toFixed(1))} (${num(list.length)})`:""}</h3>`+
-   (list.length?list.slice(0,20).map(v=>`<div class="profRow"><b>${"⭐".repeat(Math.max(1,Math.min(5,+v.stars||0)))}</b><span>${esc(v.feedback||"")}<br><small class="muted">${esc(v.byName||"")} · ${esc(new Date(v.at||0).toLocaleDateString())}</small></span></div>`).join("")
+   (list.length?list.slice(0,20).map(v=>`<div class="profRow"><b>${"⭐".repeat(Math.max(1,Math.min(5,+v.stars||0)))}</b><span>${esc(v.feedback||"")}<br><small class="muted">${esc(v.byName||"")} · ${esc(fmtDate(v.at||0))}</small></span></div>`).join("")
    :`<p class="muted">${t("profRateNone")}</p>`)+
    (currentUser&&!(ownerEmail&&myEmail()===String(ownerEmail).toLowerCase())?`<label>${t("profRateStars")}</label><select id="prStars"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select>
    <label>${t("profRateFeedback")}</label><textarea id="prFeedback" maxlength="1000"></textarea>
@@ -3253,10 +3303,19 @@ function drawPhotoCard(cv,d,logo,photo){
   else if(x.roundRect)x.roundRect(px,py,pw,ph,36);else x.rect(px,py,pw,ph)};
  x.save();photoPath();x.clip();x.fillStyle=D.bg1;x.fillRect(px,py,pw,ph);
  if(photo){const zoom=Math.max(1,Math.min(2.2,(+d.zoom||100)/100));
-  const sc=Math.max(pw/photo.width,ph/photo.height)*zoom;
+  /* faded cover backdrop fills frame; sharp photo is CONTAIN so head/arms never cut at zoom 100 */
+  const bsc=Math.max(pw/photo.width,ph/photo.height);
+  x.save();x.globalAlpha=.38;try{x.filter="blur(18px) saturate(1.2)"}catch(e){}
+  x.drawImage(photo,px+(pw-photo.width*bsc)/2,py+(ph-photo.height*bsc)/2,photo.width*bsc,photo.height*bsc);
+  x.restore();x.fillStyle="rgba(10,4,16,.22)";x.fillRect(px,py,pw,ph);
+  const sc=Math.min(pw/photo.width,ph/photo.height)*zoom;
   const w=photo.width*sc,h=photo.height*sc;
   const posY=Math.max(0,Math.min(100,+d.posY||0))/100;
-  x.drawImage(photo,px+(pw-w)/2,py+(ph-h)*posY,w,h);
+  x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=28;x.shadowOffsetY=10;
+  x.drawImage(photo,px+(pw-w)/2,py+(ph-h)*posY,w,h);x.restore();
+  const shine=x.createLinearGradient(px,py,px+pw,py+ph);
+  shine.addColorStop(0,"rgba(255,255,255,.20)");shine.addColorStop(.45,"rgba(255,255,255,0)");
+  x.fillStyle=shine;x.fillRect(px,py,pw,ph);
  }else{x.font="220px sans-serif";x.fillText("🩸",540,py+ph/2+80)}
  x.restore();
  x.strokeStyle=D.accent;x.lineWidth=8;photoPath();x.stroke();
@@ -3276,7 +3335,9 @@ function drawPhotoCard(cv,d,logo,photo){
  if(d.phone){x.fillText("📱 "+num(d.phone),540,y+18);y+=58}
  if(d.last){x.fillText(t("lastDonationLbl")+": "+fmtDate(d.last),540,y+18);y+=58}
  x.fillStyle=D.accent;x.font="bold 36px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
- x.fillText(t("slogan"),540,1288);
+ x.fillText(t("slogan"),540,d.promo?1252:1288);
+ if(d.promo){x.font="bold 30px 'Noto Sans Bengali','Hind Siliguri',sans-serif";x.fillStyle=D.deep;
+  x.fillText(t("bcPromoCard"),540,1300)}
  x.restore();
 }
 function bindProfileEdit(p){
@@ -3391,7 +3452,7 @@ function renderBloodCard(){
  const read=()=>({name:val("bcName").slice(0,80),role:val("bcRole").slice(0,80),
   blood:GROUPS.includes(val("bcBlood"))?val("bcBlood"):"",phone:normPhone(val("bcPhone")),
   address:val("bcArea").slice(0,120),area:val("bcArea").slice(0,120),last:val("bcLast"),
-  design:_bcDesign,zoom:100,posY:0,photo:_bcPhotoData||(pre?pre.photo:"")});
+  design:_bcDesign,zoom:100,posY:0,promo:true,photo:_bcPhotoData||(pre?pre.photo:"")});
  let timer=null;
  const preview=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
    const cv=$("bcPreview");if(!cv)return;const d=read();
@@ -3866,7 +3927,7 @@ function socialInner(id){
   const name=c.byName||t("memberLbl"),initial=esc(String(name).trim().charAt(0)||"🩸");
   const canDel=isStaffRole()||(uid&&c.uid===uid);
   return `<div class="postComment"><span class="pcAvatar" aria-hidden="true">${initial}</span>
-   <div class="pcBody"><b>${esc(name)}</b> <span class="pcMeta">${esc(new Date(c.at||0).toLocaleString(lang==="bn"?"bn-BD":"en-GB"))}</span>
+   <div class="pcBody"><b>${esc(name)}</b> <span class="pcMeta">${esc(fmtDateTime(c.at||0))}</span>
    <p>${esc(c.text||"")}</p>${canDel?`<button type="button" class="pcDel" data-comment-del="${esc(c.id)}" data-post="${esc(id)}">🗑 ${t("del")}</button>`:""}</div></div>`}).join("")
   :`<p class="muted small">${t("commentNone")}</p>`;
  return `<div class="fbActions">
@@ -4075,14 +4136,14 @@ const visibleEvents=()=>allEvents.filter(e=>isStaffRole()||!isScheduled(e));
 function compressPhoto(file){return new Promise((res,rej)=>{
  const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{URL.revokeObjectURL(url);
-  let max=900,q=.72,out="";
+  let max=800,q=.68,out="";
   for(let i=0;i<6;i++){const sc=Math.min(1,max/Math.max(im.width,im.height));
    const cv=document.createElement("canvas");
    cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
    out=cv.toDataURL("image/jpeg",q);
-   if(out.length<230000)break;max=Math.round(max*.75);q=Math.max(.45,q-.09)}
-  out.length<320000?res(out):rej(new Error("too-big"))};
+   if(out.length<180000)break;max=Math.round(max*.72);q=Math.max(.42,q-.09)}
+  out.length<260000?res(out):rej(new Error("too-big"))};
  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("bad-image"))};
  im.src=url})}
 function bindPhotoUpload(inputId,thumbsId,key){
@@ -4095,7 +4156,9 @@ function bindPhotoUpload(inputId,thumbsId,key){
  draw();
  inp.onchange=async()=>{const files=[...(inp.files||[])].slice(0,4-_postPhotos[key].length);
   for(const f of files){if(!/^image\//.test(f.type))continue;
-   try{_postPhotos[key].push(await compressPhoto(f))}
+   try{const ph=await compressPhoto(f);
+    if(_postPhotos[key].join("").length+ph.length>750000){toast(t("evPhotoTooBig"),true);continue}
+    _postPhotos[key].push(ph)}
    catch(e){toast(t("evPhotoTooBig"),true)}}
   inp.value="";draw()}}
 const photoUploadHtml=(prefix)=>`<label for="${prefix}Photo">${t("evPhotoUpload")}</label>
@@ -4201,7 +4264,7 @@ function renderEvents(){
     <small>${esc(meta)}${meta?" · ":""}🌐</small></div>
     <span class="badge ${(e.date||"")>=today?"green":"grey"}">${(e.date||"")>=today?t("evUpcoming"):t("evDone")}</span>
     ${e.announce===true?`<span class="badge red">📢 ${t("evAnnounced")}</span>`:""}
-    ${isScheduled(e)?`<span class="badge schedBadge">${t("evScheduled")} · ${esc(new Date(e.publishAt).toLocaleString())}</span>`:""}
+    ${isScheduled(e)?`<span class="badge schedBadge">${t("evScheduled")} · ${esc(fmtDateTime(e.publishAt))}</span>`:""}
 </div>
    ${title?`<h3 class="fbTitle">${esc(title)}</h3>`:""}
    ${cap?`<p class="fbCaption">${captionHtml(cap)}</p>`:""}
@@ -4808,7 +4871,9 @@ function manualDonorHtml(){
  <p class="row"><button type="button" class="btn green sm" id="mdAddBtn">${t("mdAdd")}</button></p>
  <p class="muted small" id="mdMsg" role="status"></p>
  <p class="row"><button type="button" class="btn ghost sm" id="vidBackfillBtn">${t("vidBackfill")}</button></p>
- <p class="muted small" id="vidMsg" role="status"></p></div>
+ <p class="muted small" id="vidMsg" role="status"></p>
+ <p class="row"><button type="button" class="btn ghost sm" id="phoneIdxBtn">${t("phoneIdxBackfill")}</button></p>
+ <p class="muted small" id="phoneIdxMsg" role="status"></p></div>
  <div class="card" style="margin-bottom:16px"><h3>📥 ${t("csvTitle")}</h3><p class="muted small">${t("csvSub")}</p>
  <p class="row"><input type="file" id="csvFile" accept=".csv,text/csv" style="max-width:100%">
  <button type="button" class="btn ghost sm" id="csvSampleBtn">${t("csvSample")}</button>
@@ -4826,6 +4891,20 @@ function wireManualDonor(){
    toast($("vidMsg").textContent);logAdmin("volunteer-id-backfill","donors","n="+n);loadDonors();
   }catch(e){$("vidMsg").textContent=t("mdFail");toast(t("mdFail"),true)}
   $("vidBackfillBtn").disabled=false;
+ };
+ const piBtn=$("phoneIdxBtn");if(piBtn)piBtn.onclick=async()=>{
+  piBtn.disabled=true;let n=0;
+  try{const sn=await getDocs(query(collection(db,"donors"),limit(1000)));
+   for(const d of sn.docs){let phone=normPhone(d.data().phone||"");
+    if(!isBdMobile(phone)){try{const pv=await getDoc(doc(db,"donorPrivate",d.id));if(pv.exists())phone=normPhone(pv.data().phone||"")}catch(e){}}
+    if(!isBdMobile(phone))continue;
+    const idx=await getDoc(doc(db,"phoneIndex",phone)).catch(()=>null);
+    if(idx&&idx.exists())continue;
+    await setDoc(doc(db,"phoneIndex",phone),{donorId:d.id,createdAt:serverTimestamp()});n++}
+   $("phoneIdxMsg").textContent=n?t("phoneIdxDone",{n:num(n)}):t("phoneIdxNone");
+   toast($("phoneIdxMsg").textContent);logAdmin("phoneindex-backfill","donors","n="+n);
+  }catch(e){$("phoneIdxMsg").textContent=t("mdFail");toast(t("mdFail"),true)}
+  piBtn.disabled=false;
  };
  $("mdAddBtn").onclick=async()=>{
   const d={name:val("mdName"),phone:normPhone(val("mdPhone")),group:val("mdGroup"),gender:val("mdGender"),
@@ -5061,7 +5140,7 @@ async function adminTab(k){
    <div class="field"><label>${t("banReason")}</label><input id="banReason" maxlength="200"></div>
    <button type="button" class="btn sm" id="banAdd">${t("banAdd")}</button></div>
    <p class="muted small">${t("banNote")}</p></div>`
-   +(sn.docs.length?sn.docs.map(d=>{const b=d.data();return `<div class="card" style="margin-top:12px">🚫 <b>${esc(b.value||d.id)}</b> <span class="badge red">${esc(typeLbl(b.type))}</span>${b.reason?` <span class="muted">${esc(b.reason)}</span>`:""}${b.at?` <span class="muted small">${esc(new Date(b.at).toLocaleString())}</span>`:""} <button type="button" class="btn ghost sm" data-bandel="${esc(d.id)}" style="float:right">${t("banRemove")}</button></div>`}).join("")
+   +(sn.docs.length?sn.docs.map(d=>{const b=d.data();return `<div class="card" style="margin-top:12px">🚫 <b>${esc(b.value||d.id)}</b> <span class="badge red">${esc(typeLbl(b.type))}</span>${b.reason?` <span class="muted">${esc(b.reason)}</span>`:""}${b.at?` <span class="muted small">${esc(fmtDateTime(b.at))}</span>`:""} <button type="button" class="btn ghost sm" data-bandel="${esc(d.id)}" style="float:right">${t("banRemove")}</button></div>`}).join("")
     :`<div class="empty" style="margin-top:12px">${t("banNone")}</div>`));
   $("banAdd").onclick=async()=>{
    const type=val("banType");let value=val("banValue").toLowerCase();
@@ -5153,7 +5232,7 @@ async function adminTab(k){
    +sn.docs.map(d=>{const e=d.data();const imgs=eventImages(e);return `<div class="card" style="margin-top:12px">
      ${imgs.length?`<img src="${esc(imgs[0])}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:14px;vertical-align:middle;margin-right:10px">`:""}
      <b>${esc(loc(e,"title"))}</b> ${e.announce===true?`<span class="badge red">📢 ${t("evAnnounced")}</span>`:""}
-     <span class="muted small">${esc(fmtDate(e.date))}${isScheduled(e)?" · "+t("evScheduled")+" "+esc(new Date(e.publishAt).toLocaleString()):""}${imgs.length?" · "+t("evPhotoCount",{n:num(imgs.length)}):""}</span>
+     <span class="muted small">${esc(fmtDate(e.date))}${isScheduled(e)?" · "+t("evScheduled")+" "+esc(fmtDateTime(e.publishAt)):""}${imgs.length?" · "+t("evPhotoCount",{n:num(imgs.length)}):""}</span>
      <button type="button" class="btn ghost sm" data-edel="${esc(d.id)}" style="float:right">${t("del")}</button></div>`}).join(""));
   bindPhotoUpload("admPhoto","admThumbs","adm");
   $("noticeSave")&&($("noticeSave").onclick=async()=>{
@@ -5234,7 +5313,7 @@ async function adminTab(k){
   const sn=await getDocs(query(collection(db,"profileVisits"),limit(200)));
   const list=sn.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,100);
   body(sheetCardHtml()+`<div class="card"><h3>${t("visitsTitle")}</h3>`+
-   (list.length?list.map(v=>`<div class="profRow"><b>${esc(v.viewerName||v.viewerEmail||t("profGuest"))}</b><span>→ ${esc(v.targetName||v.targetId)} (${esc(v.targetType)}) · ${esc(new Date(v.at||0).toLocaleString())}</span></div>`).join("")
+   (list.length?list.map(v=>`<div class="profRow"><b>${esc(v.viewerName||v.viewerEmail||t("profGuest"))}</b><span>→ ${esc(v.targetName||v.targetId)} (${esc(v.targetType)}) · ${esc(fmtDateTime(v.at||0))}</span></div>`).join("")
    :`<p class="muted">${t("profVisitsNone")}</p>`)+"</div>");
  }
  if(k==="ratings"){
@@ -5397,7 +5476,7 @@ async function drawReport(){
   <div class="stat"><b>${num(autoCount)}</b><span>${t("repAuto")}</span></div>
   <div class="stat"><b>${num(manualCount)}</b><span>${t("repManual")}</span></div>
   <div class="stat"><b>${num(histManaged)}</b><span>${t("repManaged")}</span></div>
-  <div class="stat"><b>${num(histNoUpdate)}</b><span>${t("repNoUpdate")}</span></div></div>
+  <div class="stat"><b>${num(histNoUpdate)}</b><span>${t("repNoUpdate")}</span></div>${histReports.length?`<div class="stat"><b>${num(Math.max(0,histTotal-histManaged-histNoUpdate))}</b><span>${t("repOther")}</span></div>`:""}</div>
   <p style="margin-top:18px"><b>${t("byGroup")}</b></p>
   <canvas class="chart" id="chart" width="680" height="300"></canvas>
   <p class="row" style="margin-top:16px"><button type="button" class="btn sm" id="csvBtn">${t("csvDownload")}</button>
