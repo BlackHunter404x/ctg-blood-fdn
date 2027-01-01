@@ -1563,25 +1563,25 @@ body.vaPink .brandSub{color:#f3c4d1!important}
 <!-- ============ ABOUT ============ -->
 <section class="page" id="page-volunteer-apply"><div class="wrap">
 <div class="pageHead"><span class="kicker" data-i18n="vaKicker">স্বেচ্ছাসেবী সংগ্রহ ২০২৭</span><h2 data-i18n="vaTitle">স্বেচ্ছাসেবক আবেদন ফর্ম</h2><p class="sub" data-i18n="vaSub">আবেদনের সময়সীমা: ১ জানুয়ারি – ৩১ জানুয়ারি ২০২৭। তথ্য শুধু স্টাফ দেখতে পাবেন, প্রকাশ হবে না।</p></div>
-<div class="card"><form id="vaForm" novalidate>
+<div class="card"><form id="vaForm" novalidate autocomplete="off" data-form-type="other">
 <h4 class="formSec" data-i18n="vaSecBasic">বাধ্যতামূলক তথ্য</h4>
-<div class="row"><div class="field"><label for="vaName"><span data-i18n="vaName">পূর্ণ নাম (বাংলায়)</span> *</label><input id="vaName" maxlength="100" required></div>
-<div class="field"><label for="vaNameEn"><span data-i18n="vaNameEn">পূর্ণ নাম (English)</span> *</label><input id="vaNameEn" maxlength="100" required></div></div>
-<div class="row"><div class="field"><label for="vaPhone"><span data-i18n="vaPhone">মোবাইল নম্বর</span> *</label><input id="vaPhone" type="tel" autocomplete="off" required></div>
-<div class="field"><label for="vaEmail"><span data-i18n="vaEmail">ইমেইল ঠিকানা</span> *</label><input id="vaEmail" type="email" maxlength="120" required></div></div>
-<div class="row"><div class="field"><label for="vaBackupPhone"><span data-i18n="vaBackup">ব্যাকআপ নম্বর</span> *</label><input id="vaBackupPhone" type="tel" autocomplete="off" required></div>
-<div class="field"><label for="vaPhoto"><span data-i18n="vaPhoto">আবেদনকারীর নিজের ছবি</span> *</label><input id="vaPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><p class="muted small" data-i18n="vaPhotoNote">পাসপোর্ট-স্টাইল ছবি দিন: মুখ পরিষ্কার, সামনে তাকানো, মাথা কাটা নয়। ছবি শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।</p><img id="vaPhotoPreview" alt="" style="display:none;width:150px;height:150px;object-fit:cover;object-position:top center;border-radius:14px;margin-top:8px"></div></div>
-<div class="row"><div class="field"><label for="vaGroup"><span data-i18n="vaGroup">রক্তের গ্রুপ</span> *</label><select id="vaGroup" required><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
-<div class="field"><label for="vaGender"><span data-i18n="vaGender">লিঙ্গ</span> *</label><select id="vaGender" required><option value="">—</option><option value="m" data-i18n="vaMale">পুরুষ</option><option value="f" data-i18n="vaFemale">নারী</option></select></div></div>
-<div class="row"><div class="field"><label for="vaDivision"><span data-i18n="vaDivision">বিভাগ</span> *</label><select id="vaDivision" required></select></div>
-<div class="field"><label for="vaDistrict"><span data-i18n="vaDistrict">জেলা</span> *</label><select id="vaDistrict" required></select></div></div>
-<div class="row"><div class="field"><label for="vaUpazila"><span data-i18n="vaUpazila">উপজেলা / থানা</span> *</label><input id="vaUpazila" list="vaUpaList" maxlength="80" required><datalist id="vaUpaList"></datalist></div>
-<div class="field"><label for="vaArea"><span data-i18n="vaArea">এলাকা / ওয়ার্ড</span> *</label><input id="vaArea" maxlength="120" required></div></div>
+<div class="row"><div class="field"><label for="vaName"><span data-i18n="vaName">পূর্ণ নাম (বাংলায়)</span> *</label><input id="vaName" maxlength="100" required autocomplete="off" name="x-vaName-field" data-lpignore="true" data-form-type="other" readonly></div>
+<div class="field"><label for="vaNameEn"><span data-i18n="vaNameEn">পূর্ণ নাম (English)</span> *</label><input id="vaNameEn" maxlength="100" required autocomplete="off" name="x-vaNameEn-field" data-lpignore="true" data-form-type="other" readonly></div></div>
+<div class="row"><div class="field"><label for="vaPhone"><span data-i18n="vaPhone">মোবাইল নম্বর</span> *</label><input id="vaPhone" type="tel" autocomplete="off" required name="x-vaPhone-field" data-lpignore="true" data-form-type="other" readonly></div>
+<div class="field"><label for="vaEmail"><span data-i18n="vaEmail">ইমেইল ঠিকানা</span> *</label><input id="vaEmail" type="email" maxlength="120" required autocomplete="new-password" name="x-vaEmail-field" data-lpignore="true" data-form-type="other" readonly></div></div>
+<div class="row"><div class="field"><label for="vaBackupPhone"><span data-i18n="vaBackup">ব্যাকআপ নম্বর</span> *</label><input id="vaBackupPhone" type="tel" autocomplete="off" required name="x-vaBackupPhone-field" data-lpignore="true" data-form-type="other" readonly></div>
+<div class="field"><label for="vaPhoto"><span data-i18n="vaPhoto">আবেদনকারীর নিজের ছবি</span> *</label><input id="vaPhoto" type="file" accept="image/jpeg,image/png,image/webp" required autocomplete="off" name="x-vaPhoto-field" data-lpignore="true" data-form-type="other"><p class="muted small" data-i18n="vaPhotoNote">পাসপোর্ট-স্টাইল ছবি দিন: মুখ পরিষ্কার, সামনে তাকানো, মাথা কাটা নয়। ছবি শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।</p><img id="vaPhotoPreview" alt="" style="display:none;width:150px;height:150px;object-fit:cover;object-position:top center;border-radius:14px;margin-top:8px"></div></div>
+<div class="row"><div class="field"><label for="vaGroup"><span data-i18n="vaGroup">রক্তের গ্রুপ</span> *</label><select id="vaGroup" required autocomplete="off" name="x-vaGroup-field" data-lpignore="true" data-form-type="other"><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div class="field"><label for="vaGender"><span data-i18n="vaGender">লিঙ্গ</span> *</label><select id="vaGender" required autocomplete="off" name="x-vaGender-field" data-lpignore="true" data-form-type="other"><option value="">—</option><option value="m" data-i18n="vaMale">পুরুষ</option><option value="f" data-i18n="vaFemale">নারী</option></select></div></div>
+<div class="row"><div class="field"><label for="vaDivision"><span data-i18n="vaDivision">বিভাগ</span> *</label><select id="vaDivision" required autocomplete="off" name="x-vaDivision-field" data-lpignore="true" data-form-type="other"></select></div>
+<div class="field"><label for="vaDistrict"><span data-i18n="vaDistrict">জেলা</span> *</label><select id="vaDistrict" required autocomplete="off" name="x-vaDistrict-field" data-lpignore="true" data-form-type="other"></select></div></div>
+<div class="row"><div class="field"><label for="vaUpazila"><span data-i18n="vaUpazila">উপজেলা / থানা</span> *</label><input id="vaUpazila" list="vaUpaList" maxlength="80" required autocomplete="off" name="x-vaUpazila-field" data-lpignore="true" data-form-type="other" readonly><datalist id="vaUpaList"></datalist></div>
+<div class="field"><label for="vaArea"><span data-i18n="vaArea">এলাকা / ওয়ার্ড</span> *</label><input id="vaArea" maxlength="120" required autocomplete="off" name="x-vaArea-field" data-lpignore="true" data-form-type="other" readonly></div></div>
 <h4 class="formSec" data-i18n="vaSecDonation">রক্তদান-সংক্রান্ত তথ্য</h4>
-<div class="row"><div class="field"><label for="vaLast" data-i18n="vaLast">শেষ রক্তদানের তারিখ (ঐচ্ছিক)</label><input id="vaLast" type="date"></div>
-<div class="field"><label for="vaWilling"><span data-i18n="vaWilling">রক্ত দিতে ইচ্ছুক?</span> *</label><select id="vaWilling" required><option value="">—</option><option value="yes" data-i18n="vaYes">হ্যাঁ</option><option value="emergency" data-i18n="vaEmergencyOnly">শুধু জরুরি প্রয়োজনে</option><option value="no" data-i18n="vaNo">না</option></select></div></div>
-<div class="row"><div class="field"><label for="vaPlatelet"><span data-i18n="vaPlatelet">প্লেটলেট দিতে আগ্রহী?</span> *</label><select id="vaPlatelet" required><option value="">—</option><option value="yes" data-i18n="vaYes">হ্যাঁ</option><option value="no" data-i18n="vaNo">না</option></select><p class="muted small" data-i18n="vaPlateletNote">আগ্রহী হলে ওজন ও শিরা/ফিটনেস যাচাই করা হবে।</p></div>
-<div class="field"><label for="vaEmergency"><span data-i18n="vaEmergency">জরুরি যোগাযোগের নম্বর</span> *</label><input id="vaEmergency" type="tel" autocomplete="off" required></div></div>
+<div class="row"><div class="field"><label for="vaLast" data-i18n="vaLast">শেষ রক্তদানের তারিখ (ঐচ্ছিক)</label><input id="vaLast" type="date" autocomplete="off" name="x-vaLast-field" data-lpignore="true" data-form-type="other"></div>
+<div class="field"><label for="vaWilling"><span data-i18n="vaWilling">রক্ত দিতে ইচ্ছুক?</span> *</label><select id="vaWilling" required autocomplete="off" name="x-vaWilling-field" data-lpignore="true" data-form-type="other"><option value="">—</option><option value="yes" data-i18n="vaYes">হ্যাঁ</option><option value="emergency" data-i18n="vaEmergencyOnly">শুধু জরুরি প্রয়োজনে</option><option value="no" data-i18n="vaNo">না</option></select></div></div>
+<div class="row"><div class="field"><label for="vaPlatelet"><span data-i18n="vaPlatelet">প্লেটলেট দিতে আগ্রহী?</span> *</label><select id="vaPlatelet" required autocomplete="off" name="x-vaPlatelet-field" data-lpignore="true" data-form-type="other"><option value="">—</option><option value="yes" data-i18n="vaYes">হ্যাঁ</option><option value="no" data-i18n="vaNo">না</option></select><p class="muted small" data-i18n="vaPlateletNote">আগ্রহী হলে ওজন ও শিরা/ফিটনেস যাচাই করা হবে।</p></div>
+<div class="field"><label for="vaEmergency"><span data-i18n="vaEmergency">জরুরি যোগাযোগের নম্বর</span> *</label><input id="vaEmergency" type="tel" autocomplete="off" required name="x-vaEmergency-field" data-lpignore="true" data-form-type="other" readonly></div></div>
 <h4 class="formSec" data-i18n="vaSecWork">কাজের আগ্রহ ও দক্ষতা</h4>
 <div class="field"><label data-i18n="vaDept">কোন বিভাগে কাজ করতে চান? *</label><div class="vaDept">
 <label><input type="checkbox" class="vaDeptChk" value="coordination"><span data-i18n="vaDept1">রক্তদাতা সমন্বয় ও কলিং</span></label>
@@ -1589,18 +1589,18 @@ body.vaPink .brandSub{color:#f3c4d1!important}
 <label><input type="checkbox" class="vaDeptChk" value="content"><span data-i18n="vaDept3">কনটেন্ট, ডিজাইন বা সোশ্যাল মিডিয়া মডারেটিং</span></label>
 <label><input type="checkbox" class="vaDeptChk" value="helpline"><span data-i18n="vaDept4">হেল্পলাইন / ডেটা ও রিপোর্ট এন্ট্রি</span></label>
 </div></div>
-<div class="row"><div class="field"><label for="vaHours"><span data-i18n="vaHours">সপ্তাহে কত ঘণ্টা / কোন দিন সময় দিতে পারবেন</span> *</label><input id="vaHours" maxlength="120" required></div>
-<div class="field"><label for="vaEdu"><span data-i18n="vaEdu">শিক্ষাগত যোগ্যতা / পেশা</span> *</label><input id="vaEdu" maxlength="160" required></div></div>
-<div class="field"><label for="vaExp" data-i18n="vaExp">আগের স্বেচ্ছাসেবী অভিজ্ঞতা (থাকলে)</label><textarea id="vaExp" rows="3" maxlength="1000"></textarea></div>
+<div class="row"><div class="field"><label for="vaHours"><span data-i18n="vaHours">সপ্তাহে কত ঘণ্টা / কোন দিন সময় দিতে পারবেন</span> *</label><input id="vaHours" maxlength="120" required autocomplete="off" name="x-vaHours-field" data-lpignore="true" data-form-type="other" readonly></div>
+<div class="field"><label for="vaEdu"><span data-i18n="vaEdu">শিক্ষাগত যোগ্যতা / পেশা</span> *</label><input id="vaEdu" maxlength="160" required autocomplete="off" name="x-vaEdu-field" data-lpignore="true" data-form-type="other" readonly></div></div>
+<div class="field"><label for="vaExp" data-i18n="vaExp">আগের স্বেচ্ছাসেবী অভিজ্ঞতা (থাকলে)</label><textarea id="vaExp" rows="3" maxlength="1000" autocomplete="off" name="x-vaExp-field" data-lpignore="true" data-form-type="other" readonly></textarea></div>
 <h4 class="formSec" data-i18n="vaSecVerify">যাচাই (বাধ্যতামূলক, শুধু স্টাফ দেখতে পাবেন)</h4>
 <p class="muted small" data-i18n="vaVerifyWarn">NID / পাসপোর্ট / জন্মনিবন্ধন — যেকোনো একটির ছবি ও নম্বর দিতে হবে। কোনোটিই না থাকলে অন্য প্রয়োজনীয় ডকুমেন্ট দিন। ডকুমেন্টের ছবি ও নম্বর শুধু স্টাফ দেখতে পাবেন, কখনো প্রকাশ হবে না।</p>
-<div class="row"><div class="field"><label for="vaDocType"><span data-i18n="vaDocType">ডকুমেন্টের ধরন</span> *</label><select id="vaDocType" required><option value="">—</option><option value="nid">NID</option><option value="passport" data-i18n="vaPassport">পাসপোর্ট</option><option value="birth" data-i18n="vaBirth">জন্মনিবন্ধন</option><option value="other" data-i18n="vaOtherDoc">অন্যান্য ডকুমেন্ট</option></select></div>
-<div class="field"><label for="vaDocNumber"><span id="vaDocNumberLabel">ডকুমেন্ট নম্বর</span> *</label><input id="vaDocNumber" maxlength="40" autocomplete="off" required><p class="muted small" id="vaDocHint"></p></div></div>
-<div class="field"><label for="vaDocPhoto"><span data-i18n="vaDocPhoto">ডকুমেন্টের ছবি</span> *</label><input id="vaDocPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><p class="muted small" data-i18n="vaDocPhotoNote">নির্বাচিত ডকুমেন্টের (NID / পাসপোর্ট / জন্মনিবন্ধন / অন্যান্য) পরিষ্কার ছবি দিন। শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।</p><img id="vaDocPhotoPreview" alt="" style="display:none;width:220px;max-width:100%;border-radius:14px;margin-top:8px"></div>
-<div class="field"><label for="vaFacebook"><span data-i18n="vaFacebook">Facebook প্রোফাইল লিংক</span> *</label><input id="vaFacebook" type="url" maxlength="200" autocomplete="off" required></div>
-<div class="field"><label for="vaWhy"><span data-i18n="vaWhy">কেন আপনি CBF-এর স্বেচ্ছাসেবক হতে চান?</span> *</label><textarea id="vaWhy" rows="4" maxlength="1500" required></textarea></div>
-<div class="field"><label for="vaConsentSel"><span data-i18n="vaConsent">আমি স্বেচ্ছায় কাজ করতে সম্মত, রক্ত কেনাবেচায় জড়াব না এবং গোপনীয়তা নীতি মেনে চলব।</span> *</label><select id="vaConsentSel" required><option value="">—</option><option value="yes" data-i18n="vaYes">হ্যাঁ</option><option value="no" data-i18n="vaNo">না</option></select></div>
-<input id="hp-va" name="website-va" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0"><div id="cap-va" style="margin:12px 0"></div>
+<div class="row"><div class="field"><label for="vaDocType"><span data-i18n="vaDocType">ডকুমেন্টের ধরন</span> *</label><select id="vaDocType" required autocomplete="off" name="x-vaDocType-field" data-lpignore="true" data-form-type="other"><option value="">—</option><option value="nid">NID</option><option value="passport" data-i18n="vaPassport">পাসপোর্ট</option><option value="birth" data-i18n="vaBirth">জন্মনিবন্ধন</option><option value="other" data-i18n="vaOtherDoc">অন্যান্য ডকুমেন্ট</option></select></div>
+<div class="field"><label for="vaDocNumber"><span id="vaDocNumberLabel">ডকুমেন্ট নম্বর</span> *</label><input id="vaDocNumber" maxlength="40" autocomplete="off" required name="x-vaDocNumber-field" data-lpignore="true" data-form-type="other" readonly><p class="muted small" id="vaDocHint"></p></div></div>
+<div class="field"><label for="vaDocPhoto"><span data-i18n="vaDocPhoto">ডকুমেন্টের ছবি</span> *</label><input id="vaDocPhoto" type="file" accept="image/jpeg,image/png,image/webp" required autocomplete="off" name="x-vaDocPhoto-field" data-lpignore="true" data-form-type="other"><p class="muted small" data-i18n="vaDocPhotoNote">নির্বাচিত ডকুমেন্টের (NID / পাসপোর্ট / জন্মনিবন্ধন / অন্যান্য) পরিষ্কার ছবি দিন। শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।</p><img id="vaDocPhotoPreview" alt="" style="display:none;width:220px;max-width:100%;border-radius:14px;margin-top:8px"></div>
+<div class="field"><label for="vaFacebook"><span data-i18n="vaFacebook">Facebook প্রোফাইল লিংক</span> *</label><input id="vaFacebook" type="url" maxlength="200" autocomplete="off" required name="x-vaFacebook-field" data-lpignore="true" data-form-type="other" readonly></div>
+<div class="field"><label for="vaWhy"><span data-i18n="vaWhy">কেন আপনি CBF-এর স্বেচ্ছাসেবক হতে চান?</span> *</label><textarea id="vaWhy" rows="4" maxlength="1500" required autocomplete="off" name="x-vaWhy-field" data-lpignore="true" data-form-type="other" readonly></textarea></div>
+<div class="field"><label for="vaConsentSel"><span data-i18n="vaConsent">আমি স্বেচ্ছায় কাজ করতে সম্মত, রক্ত কেনাবেচায় জড়াব না এবং গোপনীয়তা নীতি মেনে চলব।</span> *</label><select id="vaConsentSel" required autocomplete="off" name="x-vaConsentSel-field" data-lpignore="true" data-form-type="other"><option value="">—</option><option value="yes" data-i18n="vaYes">হ্যাঁ</option><option value="no" data-i18n="vaNo">না</option></select></div>
+<input id="hp-va" name="website-va" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0" data-lpignore="true" data-form-type="other" readonly><div id="cap-va" style="margin:12px 0"></div>
 <p id="vaMsg" role="status"></p>
 <button class="btn" id="vaSubmit" type="submit" data-i18n="vaSubmit">আবেদন জমা দিন</button>
 </form></div></div></section>
@@ -2605,12 +2605,12 @@ let _vaPublicShown=false;
 function route(){
  /* Version 22.8.18: shared direct link #/volunteer-apply opens the
     form straight away without login (only this route). Auth still
-    resolves in the background; logged-in users get prefill, and
-    leaving this route restores the normal gate. */
+    resolves in the background; form always opens blank (22.8.22,
+    no prefill/autofill), leaving restores the normal gate. */
  if(authGateState!=="in"&&isPublicApplyRoute()){
   applyAuthGate();currentRoute="volunteer-apply";document.body.classList.add("vaPink");
   document.querySelectorAll(".page").forEach(pg=>pg.classList.toggle("active",pg.id==="page-volunteer-apply"));
-  prefillVolunteerApply();renderVisibleCaptchas();
+  prefillVolunteerApply(!_vaPublicShown);renderVisibleCaptchas();
   document.title=t("orgName")+" (CBF) — "+t("vaTitle");
   if(!_vaPublicShown){_vaPublicShown=true;window.scrollTo({top:0,behavior:"instant"})}
   return}
@@ -2630,7 +2630,7 @@ function route(){
  applyPageVisibility();
  document.body.classList.toggle("maintenance",MAINTENANCE&&!isStaffRole());
  try{renderNoticeBanner()}catch(e){}
- currentRoute=r;document.body.classList.toggle("vaPink",r==="volunteer-apply");
+ const _prevRoute=currentRoute;currentRoute=r;document.body.classList.toggle("vaPink",r==="volunteer-apply");
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+r));
  renderVisibleCaptchas();
  document.querySelectorAll("[data-route]").forEach(a=>a.classList.toggle("active",a.dataset.route===r||(r==="profile"&&a.dataset.route===(currentProfileId.startsWith("vol:")?"donors":"team"))));
@@ -2638,7 +2638,7 @@ function route(){
  if(r==="me")renderMyProfile();
  if(r==="myrequests")renderMyRequests();
  if(r==="volunteers")renderVolunteers();
- if(r==="volunteer-apply")prefillVolunteerApply();
+ if(r==="volunteer-apply")prefillVolunteerApply(_prevRoute!=="volunteer-apply");
  if(r==="partners")renderPartners();
  if(r==="blog")renderBlog();
  if(r==="privacy")renderLegal();
@@ -5414,18 +5414,39 @@ function wireVaShare(){
   try{await navigator.clipboard.writeText(VA_PUBLIC_URL);toast(t("vaLinkCopied"))}
   catch(e){const ta=document.createElement("textarea");ta.value=VA_PUBLIC_URL;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(t("vaLinkCopied"))}catch(_){toast(VA_PUBLIC_URL)}ta.remove()}}}
 }
-function prefillVolunteerApply(){
- try{fillPlaceFields("vaDivision","vaDistrict","vaUpaList",ownProfile&&ownProfile.division,ownProfile&&ownProfile.district)}catch(e){}
- const em=(currentUser&&currentUser.email)||storedMemberEmail()||"";
- const dn=allDonors.find(x=>String(x.email||"").toLowerCase()===em.toLowerCase());
- const tm=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>String(x.email||"").toLowerCase()===em.toLowerCase());
- const set=(id,v)=>{const e=$(id);if(e&&v&&!e.value)e.value=v};
- set("vaName",(ownProfile&&ownProfile.name)||(dn&&dn.name)||(tm&&(tm.name||tm.nameEn))||(currentUser&&currentUser.displayName));
- set("vaEmail",em);/* 22.8.19: number fields never prefilled/sample */
- set("vaGroup",normGroup((ownProfile&&ownProfile.group)||(dn&&dn.group)||(tm&&tm.bloodGroup)));
- set("vaGender",(ownProfile&&ownProfile.gender)||(dn&&dn.gender));
- set("vaUpazila",(ownProfile&&ownProfile.upazila)||(dn&&dn.upazila)||(tm&&tm.upazila));
- set("vaArea",(ownProfile&&ownProfile.area)||(dn&&dn.area)||(tm&&tm.area));
+/* Version 22.8.22: volunteer form ALWAYS opens completely blank -
+   no prefill from profile/donor/committee/account (logged in or out),
+   browser autofill disabled; cleared on route enter. */
+function clearVolunteerApply(){
+ const f=$("vaForm");if(!f)return;
+ f.reset();
+ f.querySelectorAll("input,select,textarea").forEach(e=>{
+  if(e.type==="checkbox"||e.type==="radio")e.checked=false;
+  else if(e.tagName==="SELECT")e.selectedIndex=0;
+  else e.value="";
+  if(e.tagName==="TEXTAREA"||["text","tel","email","url"].includes(e.type))e.readOnly=true;
+ });
+ window._vaPhotoData="";window._vaDocPhotoData="";
+ ["vaPhotoPreview","vaDocPhotoPreview"].forEach(id=>{const im=$(id);if(im){im.removeAttribute("src");im.style.display="none"}});
+ const msg=$("vaMsg");if(msg)msg.textContent="";window._vaTouched=false;
+ try{fillPlaceFields("vaDivision","vaDistrict","vaUpaList","","")}catch(e){}
+ updateVaDocLabel();
+}
+function prefillVolunteerApply(clearFirst){
+ if(clearFirst)clearVolunteerApply();
+ else try{fillPlaceFields("vaDivision","vaDistrict","vaUpaList",val("vaDivision"),val("vaDistrict"))}catch(e){}
+ /* anti-autofill: text fields start readonly, unlock on user focus/tap */
+ const f0=$("vaForm");
+ if(f0&&!f0.dataset.noAuto){f0.dataset.noAuto="1";
+  f0.querySelectorAll("input,textarea").forEach(e=>{
+   const unlock=()=>{e.readOnly=false};
+   e.addEventListener("focus",unlock);e.addEventListener("touchstart",unlock,{passive:true});e.addEventListener("mousedown",unlock);
+  });
+  f0.addEventListener("input",()=>{window._vaTouched=true});
+ }
+ /* Chrome may autofill after load despite autocomplete=off: if user
+    has not touched the form yet, re-clear shortly after enter. */
+ if(clearFirst)[300,1000].forEach(ms=>setTimeout(()=>{if(!window._vaTouched&&currentRoute==="volunteer-apply")clearVolunteerApply()},ms));
  const pf=$("vaPhoto");
  if(pf&&!pf.dataset.bound){pf.dataset.bound="1";pf.onchange=async()=>{const file=pf.files&&pf.files[0];window._vaPhotoData="";const im=$("vaPhotoPreview");if(im)im.style.display="none";if(!file)return;
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){pf.value="";toast(t("vaPhotoBad"),true);return}
@@ -5468,7 +5489,7 @@ function prefillVolunteerApply(){
    await addDoc(collection(db,"volunteerApplications"),{...data,createdAt:serverTimestamp()});
    /* Sheet backup: doc number omitted (staff Firestore only) */
    sheetBackup("VolunteerApplications",[data.name,data.nameEn,data.phone,data.email,data.group,data.gender,data.division,data.district,data.upazila,data.area,data.lastDonation,data.willing,data.platelet?"yes":"no",data.emergencyPhone,data.backupPhone,departments.join(", "),data.weeklyHours,data.education,data.experience,data.docType,data.facebook,data.why,data.status,"yes","yes"]);
-   msg.textContent=t("vaDone");toast(t("vaDone"));resetCaptcha("va");f.reset();window._vaPhotoData="";window._vaDocPhotoData="";const _im=$("vaPhotoPreview");if(_im)_im.style.display="none";const _dm=$("vaDocPhotoPreview");if(_dm)_dm.style.display="none";prefillVolunteerApply();
+   msg.textContent=t("vaDone");toast(t("vaDone"));resetCaptcha("va");f.reset();window._vaPhotoData="";window._vaDocPhotoData="";const _im=$("vaPhotoPreview");if(_im)_im.style.display="none";const _dm=$("vaDocPhotoPreview");if(_dm)_dm.style.display="none";clearVolunteerApply();
   }catch(e){console.error("volunteer application failed",e);fail(t("vaFail"))}
   btn.disabled=false;btn.textContent=t("vaSubmit");
  };
