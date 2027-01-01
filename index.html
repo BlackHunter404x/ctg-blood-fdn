@@ -1468,6 +1468,7 @@ button,a{touch-action:manipulation}
 .peCoreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px}
 .peCoreGrid div{min-width:0}.peCoreGrid b{display:block;font-size:.78rem;opacity:.68}
 .peCoreGrid span{display:block;font-weight:800;overflow-wrap:anywhere}
+/* Version 22.8.45: profile load fail NEVER blocks home (screenshot fix) — logged-in user enters home instantly with fallback profile, real profile loads in background with longer parallel lookup (9s) + auto-retry backoff/online, no fail overlay/retry button; soft query errors (missing own-doc permission / index) no longer masquerade as load failure. */
 /* Version 22.8.44: profile after login instant — committee alias/local match first, all profile lookups parallel first-positive capped, cached profile enters immediately, NO loading/delay text on splash (logo+spinner only), settings not blocking entry, one quick retry only. */
 /* Version 22.8.43: max-fast free (preconnect/modulepreload, async font, idle captcha/snow, gate zero heavy reads, route-lazy bloodbanks, smaller limits, image compress, _headers cache) */
 /* Version 22.8.42: profile instant cached/skeleton, no loading text */
@@ -5871,7 +5872,7 @@ function setAuthGate(state){authGateState=state;applyAuthGate();if(state==="in"|
    refresh/re-login; server profile is re-verified in background.
    Cache is keyed to uid+email, minimal fields, no private data. */
 const OWN_PROFILE_CACHE="cbf-own-profile-v1";
-function cacheOwnProfile(u,profile,kind){try{if(!u||!profile)return;
+function cacheOwnProfile(u,profile,kind){try{if(!u||!profile||profile._fallback)return;
  const keep=["id","name","nameBn","nameEn","role","roleEn","group","bloodGroup","gender","hide","division","district","upazila","area","areaEn","last","verified","status","email","uid","volunteerId","profession","professionEn","bio","bioEn","cat","catEn","tenure","order","badge","phone"];
  const q={};keep.forEach(k=>{if(profile[k]!==undefined)q[k]=profile[k]});
  if(profile.photo&&(!String(profile.photo).startsWith("data:")||String(profile.photo).length<=60000))q.photo=profile.photo;
@@ -5885,6 +5886,45 @@ let _enterMsgLast="";function enterMsgSet(m,retry){if(m&&m===_enterMsgLast&&!ret
  if(e){e.textContent=m||"";e.hidden=!m}
  if(b){b.hidden=!retry;b.textContent="↻ "+(lang==="en"?"Try again":"আবার চেষ্টা করুন");
   b.onclick=()=>{enterMsgSet("",false);if(currentUser)checkProfileGate(currentUser)}}}
+/* 22.8.45: fallback profile + non-blocking entry. A logged-in user
+   ALWAYS reaches home; the real profile replaces the fallback when
+   the background lookup succeeds. No overlay, no retry button. */
+let _profileFallback=false,_profileRetryN=0,_profileRetryTimer=null;
+function fallbackOwnProfile(u){
+ const em=String((u&&u.email)||storedMemberEmail()||"").trim().toLowerCase();
+ let su={};try{su=JSON.parse(localStorage.getItem("cbf-signup-info")||"{}")}catch(e){}
+ return{id:(u&&u.uid)||"",uid:(u&&u.uid)||"",email:em,
+  name:(u&&u.displayName)||su.name||(em?em.split("@")[0]:"Member"),nameEn:"",
+  group:su.group||"",gender:su.gender||"",hide:!!su.hide,
+  division:su.division||"",district:su.district||"",upazila:su.upazila||"",area:su.area||"",
+  phone:su.phone||"",last:su.last||"",verified:false,status:"profile-loading",
+  photo:(u&&u.photoURL&&/^https:\/\//.test(u.photoURL))?u.photoURL:"",_fallback:true}}
+function canEnterFallback(u){
+ if(!u||authGateState==="register")return false;
+ if(cachedOwnProfile(u)||isStaffRole())return true;
+ const em=String(u.email||"").trim().toLowerCase();
+ if(em&&committeeForLogin(em))return true;
+ const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"||x.providerId==="password"));
+ if(google&&em&&!isRealGmail(em))return false; /* new non-Gmail: existing gate flow */
+ return true}
+function enterHomeFallback(u){
+ if(!canEnterFallback(u))return false;
+ const c=cachedOwnProfile(u),em=String((u&&u.email)||storedMemberEmail()||"").trim().toLowerCase();
+ if(c){ownProfile=c.profile;_profileFallback=false}
+ else if(!(ownProfile&&!ownProfile._fallback&&((u&&ownProfile.uid===u.uid)||(em&&String(ownProfile.email||"").toLowerCase()===em)))){
+  ownProfile=fallbackOwnProfile(u);_profileFallback=true}
+ enterMsgSet("",false);
+ if(authGateState!=="in")setAuthGate("in");
+ if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";
+ route();try{renderMyProfile()}catch(e){}
+ return true}
+function scheduleProfileRetry(u){
+ clearTimeout(_profileRetryTimer);
+ if(_profileRetryN>=8)return;
+ const delays=[3000,8000,20000,45000,60000,60000,90000,120000];
+ const d=delays[Math.min(_profileRetryN,delays.length-1)];_profileRetryN++;
+ _profileRetryTimer=setTimeout(()=>{if(currentUser===u&&authGateState==="in")checkProfileGate(u)},d)}
+window.addEventListener("online",()=>{if(currentUser&&_profileFallback&&authGateState==="in"){_profileRetryN=0;checkProfileGate(currentUser)}});
 async function findOwnProfile(u){
  const em=String((u&&u.email)||storedMemberEmail()||"").trim().toLowerCase();
  if(isStaffRole())return{kind:"staff"};
@@ -5895,12 +5935,15 @@ async function findOwnProfile(u){
  if(cm)return{kind:"committee",profile:cm};
  const vd0=em?allDonors.find(x=>String(x.email||"").trim().toLowerCase()===em):null;
  if(vd0)return{kind:"donor",profile:vd0};
- /* 22.8.44: ALL lookups IN PARALLEL, first positive wins,
-    overall cap 2.8s (was own-doc 3s THEN committee/verified 3.5s
-    sequential, then 4 retries with delays + slow text). */
+ /* 22.8.45: ALL lookups IN PARALLEL, first positive wins, longer
+    overall cap 9s — safe now because home is never blocked while
+    this runs in the background (fallback profile already shown). */
  const cands=[];
- if(u&&!u.isAnonymous&&u.uid)cands.push(
+ if(u&&!u.isAnonymous&&u.uid){cands.push(
    getDoc(doc(db,"donors",u.uid)).then(sn=>sn.exists()?{kind:"donor",profile:{id:sn.id,...sn.data()}}:null));
+  /* 22.8.45: donor doc created under a different id but carrying uid */
+  cands.push(getDocs(query(collection(db,"donors"),where("uid","==",u.uid),limit(1)))
+    .then(sn=>sn.empty?null:{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}))}
  if(em){
   cands.push(getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)))
     .then(sn=>sn.empty?null:{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}));
@@ -5909,14 +5952,24 @@ async function findOwnProfile(u){
  }
  if(!cands.length)return null;
  return await new Promise(resolve=>{
-  let left=cands.length,firstErr=null,done=false;
+  let left=cands.length,firstErr=null,hardErr=null,nulls=0,done=false;
   const finish=v=>{if(!done){done=true;clearTimeout(timer);resolve(v)}};
-  const timer=setTimeout(()=>finish({kind:"timeout"}),2800);
+  const timer=setTimeout(()=>finish({kind:"timeout"}),9000);
+  const settle=()=>{if(--left!==0)return;
+   /* 22.8.45: a missing donors/{uid} doc reads as permission-denied
+      under the rules, and the email+verified query can fail on a
+      missing index. Those SOFT errors must not turn a definitive
+      "no profile" (other lookups resolved empty) into the blocking
+      load-fail screen from the screenshot. Only hard errors
+      (network/unavailable) count as load failure. */
+   if(nulls>0&&!hardErr)finish(null);
+   else finish(firstErr?{kind:"error",error:hardErr||firstErr}:null)};
   cands.forEach(pr=>Promise.resolve(pr).then(v=>{
-    if(v)finish(v);
-    else if(--left===0)finish(firstErr?{kind:"error",error:firstErr}:null);
+    if(v)finish(v);else{nulls++;settle()}
   }).catch(e=>{firstErr=firstErr||e;
-    if(--left===0)finish({kind:"error",error:firstErr})}));
+    const code=String((e&&e.code)||"");
+    if(!["permission-denied","failed-precondition","not-found"].includes(code))hardErr=hardErr||e;
+    settle()}));
  });
 }
 /* 22.8.38: volunteer form (public, no login) -> later registration with
@@ -5981,44 +6034,40 @@ async function autoProfileFromVolunteer(app,u){
  setAuthGate("in");location.hash="#/home";route();return true}
 async function checkProfileGate(u){
  const seq=++profileCheckSeq;
- if(!u){ownProfile=null;setAuthGate("gate");return}
+ if(!u){ownProfile=null;_profileFallback=false;_profileRetryN=0;clearTimeout(_profileRetryTimer);setAuthGate("gate");return}
  /* 22.8.40: authenticated user NEVER sees login/checking gate again:
     persistent entering splash until home/register; if already in
     (background re-verify from cache) stay in, no flicker. */
- /* 22.8.44: cached profile enters INSTANTLY; server lookup below
-    only re-verifies in background, splash never blocks it. */
- const _cached=cachedOwnProfile(u);
- if(_cached&&authGateState!=="register"){ownProfile=_cached.profile;enterMsgSet("",false);
-  if(authGateState!=="in"){setAuthGate("in");
-   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route()}}
- else if(authGateState!=="in")setAuthGate("entering");
- /* 22.8.44: one quick retry only, NO loading/delay text. */
- let found=await authTimeout(findOwnProfile(u),3200,{kind:"timeout"});
+ /* 22.8.45: NEVER block home. Cached/committee/fallback profile
+    enters home INSTANTLY; the server lookup below only replaces
+    the fallback in the background. The screenshot overlay
+    ("profile could not be loaded" + retry) can no longer appear
+    for a logged-in user. */
+ const _entered=enterHomeFallback(u);
+ if(!_entered&&authGateState!=="in"&&authGateState!=="register")setAuthGate("entering");
+ const found=await authTimeout(findOwnProfile(u),10000,{kind:"timeout"});
  if(seq!==profileCheckSeq)return;
- if(found&&(found.kind==="timeout"||found.kind==="error")&&!_cached){
-  await new Promise(r=>setTimeout(r,250));
-  if(seq!==profileCheckSeq)return;
-  found=await authTimeout(findOwnProfile(u),3200,{kind:"timeout"});
-  if(seq!==profileCheckSeq)return;
- }
  if(found&&(found.kind==="timeout"||found.kind==="error")){
-  /* 22.8.40: slow server must not bounce a logged-in user to the
-     login page. Cached profile enters home; otherwise the splash
-     stays with a retry button + automatic retry. */
-  const c=cachedOwnProfile(u);
-  if(c){ownProfile=c.profile;enterMsgSet("",false);setAuthGate("in");
-   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route();return}
-  if(authGateState!=="in")setAuthGate("entering");
+  /* Stay on home with the fallback profile; retry quietly in the
+     background with backoff (and immediately when back online). */
+  if(authGateState==="in"){enterMsgSet("",false);scheduleProfileRetry(u);return}
   enterMsgSet(t("gateProfileFail"),true);
-  setTimeout(()=>{if(seq===profileCheckSeq&&currentUser===u&&authGateState==="entering")checkProfileGate(u)},6000);
+  setTimeout(()=>{if(seq===profileCheckSeq&&currentUser===u)checkProfileGate(u)},6000);
   return}
+ _profileFallback=false;_profileRetryN=0;clearTimeout(_profileRetryTimer);
  if(found){ownProfile=found.profile||null;gateMsgSet("");enterMsgSet("",false);
   if(ownProfile)cacheOwnProfile(u,ownProfile,found.kind);
   setAuthGate("in");
   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";
-  route();return}
+  try{_meRenderKey="";renderMyProfile()}catch(e){}
+  if(["","#/","#","#/home","#/me"].includes(location.hash))route();return}
+ if(authGateState==="register")return; /* 22.8.45 never overwrite a form being filled */
  const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"||x.providerId==="password"));
- if(!google||!u.email){ownProfile=null;setAuthGate("gate");
+ if(!google||!u.email){
+  /* 22.8.45: email-OTP/phone member already home with fallback —
+     a not-found lookup must not bounce them to the login gate. */
+  if(authGateState==="in"&&(u.isAnonymous||u.phoneNumber)){scheduleProfileRetry(u);return}
+  ownProfile=null;setAuthGate("gate");
   const gm=$("gateMsg");if(gm)gm.textContent=t("gateNeedGoogle");toast(t("gateNeedGoogle"),true);return}
  /* 22.8.23: new registration only with a real verified Gmail.
     Existing profiles/staff/committee already entered above, so
@@ -6150,14 +6199,13 @@ onAuthStateChanged(auth,async u=>{
     and retries — never bounced back to the login page. */
  setTimeout(()=>{if(seq===authSeq&&(authGateState==="checking"||authGateState==="entering")){
    if(!u){ownProfile=null;setAuthGate("gate")}
-   else if(currentUser===u){setAuthGate("entering");checkProfileGate(u)}}},20000);
+   else if(currentUser===u){enterHomeFallback(u);checkProfileGate(u)}}},20000);
  /* 22.8.40: splash immediately + cached profile enters home at once */
  if(u){currentUser=u;
-  if(authGateState!=="in"&&authGateState!=="register")setAuthGate("entering");
-  const _c=cachedOwnProfile(u);
-  if(_c&&authGateState!=="register"){ownProfile=_c.profile;enterMsgSet("",false);setAuthGate("in");
-   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route()}
-  try{renderMyProfile()}catch(e){} /* 22.8.44 profile pre-rendered instant */}
+  /* 22.8.45: home immediately (cached or fallback profile), no
+     entering splash while ban/staff/profile checks run behind it. */
+  if(!enterHomeFallback(u)&&authGateState!=="in"&&authGateState!=="register")setAuthGate("entering");
+  try{renderMyProfile()}catch(e){}}
  /* 22.8.40: ban check, staff role and settings run IN PARALLEL
     with short caps (was sequential 5s+8s+2.5s before profile). */
  const _em=(u&&u.email||"").toLowerCase();
@@ -6190,7 +6238,7 @@ onAuthStateChanged(auth,async u=>{
  try{refreshSocial()}catch(e){}try{renderMemberPostForms();refreshDonorRequestBadge()}catch(e){}
  /* 22.8.44: settings load in background, never blocks profile entry */
  const wasJustLoggedIn=justLoggedIn;justLoggedIn=false;
- await checkProfileGate(u);
+ checkProfileGate(u); /* 22.8.45 background: home + heavy loads never wait on profile lookup */
  if(seq!==authSeq)return;
  if(u&&authGateState==="in"){Promise.allSettled([loadStats(),loadTeam(),loadDonors(),loadEvents()]) /* 22.8.43 bloodbanks route-lazy */.catch(()=>{});loadRequests();loadMonthlyReports()}
  if(wasJustLoggedIn&&u&&authGateState==="in"){
