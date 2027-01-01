@@ -1494,7 +1494,7 @@ body.vaPink .brandSub{color:#f3c4d1!important}
 </div></section>
 
 <!-- ============ JOIN ============ -->
-<section class="page" id="page-join"><div class="wrap"><div class="card" style="margin-bottom:16px"><p class="muted" data-i18n="joinDupNote">আপনি ইতিমধ্যে লগইন করা সদস্য হলে আবার নিবন্ধন লাগবে না — প্রোফাইল থেকে তথ্য হালনাগাদ করুন।</p><p><a class="btn sm" href="#/me" data-i18n="myProfileT">আমার প্রোফাইল</a></p></div>
+<section class="page" id="page-join"><div class="wrap"><div class="card" style="margin-bottom:16px"><p class="muted small" data-i18n="joinPrefillNote">অ্যাকাউন্ট খোলার সময় দেওয়া তথ্য এখানে অটো বসে গেছে — দরকার হলে বদলে নিতে পারবেন, আবার টাইপ করতে হবে না।</p><p class="muted" data-i18n="joinDupNote">আপনি ইতিমধ্যে লগইন করা সদস্য হলে আবার নিবন্ধন লাগবে না — প্রোফাইল থেকে তথ্য হালনাগাদ করুন।</p><p><a class="btn sm" href="#/me" data-i18n="myProfileT">আমার প্রোফাইল</a></p></div>
 <div class="pageHead"><span class="kicker" data-i18n="navJoin">রক্তদাতা হন</span>
 <h2 data-i18n="joinH">রক্তদাতা হিসেবে নিবন্ধন</h2>
 <p class="sub" data-i18n="joinSub">যাচাইয়ের পর আপনার নাম তালিকায় আসবে। নারী দাতার নম্বর কখনো প্রকাশ হবে না।</p></div>
@@ -1954,6 +1954,7 @@ body.vaPink .brandSub{color:#f3c4d1!important}
 <div class="gateBtns">
 <button class="btn white" id="gateLoginGoogleBtn" type="button">🔐 <span data-i18n="gateGoogleLogin">Google দিয়ে লগইন করুন</span></button>
 <button class="btn ghost sm" id="gateEmailBtn" type="button">✉️ <span data-i18n="gateEmailOtp">ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)</span></button>
+<button class="btn ghost sm" id="gateForgotBtn" type="button">🔑 <span data-i18n="forgotBtn">পাসওয়ার্ড ভুলে গেছেন?</span></button>
 </div>
 </div>
 <p class="muted small" data-i18n="warning">রক্তের জন্য কাউকে টাকা দেবেন না। রক্ত কেনাবেচা অপরাধ।</p>
@@ -1964,16 +1965,16 @@ body.vaPink .brandSub{color:#f3c4d1!important}
 <p class="sub" data-i18n="gateRegSub">তথ্যগুলো দিন ও সম্মতি দিন — প্রোফাইল ও অনন্য ভলান্টিয়ার আইডি অটো তৈরি হয়ে যাবে।</p>
 <div class="gateForm">
 <div class="row">
-<div class="field"><label for="gName"><span data-i18n="fName">পূর্ণ নাম</span> *</label><input id="gName" maxlength="80"></div>
-<div class="field"><label for="gPhone"><span data-i18n="fPhone">ফোন নম্বর</span> *</label><input id="gPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+<div class="field"><label for="gName"><span data-i18n="fName">পূর্ণ নাম</span> *</label><input id="gName" maxlength="80" autocomplete="off" name="x-gName-field" data-lpignore="true"></div>
+<div class="field"><label for="gPhone"><span data-i18n="fPhone">ফোন নম্বর</span> *</label><input id="gPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="off" name="x-gPhone-field" data-lpignore="true"></div>
 <div class="field"><label for="gGroup"><span data-i18n="fGroup">রক্তের গ্রুপ</span> *</label><select id="gGroup"></select></div>
 <div class="field"><label for="gGender"><span data-i18n="fGender">লিঙ্গ</span> *</label><select id="gGender"><option value="m" data-i18n="male">পুরুষ</option><option value="f" data-i18n="female">নারী</option></select></div>
 </div>
 <div class="row">
 <div class="field"><label for="gDivision"><span data-i18n="fDivision">বিভাগ</span> *</label><select id="gDivision"></select></div>
 <div class="field"><label for="gDistrict"><span data-i18n="fDistrict">জেলা</span> *</label><select id="gDistrict"></select></div>
-<div class="field"><label for="gUpazila"><span data-i18n="fUpazila">উপজেলা / থানা</span> *</label><input id="gUpazila" maxlength="80"></div>
-<div class="field"><label for="gArea" data-i18n="fVillageOpt">এলাকা (ঐচ্ছিক)</label><input id="gArea" maxlength="120"></div>
+<div class="field"><label for="gUpazila"><span data-i18n="fUpazila">উপজেলা / থানা</span> *</label><input id="gUpazila" maxlength="80" autocomplete="off" name="x-gUpazila-field" data-lpignore="true"></div>
+<div class="field"><label for="gArea" data-i18n="fVillageOpt">এলাকা (ঐচ্ছিক)</label><input id="gArea" maxlength="120" autocomplete="off" name="x-gArea-field" data-lpignore="true" data-form-type="other"></div>
 </div>
 <div class="row">
 <div class="field"><label for="gLast" data-i18n="fLast">শেষ রক্তদানের তারিখ</label><input id="gLast" type="date"></div>
@@ -2012,6 +2013,7 @@ body.vaPink .brandSub{color:#f3c4d1!important}
 <div id="cap-otp" style="margin:12px 0"></div>
 <input id="hp-otp" name="website-otp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
 <button class="btn" id="sendOtpBtn" type="button" data-i18n="sendEmailOtp">OTP কোড পাঠান</button>
+<button class="btn ghost sm" id="forgotPwBtn" type="button">🔑 <span data-i18n="forgotBtn">পাসওয়ার্ড ভুলে গেছেন?</span></button>
 <p class="loginNote" data-i18n="emailOtpNote">আপনার ইমেইলে ৬ সংখ্যার OTP কোড যাবে। কোডটি এখানে বসালেই লগইন হয়ে যাবে — পাসওয়ার্ড লাগবে না। কোড কারো সঙ্গে শেয়ার করবেন না।</p>
 </div>
 <div id="otpStepCode" hidden>
@@ -2127,7 +2129,7 @@ body.vaPink .brandSub{color:#f3c4d1!important}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp,getCountFromServer,increment,onSnapshot,orderBy,limit,deleteField,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,signInAnonymously,RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,signInAnonymously,RecaptchaVerifier,signInWithPhoneNumber,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={apiKey:"AIzaSyCqzjTSNZeTxgC43deO05vzD0oQzSYdsjU",authDomain:"ctg-blood-foundation.firebaseapp.com",projectId:"ctg-blood-foundation",storageBucket:"ctg-blood-foundation.firebasestorage.app",messagingSenderId:"584263330070",appId:"1:584263330070:web:61de89d12ead8006eb4837",databaseURL:"https://ctg-blood-foundation-default-rtdb.asia-southeast1.firebasedatabase.app"};
 const ADMIN="alaminkhan46772@gmail.com";
@@ -2482,6 +2484,54 @@ function isDisposableEmail(email){
  for(let i=1;i<parts.length-1;i++)if(DISPOSABLE_DOMAINS.has(parts.slice(i).join(".")))return true;
  return DISPOSABLE_PATTERNS.some(r=>r.test(d));
 }
+
+/* Version 22.8.23: registration only with a real verified Gmail.
+   Google sign-in proves the mailbox is real/verified; temp/disposable
+   and non-Gmail addresses are blocked for registration + email OTP. */
+const isRealGmail=email=>/^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email||"").trim())&&!isDisposableEmail(email);
+/* Device fingerprint (IMEI is impossible on the web — browsers never
+   expose it). Hash of stable browser/device signals, staff-only. */
+async function deviceFingerprint(){
+ const raw=[navigator.userAgent||"",navigator.language||"",navigator.platform||"",
+  (screen.width||0)+"x"+(screen.height||0)+"x"+(screen.colorDepth||0),
+  navigator.hardwareConcurrency||"",navigator.deviceMemory||"",
+  Intl.DateTimeFormat().resolvedOptions().timeZone||"",navigator.maxTouchPoints||""].join("|");
+ try{return await sha256Hex("cbf-device:"+raw)}catch(e){
+  let h=0;for(let i=0;i<raw.length;i++)h=((h<<5)-h+raw.charCodeAt(i))|0;
+  return "fp"+(h>>>0).toString(16)}
+}
+const deviceInfoStr=()=>(/Mobi|Android|iPhone/i.test(navigator.userAgent)?"Mobile":"Desktop")+" · "+String(navigator.userAgent||"").slice(0,180);
+/* Same IP / same device, multiple accounts -> admin alert.
+   signalIndex/{hash} remembers the FIRST account for an IP/device
+   hash (get-only for signed-in users, never listable); a later
+   different account creates an adminAlerts doc for staff. */
+async function recordAccountSignals(uid,email,phone,donorId){
+ try{
+  if(!uid||!currentUser||currentUser.isAnonymous)return;
+  const [ip,fp]=await Promise.all([myIp().catch(()=>""),deviceFingerprint().catch(()=>"")]);
+  const checks=[];
+  if(ip&&/^[0-9a-fA-F.:]+$/.test(ip))checks.push({kind:"same-ip",hash:await sha256Hex("cbf-ip:"+ip),ip});
+  if(fp)checks.push({kind:"same-device",hash:fp,ip:ip||""});
+  for(const c of checks){
+   const ref=doc(db,"signalIndex",c.hash);
+   let sn=null;try{sn=await getDoc(ref)}catch(e){}
+   if(sn&&sn.exists()){
+    const first=sn.data()||{};
+    if(first.firstUid&&first.firstUid!==uid){
+     await addDoc(collection(db,"adminAlerts"),{type:c.kind,status:"pending",
+      uid,email:String(email||"").toLowerCase().slice(0,120),phone:normPhone(phone||""),
+      donorId:String(donorId||uid).slice(0,80),ip:String(c.ip||"").slice(0,64),
+      deviceHash:c.kind==="same-device"?c.hash:"",device:deviceInfoStr().slice(0,220),
+      firstUid:String(first.firstUid).slice(0,128),firstEmail:String(first.firstEmail||"").slice(0,120),
+      at:Date.now(),createdAt:serverTimestamp()}).catch(()=>{});
+    }
+   }else{
+    await setDoc(ref,{kind:c.kind,firstUid:uid,firstEmail:String(email||"").toLowerCase().slice(0,120),
+     at:Date.now(),createdAt:serverTimestamp()}).catch(()=>{});
+   }
+  }
+ }catch(e){}
+}
 const normPhone=v=>enDigits(String(v||"")).replace(/[\s\-()]/g,"").replace(/^\+880/,"0").replace(/^880(?=1)/,"0");
 /* 22.8.5: future-date reject + double-submit guard */
 const isFutureDate=v=>{if(!v)return false;const d=new Date(v+"T23:59:59");return !isNaN(d)&&d.getTime()>Date.now()};
@@ -2557,9 +2607,9 @@ const fmtDate=v=>{if(!v)return "";const d=new Date(v);if(isNaN(d))return num(Str
 function toast(msg,err){const d=document.createElement("div");d.className="toast"+(err?" err":"");d.textContent=msg;$("toastBox").appendChild(d);setTimeout(()=>{d.style.opacity="0";d.style.transition=".4s";setTimeout(()=>d.remove(),420)},3600)}
 
 /* ================= Router ================= */
-Object.assign(T.bn,{all:"সব",devCredit:"ওয়েবসাইট তৈরি ও পরিচালনায়: আল আমিন হাসান অনিক",devCreditLbl:"ওয়েবসাইট তৈরি ও পরিচালনায়",devRole:"সহ-সাংগঠনিক সম্পাদক, কেন্দ্রীয় কার্যনির্বাহী কমিটি",footLegal:"নীতি ও শর্ত",privacyTerms:"গোপনীয়তা নীতি ও শর্তাবলি",verifyMember:"সদস্য যাচাই করুন",verifySub:"সদস্য কার্ডের QR কোড স্ক্যান করুন অথবা ভলান্টিয়ার আইডি (যেমন CBF-2001) লিখে যাচাই করুন।",verifyBtn2:"যাচাই করুন",verifyOk:"✅ যাচাইকৃত সক্রিয় সদস্য",verifyBad:"❌ এই নম্বরটি পাওয়া যায়নি বা সদস্যপদ বাতিল করা হয়েছে",verifyNeed:"ভলান্টিয়ার আইডি দিন।",consentTerms:"আমি গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত",readTerms:"পড়ুন",needTerms:"গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত হয়ে টিক দিন।",dupPhone:"এই ফোন নম্বরটি দিয়ে আগে থেকেই একটি নিবন্ধন রয়েছে; অনুগ্রহ করে লগইন করুন",fUrgency:"জরুরি মাত্রা",urgCritical:"🔴 অত্যন্ত জরুরি (কয়েক ঘণ্টার মধ্যে)",urgToday:"🟠 আজকের মধ্যে",urgPlanned:"🔵 নির্ধারিত / আগামীকাল",fAreaThana:"থানা / এলাকা",allAreas:"সব এলাকা",phAreaThana:"যেমন: আগ্রাবাদ, চকবাজার",fHospitalSearch:"হাসপাতাল খুঁজুন",phHospitalSearch:"হাসপাতালের নাম লিখুন",reqGot:"✅ রক্ত পাওয়া গেছে",reqExpired:"মেয়াদোত্তীর্ণ",reqDoneT:"সম্পন্ন / মেয়াদোত্তীর্ণ আবেদন",closeGreen:"✅ রক্ত পাওয়া গেছে / বন্ধ করুন",viaCbfQ:"আমাদের সংগঠনের মাধ্যমে রক্ত মিলেছে কি?\n\nOK = হ্যাঁ, CBF-এর মাধ্যমে\nCancel = না, অন্যভাবে",myUrgentT:"আমার জরুরি আবেদন",nextDonate:"আপনি আবার রক্ত দিতে পারবেন: {date} (আর {n} দিন বাকি)",restProgress:"বিশ্রামের অগ্রগতি: {done}/{total} দিন",memberCardT:"ডিজিটাল সদস্য কার্ড",memberCardDl:"সদস্য কার্ড PNG ডাউনলোড",certDl2:"প্রশংসাপত্র ডাউনলোড",joinedLbl:"যোগদানের তারিখ",helplineLbl:"জরুরি হেল্পলাইন",donationCountLbl:"মোট রক্তদান",reportT:"রিপোর্ট করুন",reportReason:"কারণ",repFake:"ভুয়া বা মিথ্যা অনুরোধ",repMoney:"রক্তের বিনিময়ে টাকা দাবি",repWrongPhone:"ভুল ফোন নম্বর বা বন্ধ",repMisconduct:"অসদাচরণ",reportNote:"বিস্তারিত বিবরণ *",reportNeed:"অনুগ্রহ করে বিস্তারিত বিবরণ লিখুন (কমপক্ষে ১০ অক্ষর)।",reportEvidence:"প্রমাণের ছবি (থাকলে)",reportEvidenceHint:"স্ক্রিনশট বা ছবি যোগ করুন — ঐচ্ছিক",reportPhotoBad:"ছবিটি পড়া যায়নি। অন্য ছবি দিন।",reportDone:"✅ রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ।",reportFail:"রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।",tabLogs:"কার্যক্রম লগ",logActor:"অ্যাডমিন",logAction:"কাজের ধরন",logTarget:"লক্ষ্য",logDetail:"বিবরণ",logTime:"সময়",logNone:"কোনো লগ নেই।",logSearchPh:"নাম / ইমেইল / কাজ খুঁজুন",reportsT:"🚩 রিপোর্টসমূহ",reportCount:"{n}টি রিপোর্ট",aboutHowT:"আমাদের কাজের ধরন",aboutHow1:"রোগীর স্বজন আবেদন করেন বা তালিকা থেকে দাতা খোঁজেন।",aboutHow2:"আমাদের টিম আবেদন যাচাই করে প্রস্তুত ও উপযুক্ত দাতা মিলিয়ে দেয়।",aboutHow3:"দাতা হাসপাতালে রক্ত দেন; রক্ত পাওয়ার পর আবেদন বন্ধ ও হিসাব হালনাগাদ হয়।",aboutHow4:"সব সেবা সম্পূর্ণ বিনামূল্যে — রক্তের বিনিময়ে টাকা সম্পূর্ণ নিষিদ্ধ।",leadershipT:"নেতৃত্ব পরিচিতি",fSubject:"বিষয়",subBlood:"রক্তের প্রয়োজন",subMember:"সদস্যপদ",subComplaint:"অভিযোগ",subSuggestion:"পরামর্শ"});
+Object.assign(T.bn,{all:"সব",devCredit:"ওয়েবসাইট তৈরি ও পরিচালনায়: আল আমিন হাসান অনিক",devCreditLbl:"ওয়েবসাইট তৈরি ও পরিচালনায়",devRole:"সহ-সাংগঠনিক সম্পাদক, কেন্দ্রীয় কার্যনির্বাহী কমিটি",footLegal:"নীতি ও শর্ত",privacyTerms:"গোপনীয়তা নীতি ও শর্তাবলি",verifyMember:"সদস্য যাচাই করুন",verifySub:"সদস্য কার্ডের QR কোড স্ক্যান করুন অথবা ভলান্টিয়ার আইডি (যেমন CBF-2001) লিখে যাচাই করুন।",verifyBtn2:"যাচাই করুন",verifyOk:"✅ যাচাইকৃত সক্রিয় সদস্য",verifyBad:"❌ এই নম্বরটি পাওয়া যায়নি বা সদস্যপদ বাতিল করা হয়েছে",verifyNeed:"ভলান্টিয়ার আইডি দিন।",consentTerms:"আমি গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত",readTerms:"পড়ুন",needTerms:"গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত হয়ে টিক দিন।",dupPhone:"এই মোবাইল নম্বর দিয়ে আগে থেকেই একটি অ্যাকাউন্ট আছে — এক নম্বরে একটি অ্যাকাউন্টই হবে। আগের অ্যাকাউন্টে লগইন করুন; পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ ব্যবহার করুন।",fUrgency:"জরুরি মাত্রা",urgCritical:"🔴 অত্যন্ত জরুরি (কয়েক ঘণ্টার মধ্যে)",urgToday:"🟠 আজকের মধ্যে",urgPlanned:"🔵 নির্ধারিত / আগামীকাল",fAreaThana:"থানা / এলাকা",allAreas:"সব এলাকা",phAreaThana:"যেমন: আগ্রাবাদ, চকবাজার",fHospitalSearch:"হাসপাতাল খুঁজুন",phHospitalSearch:"হাসপাতালের নাম লিখুন",reqGot:"✅ রক্ত পাওয়া গেছে",reqExpired:"মেয়াদোত্তীর্ণ",reqDoneT:"সম্পন্ন / মেয়াদোত্তীর্ণ আবেদন",closeGreen:"✅ রক্ত পাওয়া গেছে / বন্ধ করুন",viaCbfQ:"আমাদের সংগঠনের মাধ্যমে রক্ত মিলেছে কি?\n\nOK = হ্যাঁ, CBF-এর মাধ্যমে\nCancel = না, অন্যভাবে",myUrgentT:"আমার জরুরি আবেদন",nextDonate:"আপনি আবার রক্ত দিতে পারবেন: {date} (আর {n} দিন বাকি)",restProgress:"বিশ্রামের অগ্রগতি: {done}/{total} দিন",memberCardT:"ডিজিটাল সদস্য কার্ড",memberCardDl:"সদস্য কার্ড PNG ডাউনলোড",certDl2:"প্রশংসাপত্র ডাউনলোড",joinedLbl:"যোগদানের তারিখ",helplineLbl:"জরুরি হেল্পলাইন",donationCountLbl:"মোট রক্তদান",reportT:"রিপোর্ট করুন",reportReason:"কারণ",repFake:"ভুয়া বা মিথ্যা অনুরোধ",repMoney:"রক্তের বিনিময়ে টাকা দাবি",repWrongPhone:"ভুল ফোন নম্বর বা বন্ধ",repMisconduct:"অসদাচরণ",reportNote:"বিস্তারিত বিবরণ *",reportNeed:"অনুগ্রহ করে বিস্তারিত বিবরণ লিখুন (কমপক্ষে ১০ অক্ষর)।",reportEvidence:"প্রমাণের ছবি (থাকলে)",reportEvidenceHint:"স্ক্রিনশট বা ছবি যোগ করুন — ঐচ্ছিক",reportPhotoBad:"ছবিটি পড়া যায়নি। অন্য ছবি দিন।",reportDone:"✅ রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ।",reportFail:"রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।",tabLogs:"কার্যক্রম লগ",logActor:"অ্যাডমিন",logAction:"কাজের ধরন",logTarget:"লক্ষ্য",logDetail:"বিবরণ",logTime:"সময়",logNone:"কোনো লগ নেই।",logSearchPh:"নাম / ইমেইল / কাজ খুঁজুন",reportsT:"🚩 রিপোর্টসমূহ",reportCount:"{n}টি রিপোর্ট",aboutHowT:"আমাদের কাজের ধরন",aboutHow1:"রোগীর স্বজন আবেদন করেন বা তালিকা থেকে দাতা খোঁজেন।",aboutHow2:"আমাদের টিম আবেদন যাচাই করে প্রস্তুত ও উপযুক্ত দাতা মিলিয়ে দেয়।",aboutHow3:"দাতা হাসপাতালে রক্ত দেন; রক্ত পাওয়ার পর আবেদন বন্ধ ও হিসাব হালনাগাদ হয়।",aboutHow4:"সব সেবা সম্পূর্ণ বিনামূল্যে — রক্তের বিনিময়ে টাকা সম্পূর্ণ নিষিদ্ধ।",leadershipT:"নেতৃত্ব পরিচিতি",fSubject:"বিষয়",subBlood:"রক্তের প্রয়োজন",subMember:"সদস্যপদ",subComplaint:"অভিযোগ",subSuggestion:"পরামর্শ"});
 Object.assign(T.bn,{navMore:"আরও",navMenuShow:"মেনু দেখান",navMenuHide:"মেনু লুকান",navMyRequests:"আমার অনুরোধ",myReqH:"রক্তের অনুরোধ",myReqSub:"আপনার কাছে আসা অনুরোধ গ্রহণ/বাতিল করুন এবং নিজের পাঠানো অনুরোধের অবস্থা দেখুন",drTitle:"রক্তের অনুরোধ পাঠান",drName:"আপনার নাম",drPhone:"আপনার মোবাইল নম্বর",drHospital:"হাসপাতাল / জায়গা",drDate:"কবে লাগবে",drMsg:"বার্তা (ঐচ্ছিক)",drNote:"অনুরোধটি দাতা/কমিটি সদস্য ও স্টাফ দেখতে পাবেন। গ্রহণ করলে আপনার নম্বরে যোগাযোগ করা হবে।",drSend:"অনুরোধ পাঠান",drBtn:"🩸 অনুরোধ পাঠান",drLogin:"অনুরোধ পাঠাতে আগে লগইন করুন।",drNeed:"নাম, সঠিক মোবাইল নম্বর ও হাসপাতাল/জায়গা দিন।",drDone:"✅ অনুরোধ পাঠানো হয়েছে। দাতা গ্রহণ করলেই এখানে দেখতে পাবেন।",drFail:"অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।",drIncoming:"📥 আমার কাছে আসা অনুরোধ",drSent:"📤 আমার পাঠানো অনুরোধ",drNoneIn:"এখনো কোনো অনুরোধ আসেনি।",drNoneSent:"আপনি এখনো কোনো অনুরোধ পাঠাননি।",drAccept:"✅ গ্রহণ করুন",drDecline:"❌ বাতিল করুন",drCancelReq:"অনুরোধ বাতিল করুন",drPending:"অপেক্ষায়",drAccepted:"গ্রহণ করা হয়েছে",drDeclined:"বাতিল করা হয়েছে",drCancelled:"বাতিল",drExpired:"মেয়াদ শেষ",drTo:"যাঁকে পাঠানো হয়েছে",drFrom:"যিনি পাঠিয়েছেন",drAcceptedOk:"✅ অনুরোধ গ্রহণ করা হয়েছে।",drDeclinedOk:"অনুরোধ বাতিল করা হয়েছে।",drStaffNote:"স্টাফ হিসেবে সব অনুরোধ দেখতে পাচ্ছেন — দাতার সঙ্গে কথা বলে গ্রহণ/বাতিল করতে পারবেন।",tabDonorReqs:"🩸 দাতা অনুরোধ",mpTitle:"✍️ পোস্ট করুন",mpSub:"সদস্যের পোস্ট স্টাফ অনুমোদনের পর প্রকাশ হবে। স্টাফ সরাসরি ইভেন্ট/নোটিশ প্রকাশ করতে পারবেন।",mpLogin:"পোস্ট করতে আগে লগইন করুন।",mpNeed:"শিরোনাম ও ক্যাপশন/বিবরণ দিন।",mpDone:"✅ পোস্ট পাঠানো হয়েছে — স্টাফ অনুমোদনের পর প্রকাশ হবে।",mpDoneStaff:"✅ পোস্ট সরাসরি প্রকাশ হয়েছে।",mpFail:"পোস্ট পাঠানো যায়নি। আবার চেষ্টা করুন।",mpSubmit:"অনুমোদনের জন্য পাঠান",mpSubmitStaff:"সরাসরি প্রকাশ করুন",mpMine:"আমার পোস্ট",mpPending:"অনুমোদনের অপেক্ষায়",mpApproved:"প্রকাশিত",mpRejected:"বাতিল",mpApprove:"✅ অনুমোদন ও প্রকাশ",mpReject:"❌ বাতিল",mpPendingT:"সদস্যের পোস্ট — অনুমোদনের অপেক্ষায়",mpNone:"অনুমোদনের অপেক্ষায় কোনো সদস্য পোস্ট নেই।",mpAnnounce:"📢 Announce/Highlight করে প্রকাশ করুন",authorMember:"সদস্য",authorStaff:"স্টাফ",pcLive:"লাইভ প্রিভিউ — তথ্য বদলালেই কার্ড বদলে যাবে",peArea:"এলাকা",placeMismatch:"জেলা ও বিভাগ মিলছে না — ঠিক করে আবার চেষ্টা করুন।",mDivision:"বিভাগ (পাবলিক)",mDistrict:"জেলা (পাবলিক)",mUpazila:"উপজেলা / থানা (পাবলিক)",cancel:"বাতিল"});
-Object.assign(T.en,{all:"All",devCredit:"Website developed & maintained by Al Amin Hasan Anik",devCreditLbl:"Website developed & maintained by",devRole:"Assistant Organizational Secretary, Central Executive Committee",footLegal:"Policy & Terms",privacyTerms:"Privacy Policy & Terms",verifyMember:"Verify a Member",verifySub:"Scan the QR code on a member card or enter a volunteer ID (e.g. CBF-2001) to verify.",verifyBtn2:"Verify",verifyOk:"✅ Verified active member",verifyBad:"❌ This number was not found or the membership has been cancelled",verifyNeed:"Please enter a volunteer ID.",consentTerms:"I agree to the Privacy Policy and Terms",readTerms:"Read",needTerms:"Please tick that you agree to the Privacy Policy and Terms.",dupPhone:"A registration already exists with this phone number; please log in",fUrgency:"Urgency level",urgCritical:"🔴 Extremely urgent (within a few hours)",urgToday:"🟠 Within today",urgPlanned:"🔵 Scheduled / tomorrow",fAreaThana:"Thana / Area",allAreas:"All areas",phAreaThana:"e.g. Agrabad, Chawkbazar",fHospitalSearch:"Search hospital",phHospitalSearch:"Type a hospital name",reqGot:"✅ Blood received",reqExpired:"Expired",reqDoneT:"Completed / expired requests",closeGreen:"✅ Blood received / Close",viaCbfQ:"Was the blood arranged through our organisation?\n\nOK = Yes, through CBF\nCancel = No, another way",myUrgentT:"My Urgent Requests",nextDonate:"You can donate again on: {date} ({n} days left)",restProgress:"Rest progress: {done}/{total} days",memberCardT:"Digital Member Card",memberCardDl:"Download Member Card PNG",certDl2:"Download Certificate",joinedLbl:"Joined",helplineLbl:"Emergency helpline",donationCountLbl:"Total donations",reportT:"Report",reportReason:"Reason",repFake:"Fake or false request",repMoney:"Money demanded for blood",repWrongPhone:"Wrong or switched-off phone number",repMisconduct:"Misconduct",reportNote:"Detailed description *",reportNeed:"Please write a detailed description (at least 10 characters).",reportEvidence:"Evidence photo (if any)",reportEvidenceHint:"Attach a screenshot or photo — optional",reportPhotoBad:"That photo could not be read. Try another.",reportDone:"✅ Report sent. Thank you.",reportFail:"Report could not be sent. Please try again.",tabLogs:"Activity Log",logActor:"Admin",logAction:"Action",logTarget:"Target",logDetail:"Detail",logTime:"Time",logNone:"No logs yet.",logSearchPh:"Search name / email / action",reportsT:"🚩 Reports",reportCount:"{n} reports",aboutHowT:"How We Work",aboutHow1:"The patient's family posts a request or searches the donor list.",aboutHow2:"Our team verifies the request and matches a ready, suitable donor.",aboutHow3:"The donor gives blood at the hospital; the request is then closed and records updated.",aboutHow4:"Every service is completely free — money for blood is strictly forbidden.",leadershipT:"Leadership",fSubject:"Subject",subBlood:"Blood needed",subMember:"Membership",subComplaint:"Complaint",subSuggestion:"Suggestion"});
+Object.assign(T.en,{all:"All",devCredit:"Website developed & maintained by Al Amin Hasan Anik",devCreditLbl:"Website developed & maintained by",devRole:"Assistant Organizational Secretary, Central Executive Committee",footLegal:"Policy & Terms",privacyTerms:"Privacy Policy & Terms",verifyMember:"Verify a Member",verifySub:"Scan the QR code on a member card or enter a volunteer ID (e.g. CBF-2001) to verify.",verifyBtn2:"Verify",verifyOk:"✅ Verified active member",verifyBad:"❌ This number was not found or the membership has been cancelled",verifyNeed:"Please enter a volunteer ID.",consentTerms:"I agree to the Privacy Policy and Terms",readTerms:"Read",needTerms:"Please tick that you agree to the Privacy Policy and Terms.",dupPhone:"An account already exists with this mobile number — one number, one account. Log in to the existing account, or use 'Forgot password?' if you forgot the password.",fUrgency:"Urgency level",urgCritical:"🔴 Extremely urgent (within a few hours)",urgToday:"🟠 Within today",urgPlanned:"🔵 Scheduled / tomorrow",fAreaThana:"Thana / Area",allAreas:"All areas",phAreaThana:"e.g. Agrabad, Chawkbazar",fHospitalSearch:"Search hospital",phHospitalSearch:"Type a hospital name",reqGot:"✅ Blood received",reqExpired:"Expired",reqDoneT:"Completed / expired requests",closeGreen:"✅ Blood received / Close",viaCbfQ:"Was the blood arranged through our organisation?\n\nOK = Yes, through CBF\nCancel = No, another way",myUrgentT:"My Urgent Requests",nextDonate:"You can donate again on: {date} ({n} days left)",restProgress:"Rest progress: {done}/{total} days",memberCardT:"Digital Member Card",memberCardDl:"Download Member Card PNG",certDl2:"Download Certificate",joinedLbl:"Joined",helplineLbl:"Emergency helpline",donationCountLbl:"Total donations",reportT:"Report",reportReason:"Reason",repFake:"Fake or false request",repMoney:"Money demanded for blood",repWrongPhone:"Wrong or switched-off phone number",repMisconduct:"Misconduct",reportNote:"Detailed description *",reportNeed:"Please write a detailed description (at least 10 characters).",reportEvidence:"Evidence photo (if any)",reportEvidenceHint:"Attach a screenshot or photo — optional",reportPhotoBad:"That photo could not be read. Try another.",reportDone:"✅ Report sent. Thank you.",reportFail:"Report could not be sent. Please try again.",tabLogs:"Activity Log",logActor:"Admin",logAction:"Action",logTarget:"Target",logDetail:"Detail",logTime:"Time",logNone:"No logs yet.",logSearchPh:"Search name / email / action",reportsT:"🚩 Reports",reportCount:"{n} reports",aboutHowT:"How We Work",aboutHow1:"The patient's family posts a request or searches the donor list.",aboutHow2:"Our team verifies the request and matches a ready, suitable donor.",aboutHow3:"The donor gives blood at the hospital; the request is then closed and records updated.",aboutHow4:"Every service is completely free — money for blood is strictly forbidden.",leadershipT:"Leadership",fSubject:"Subject",subBlood:"Blood needed",subMember:"Membership",subComplaint:"Complaint",subSuggestion:"Suggestion"});
 Object.assign(T.en,{navMore:"More",navMenuShow:"Show menu",navMenuHide:"Hide menu",navMyRequests:"My Requests",myReqH:"Blood Requests",myReqSub:"Accept or decline requests sent to you and see the status of requests you sent",drTitle:"Send a Blood Request",drName:"Your name",drPhone:"Your mobile number",drHospital:"Hospital / place",drDate:"When is it needed",drMsg:"Message (optional)",drNote:"The donor/committee member and staff will see this request. If accepted, you will be contacted on your number.",drSend:"Send Request",drBtn:"🩸 Send Request",drLogin:"Please log in first to send a request.",drNeed:"Please give your name, a valid mobile number and the hospital/place.",drDone:"✅ Request sent. You will see here when the donor accepts.",drFail:"Request could not be sent. Please try again.",drIncoming:"📥 Requests to Me",drSent:"📤 Requests I Sent",drNoneIn:"No requests have come to you yet.",drNoneSent:"You have not sent any request yet.",drAccept:"✅ Accept",drDecline:"❌ Decline",drCancelReq:"Cancel request",drPending:"Pending",drAccepted:"Accepted",drDeclined:"Declined",drCancelled:"Cancelled",drExpired:"Expired",drTo:"Sent to",drFrom:"Sent by",drAcceptedOk:"✅ Request accepted.",drDeclinedOk:"Request declined.",drStaffNote:"As staff you can see every request — talk to the donor, then accept or decline.",tabDonorReqs:"🩸 Donor Requests",mpTitle:"✍️ Make a Post",mpSub:"Member posts are published after staff approval. Staff can publish events/notices directly.",mpLogin:"Please log in first to post.",mpNeed:"Please give a title and caption/description.",mpDone:"✅ Post sent — it will be published after staff approval.",mpDoneStaff:"✅ Post published directly.",mpFail:"Post could not be sent. Please try again.",mpSubmit:"Send for Approval",mpSubmitStaff:"Publish Directly",mpMine:"My Posts",mpPending:"Awaiting approval",mpApproved:"Published",mpRejected:"Rejected",mpApprove:"✅ Approve & Publish",mpReject:"❌ Reject",mpPendingT:"Member Posts — Awaiting Approval",mpNone:"No member posts are awaiting approval.",mpAnnounce:"📢 Publish with Announce/Highlight",authorMember:"Member",authorStaff:"Staff",pcLive:"Live preview — the card updates as you type",peArea:"Area",placeMismatch:"District and division do not match — please fix and try again.",mDivision:"Division (public)",mDistrict:"District (public)",mUpazila:"Upazila / Thana (public)",cancel:"Cancel"});
 Object.assign(T.bn,{themePick:"থিম বেছে নিন (৫টি)",themeCrimson:"রক্তিম লাল",themeSunset:"সূর্যাস্ত কমলা",themeMidnight:"মধ্যরাত সোনালি",themeWhite:"সাদা",themeDark:"ডার্ক",visNowPublic:"এখন ওয়েবসাইট পাবলিক আছে — সবাই দেখতে পারছেন",visNowPrivate:"এখন ওয়েবসাইট প্রাইভেট আছে — সাধারণ মানুষ দেখতে পারছেন না",visCurrent:"বর্তমান অবস্থা",evSchedule:"শিডিউল (পরে প্রকাশ, ঐচ্ছিক)",evScheduleHint:"ফাঁকা রাখলে এখনই প্রকাশ হবে। ভবিষ্যতের তারিখ-সময় দিলে ওই সময়ের আগে পোস্টটি সাধারণ মানুষ দেখতে পাবেন না।",evPhotoUpload:"ছবি সরাসরি আপলোড করুন (সর্বোচ্চ ৪টি)",evPhotoHint:"ফোন/কম্পিউটার থেকে ছবি বেছে নিন — লিংক লাগবে না। ছবি ছোট করে পোস্টের সঙ্গেই সংরক্ষণ হবে।",evPhotoTooBig:"ছবি অনেক বড় — ছোট ছবি দিন।",evScheduled:"⏰ শিডিউল করা",evAutoDate:"তারিখ অটো বসবে (যেদিন পোস্ট করবেন)",bcMakerT:"নিজের ব্লাড কার্ড বানান",bcMakerSub:"প্রোফাইলের তথ্য উপরে বসান, তারপর পছন্দের থিম বেছে নিন — লাইভ প্রিভিউ দেখে PNG ডাউনলোড করুন। লগইন করা সদস্যরা বানাতে পারবেন।",bcArea:"এলাকা / থানা",volCommitteeH:"আমাদের কমিটি",volCommitteeSub:"কমিটির সদস্যরা — প্রোফাইলে চাপ দিলেই বিস্তারিত দেখা যাবে।",counterLoading:"লোড হচ্ছে…",counterFail:"সংখ্যা আনা যায়নি — ইন্টারনেট দেখুন",themeAdminT:"ওয়েবসাইটের থিম (সবার জন্য)",themeAdminSub:"আপনি যে থিম সিলেক্ট করবেন, সব ভিজিটর সেটাই দেখবেন। সাধারণ ব্যবহারকারী নিজে থিম বদলাতে/কাস্টমাইজ করতে পারবেন না।",themeSaved:"থিম সবার জন্য সেট হয়েছে",themeCurrent:"বর্তমান থিম"});
 Object.assign(T.en,{themePick:"Choose a theme (5)",themeCrimson:"Crimson Red",themeSunset:"Sunset Orange",themeMidnight:"Midnight Gold",themeWhite:"White",themeDark:"Dark",visNowPublic:"The website is PUBLIC now — everyone can see it",visNowPrivate:"The website is PRIVATE now — the public cannot see it",visCurrent:"Current state",evSchedule:"Schedule (publish later, optional)",evScheduleHint:"Leave empty to publish now. With a future date-time, the public will not see this post before that time.",evPhotoUpload:"Upload photos directly (max 4)",evPhotoHint:"Pick photos from your phone/computer — no link needed. Photos are resized and saved with the post.",evPhotoTooBig:"Photo is too large — please use a smaller photo.",evScheduled:"⏰ Scheduled",evAutoDate:"Date is set automatically (the day you post)",bcMakerT:"Make your own blood card",bcMakerSub:"Put your profile details at the top, then pick a theme you like — check the live preview and download the PNG. Logged-in members can make one.",bcArea:"Area / Thana",volCommitteeH:"Our Committee",volCommitteeSub:"Committee members — tap a profile for details.",counterLoading:"Loading…",counterFail:"Could not load the count — check your connection",themeAdminT:"Website Theme (for everyone)",themeAdminSub:"The theme you select is what every visitor will see. Ordinary users cannot change or customize the theme themselves.",themeSaved:"Theme set for everyone",themeCurrent:"Current theme"});
@@ -2583,6 +2633,10 @@ Object.assign(T.en,{bagsBad:"Blood bags must be between 1 and 10.",dateFuture:"F
 Object.assign(T.en,{gateSub:"Please log in first to enter the website. After login your profile and unique ID will be created.",gateEmailOtp:"Log in with Email OTP (existing members)",gateRegH:"Create your profile",gateRegSub:"Fill in your details and give consent — your profile and unique volunteer ID will be created automatically.",gateCreate:"Create profile & ID",gateChecking:"Checking login…",gateTimeout:"Checking is taking too long. Please log in again.",gateNeedGoogle:"Please log in with Google to create a new profile and ID.",gateCreated:"✅ Profile created. Your ID: {id}",gatePending:"Pending verification — you will appear in the list after staff approval",gateNeedAll:"Please give name, phone, blood group, gender and division/district/upazila.",gateFail:"Could not create profile. Please try again."});
 Object.assign(T.bn,{vaNoticeK:"নোটিশ",vaApplyBtn:"আবেদন করুন",vaKicker:"স্বেচ্ছাসেবী সংগ্রহ ২০২৭",vaTitle:"স্বেচ্ছাসেবক আবেদন ফর্ম",vaSub:"আবেদনের সময়সীমা: ১ জানুয়ারি – ৩১ জানুয়ারি ২০২৭। তথ্য শুধু স্টাফ দেখতে পাবেন, প্রকাশ হবে না।",vaSecBasic:"বাধ্যতামূলক তথ্য",vaName:"পূর্ণ নাম (বাংলায়)",vaNameEn:"পূর্ণ নাম (English)",vaPhone:"WhatsApp নম্বর",vaEmail:"ইমেইল ঠিকানা",vaGroup:"রক্তের গ্রুপ",vaGender:"লিঙ্গ",vaMale:"পুরুষ",vaFemale:"নারী",vaDivision:"বিভাগ",vaDistrict:"জেলা",vaUpazila:"উপজেলা / থানা",vaArea:"এলাকা / ওয়ার্ড",vaSecDonation:"রক্তদান-সংক্রান্ত তথ্য",vaLast:"শেষ রক্তদানের তারিখ (ঐচ্ছিক)",vaWilling:"রক্ত দিতে ইচ্ছুক?",vaYes:"হ্যাঁ",vaNo:"না",vaEmergencyOnly:"শুধু জরুরি প্রয়োজনে",vaPlatelet:"প্লেটলেট দিতে আগ্রহী?",vaPlateletNote:"আগ্রহী হলে ওজন ও শিরা/ফিটনেস যাচাই করা হবে।",vaEmergency:"জরুরি যোগাযোগের নম্বর",vaSecWork:"কাজের আগ্রহ ও দক্ষতা",vaDept:"কোন বিভাগে কাজ করতে চান? *",vaDept1:"রক্তদাতা সমন্বয় ও কলিং",vaDept2:"ফিল্ড ক্যাম্পেইন ও ইভেন্ট ম্যানেজমেন্ট",vaDept3:"কনটেন্ট, ডিজাইন বা সোশ্যাল মিডিয়া মডারেটিং",vaDept4:"হেল্পলাইন / ডেটা ও রিপোর্ট এন্ট্রি",vaHours:"সপ্তাহে কত ঘণ্টা / কোন দিন সময় দিতে পারবেন",vaEdu:"শিক্ষাগত যোগ্যতা / পেশা",vaExp:"আগের স্বেচ্ছাসেবী অভিজ্ঞতা (থাকলে)",vaSecVerify:"যাচাই (বাধ্যতামূলক, শুধু স্টাফ দেখতে পাবেন)",vaVerifyWarn:"NID / পাসপোর্ট / জন্মনিবন্ধন — যেকোনো একটির ছবি ও নম্বর দিতে হবে। কোনোটিই না থাকলে অন্য প্রয়োজনীয় ডকুমেন্ট দিন। ডকুমেন্টের ছবি ও নম্বর শুধু স্টাফ দেখতে পাবেন, কখনো প্রকাশ হবে না।",vaDocType:"ডকুমেন্টের ধরন",vaBirth:"জন্মনিবন্ধন",vaStudent:"স্টুডেন্ট আইডি",vaDocNumber:"ডকুমেন্ট নম্বর",vaFacebook:"Facebook প্রোফাইল লিংক",vaWhy:"কেন আপনি CBF-এর স্বেচ্ছাসেবক হতে চান?",vaConsent:"আমি স্বেচ্ছায় কাজ করতে সম্মত, রক্ত কেনাবেচায় জড়াব না এবং গোপনীয়তা নীতি মেনে চলব।",vaSubmit:"আবেদন জমা দিন",vaNeed:"সব বাধ্যতামূলক তথ্য, অন্তত একটি বিভাগ ও সম্মতি দিন।",vaBadPhone:"সঠিক বাংলাদেশি WhatsApp/মোবাইল নম্বর দিন।",vaBackup:"ব্যাকআপ নম্বর",vaPhoto:"আবেদনকারীর নিজের ছবি",vaPhotoNote:"পাসপোর্ট-স্টাইল ছবি দিন: মুখ পরিষ্কার, সামনে তাকানো, মাথা কাটা নয়। ছবি শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।",vaPhotoBad:"ছবি পড়া যায়নি। JPG/PNG/WebP ও ৫ MB-এর মধ্যে ছবি দিন।",vaBadEmail:"সঠিক ইমেইল ঠিকানা দিন।",vaDup:"আপনার একটি আবেদন ইতিমধ্যে যাচাইয়ের অপেক্ষায় আছে।",vaDone:"✅ আবেদন জমা হয়েছে। স্টাফ যাচাই করে যোগাযোগ করবেন।",vaFail:"আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",vaSending:"জমা হচ্ছে…",tabVolApps:"স্বেচ্ছাসেবক আবেদন",vaAdminNone:"কোনো স্বেচ্ছাসেবক আবেদন নেই।",vaApprove:"অনুমোদন",vaReject:"প্রত্যাখ্যান",vaPending:"যাচাই বাকি",vaApproved:"অনুমোদিত",vaRejected:"প্রত্যাখ্যাত",vaShareBtn:"🔗 আবেদনের লিংক শেয়ার করুন",vaLinkCopied:"✅ আবেদনের লিংক কপি হয়েছে — শেয়ার করুন, লগইন ছাড়াই আবেদন করা যাবে।",vaPassport:"পাসপোর্ট",vaOtherDoc:"অন্যান্য ডকুমেন্ট",vaDocPhoto:"ডকুমেন্টের ছবি",vaDocPhotoNote:"নির্বাচিত ডকুমেন্টের (NID / পাসপোর্ট / জন্মনিবন্ধন / অন্যান্য) পরিষ্কার ছবি দিন। শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।",vaDocNumNid:"আপনার NID নম্বর দিন",vaDocHintNid:"NID-এর ১০, ১৩ বা ১৭ সংখ্যার নম্বরটি দিন।",vaDocNumPassport:"আপনার পাসপোর্ট নম্বর দিন",vaDocHintPassport:"পাসপোর্টের নম্বরটি হুবহু দিন (অক্ষর ও সংখ্যা)।",vaDocNumBirth:"আপনার জন্মনিবন্ধন নম্বর দিন",vaDocHintBirth:"জন্মনিবন্ধনের ১৭ সংখ্যার নম্বরটি দিন।",vaDocNumOther:"সংশ্লিষ্ট ডকুমেন্টের তথ্য দিন",vaDocHintOther:"ডকুমেন্টের নাম ও নম্বর/তথ্য লিখুন।",vaBadDoc:"সঠিক ডকুমেন্ট নম্বর/তথ্য দিন।",vaBadFacebook:"সঠিক Facebook প্রোফাইল লিংক দিন (https://www.facebook.com/…)",vaNeedPhoto:"আপনার নিজের ছবি ও ডকুমেন্টের ছবি — দুটোই দিতে হবে।"});
 Object.assign(T.en,{vaNoticeK:"Notice",vaApplyBtn:"Apply Now",vaKicker:"Volunteer Recruitment 2027",vaTitle:"Volunteer Application Form",vaSub:"Application period: 1–31 January 2027. Staff only can see your information; it is never published.",vaSecBasic:"Required information",vaName:"Full name (Bengali)",vaNameEn:"Full name (English)",vaPhone:"WhatsApp number",vaEmail:"Email address",vaGroup:"Blood group",vaGender:"Gender",vaMale:"Male",vaFemale:"Female",vaDivision:"Division",vaDistrict:"District",vaUpazila:"Upazila / Thana",vaArea:"Area / Ward",vaSecDonation:"Blood donation information",vaLast:"Last donation date (optional)",vaWilling:"Willing to donate blood?",vaYes:"Yes",vaNo:"No",vaEmergencyOnly:"Emergency only",vaPlatelet:"Interested in platelet donation?",vaPlateletNote:"Weight and vein/fitness will be checked if interested.",vaEmergency:"Emergency contact number",vaSecWork:"Interests and skills",vaDept:"Which department do you want to work in? *",vaDept1:"Donor coordination & calling",vaDept2:"Field campaign & event management",vaDept3:"Content, design or social media moderation",vaDept4:"Helpline / data & report entry",vaHours:"Hours per week / which days you can give",vaEdu:"Education / profession",vaExp:"Previous volunteering experience (if any)",vaSecVerify:"Verification (required, staff only)",vaVerifyWarn:"Give a photo and number of one document: NID / passport / birth registration. If you have none, give another necessary document. Document photo and number are staff-only and never published.",vaDocType:"Document type",vaBirth:"Birth registration",vaStudent:"Student ID",vaDocNumber:"Document number",vaFacebook:"Facebook profile link",vaWhy:"Why do you want to volunteer with CBF?",vaConsent:"I agree to volunteer willingly, never buy or sell blood, and follow the privacy policy.",vaSubmit:"Submit Application",vaNeed:"Please give all required information, at least one department, and consent.",vaBadPhone:"Enter a valid Bangladeshi WhatsApp/mobile number.",vaBackup:"Backup number",vaPhoto:"Applicant's own photo",vaPhotoNote:"Passport-style photo: face clear, looking forward, head not cut. Staff only can see it. JPG/PNG/WebP, max 5 MB — auto-compressed.",vaPhotoBad:"Could not read photo. Use JPG/PNG/WebP under 5 MB.",vaBadEmail:"Enter a valid email address.",vaDup:"You already have an application pending review.",vaDone:"✅ Application submitted. Staff will review and contact you.",vaFail:"Could not submit. Please try again.",vaSending:"Submitting…",tabVolApps:"Volunteer Applications",vaAdminNone:"No volunteer applications.",vaApprove:"Approve",vaReject:"Reject",vaPending:"Pending",vaApproved:"Approved",vaRejected:"Rejected",vaShareBtn:"🔗 Share application link",vaLinkCopied:"✅ Application link copied — share it; anyone can apply without logging in.",vaPassport:"Passport",vaOtherDoc:"Other document",vaDocPhoto:"Document photo",vaDocPhotoNote:"Clear photo of the selected document (NID / passport / birth registration / other). Staff only. JPG/PNG/WebP, max 5 MB — auto-compressed.",vaDocNumNid:"Enter your NID number",vaDocHintNid:"Enter the 10, 13 or 17 digit NID number.",vaDocNumPassport:"Enter your passport number",vaDocHintPassport:"Enter the passport number exactly (letters and digits).",vaDocNumBirth:"Enter your birth registration number",vaDocHintBirth:"Enter the 17 digit birth registration number.",vaDocNumOther:"Enter the related document information",vaDocHintOther:"Write the document name and number/information.",vaBadDoc:"Enter a valid document number/information.",vaBadFacebook:"Enter a valid Facebook profile link (https://www.facebook.com/…)",vaNeedPhoto:"Both your own photo and the document photo are required."});
+
+/* Version 22.8.23 registration/profile rules */
+Object.assign(T.bn,{forgotBtn:"পাসওয়ার্ড ভুলে গেছেন?",forgotNeedGmail:"নতুন পাসওয়ার্ডের লিংক পেতে আপনার নিবন্ধিত Gmail ঠিকানাটি দিন।",forgotSent:"✅ ওই Gmail-এ নতুন পাসওয়ার্ড বসানোর লিংক পাঠানো হয়েছে (স্প্যাম ফোল্ডারসহ দেখুন)। Google দিয়ে খোলা অ্যাকাউন্টে পাসওয়ার্ড না থাকলে Google লগইন বা ইমেইল OTP দিয়েই ঢুকুন।",forgotFail:"লিংক পাঠানো যায়নি। Gmail ঠিকানা ঠিক আছে কিনা দেখে আবার চেষ্টা করুন, অথবা Google লগইন / ইমেইল OTP ব্যবহার করুন।",gmailOnly:"শুধু আসল, যাচাইকৃত Gmail (@gmail.com) দিয়ে নিবন্ধন করা যাবে। Temp/disposable বা অন্য ইমেইল চলবে না — নিজের Gmail দিয়ে আবার চেষ্টা করুন।",dupPhoneForgot:"এই মোবাইল নম্বর দিয়ে আগে থেকেই একটি অ্যাকাউন্ট আছে — এক নম্বরে একটি অ্যাকাউন্টই হবে। নতুন অ্যাকাউন্ট না খুলে আগের অ্যাকাউন্টে লগইন করুন; পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ ব্যবহার করুন।",tabAlerts:"🚨 সতর্কতা",tabChanges:"✏️ প্রোফাইল পরিবর্তন",alertsNone:"কোনো সতর্কতা নেই।",alertSameIp:"একই IP থেকে একাধিক অ্যাকাউন্ট",alertSameDevice:"একই ডিভাইস থেকে একাধিক অ্যাকাউন্ট",alertImeiNote:"ওয়েবসাইট থেকে ফোনের IMEI নেওয়া যায় না (ব্রাউজার অনুমতি দেয় না) — তাই IP + ডিভাইস ফিঙ্গারপ্রিন্ট দিয়ে মিল ধরা হয়।",alertResolve:"সমাধান হয়েছে",alertResolved:"সমাধান হয়েছে",changesNone:"প্রোফাইল পরিবর্তনের কোনো আবেদন বাকি নেই।",changeApprove:"অনুমোদন করুন",changeReject:"প্রত্যাখ্যান করুন",changeFrom:"আগের",changeTo:"নতুন",peMajorNote:"নাম, রক্তের গ্রুপ, মোবাইল, ইমেইল, জন্মতারিখ ও NID/আইডি বদলালে স্টাফের অনুমোদন লাগবে — অনুমোদনের আগে প্রোফাইলে বদলাবে না। ছবি ও অন্যান্য সাধারণ তথ্য সরাসরি বদলে যাবে।",peEmail:"ইমেইল",peDob:"জন্মতারিখ (বদলালে অনুমোদন লাগবে)",peNid:"NID / আইডি নম্বর (বদলালে অনুমোদন লাগবে, ঐচ্ছিক)",peChangeSent:"✅ সাধারণ তথ্য বদলে গেছে। গুরুত্বপূর্ণ তথ্যের পরিবর্তন স্টাফ অনুমোদনের অপেক্ষায় আছে।",peChangePending:"⏳ আপনার একটি প্রোফাইল পরিবর্তনের আবেদন ইতিমধ্যে অনুমোদনের অপেক্ষায় আছে।",peSavedOwn:"✅ প্রোফাইল আপডেট হয়েছে।",joinPrefillNote:"অ্যাকাউন্ট খোলার সময় দেওয়া তথ্য এখানে অটো বসে গেছে — দরকার হলে বদলে নিতে পারবেন, আবার টাইপ করতে হবে না।"});
+Object.assign(T.en,{forgotBtn:"Forgot password?",forgotNeedGmail:"Enter your registered Gmail address to get a new-password link.",forgotSent:"✅ A new-password link was sent to that Gmail (check spam too). If your account was opened with Google and has no password, log in with Google or email OTP instead.",forgotFail:"Could not send the link. Check the Gmail address and try again, or use Google login / email OTP.",gmailOnly:"Registration is only with a real, verified Gmail (@gmail.com). Temp/disposable or other email is not allowed — please try again with your own Gmail.",dupPhoneForgot:"An account already exists with this mobile number — one number, one account. Do not open a new account; log in to the existing one, or use 'Forgot password?' if you forgot the password.",tabAlerts:"🚨 Alerts",tabChanges:"✏️ Profile Changes",alertsNone:"No alerts.",alertSameIp:"Multiple accounts from the same IP",alertSameDevice:"Multiple accounts from the same device",alertImeiNote:"A website cannot read a phone IMEI (browsers do not allow it) — matching uses IP + device fingerprint instead.",alertResolve:"Mark resolved",alertResolved:"Resolved",changesNone:"No pending profile-change requests.",changeApprove:"Approve",changeReject:"Reject",changeFrom:"Current",changeTo:"Requested",peMajorNote:"Changing name, blood group, mobile, email, date of birth or NID/ID needs staff approval — the profile will not change before approval. Photo and other minor details update directly.",peEmail:"Email",peDob:"Date of birth (approval needed to change)",peNid:"NID / ID number (approval needed to change, optional)",peChangeSent:"✅ Minor details updated. The major change is waiting for staff approval.",peChangePending:"⏳ You already have a profile-change request waiting for approval.",peSavedOwn:"✅ Profile updated.",joinPrefillNote:"The details you gave when opening the account are filled in automatically — edit if needed, no need to type again."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","volunteer-apply","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -2638,6 +2692,7 @@ function route(){
  if(r==="me")renderMyProfile();
  if(r==="myrequests")renderMyRequests();
  if(r==="volunteers")renderVolunteers();
+ if(r==="join")prefillJoinForm();
  if(r==="volunteer-apply")prefillVolunteerApply(_prevRoute!=="volunteer-apply");
  if(r==="partners")renderPartners();
  if(r==="blog")renderBlog();
@@ -3329,6 +3384,39 @@ $("rateSubmit").onclick=async()=>{
  $("rateSubmit").disabled=false;
 };
 
+
+/* Version 22.8.23: donor registration prefills the account-signup
+   info (gate registration / own profile / this device's saved
+   signup info). Everything stays editable — no retyping. Area is
+   only ever taken from the profile's real area field, never from
+   the Gmail name/email. */
+let _joinPrefilledFor="";
+function prefillJoinForm(){
+ try{
+  const em=myEmail();
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}")}catch(e){return{}}})();
+  const src={...(saved.email&&em&&saved.email!==em?{}:saved),...(ownProfile||{})};
+  if(!src.name&&currentUser&&currentUser.displayName)src.name=currentUser.displayName;
+  const key=em+"|"+(src.name||"")+"|"+(src.phone||"");
+  if(_joinPrefilledFor===key&&val("rn"))return;
+  const setIf=(id,v)=>{const el=$(id);if(el&&v&&!el.value)el.value=v};
+  setIf("rn",src.name);setIf("rp",normPhone(src.phone||""));
+  if(src.group&&GROUPS.includes(src.group))$("rg").value=src.group;
+  if(src.gender)$("rx").value=src.gender;
+  setIf("rl",src.last);
+  const areaBad=a=>!a||String(a).includes("@")||
+    String(a).trim().toLowerCase()===String(em||"").split("@")[0]||
+    String(a).trim()===String((currentUser&&currentUser.displayName)||"").trim();
+  if(src.division||src.district){
+   fillPlaceFields("pv","pd",null,src.division||divisionForDistrict(src.district||""),src.district||"");
+   fillPlaceFields("qv","qd",null,src.division||divisionForDistrict(src.district||""),src.district||"");
+  }
+  setIf("pu",src.upazila);if(!areaBad(src.area))setIf("pa",src.area);
+  setIf("qu",src.upazila);if(!areaBad(src.area))setIf("qa",src.area);
+  if(src.hide)$("rh").checked=true;
+  if(src.name||src.phone)_joinPrefilledFor=key;
+ }catch(e){}
+}
 /* ================= Registration ================= */
 $("rplatelet").onchange=()=>{$("plateletFields").hidden=!$("rplatelet").checked};
 $("regSubmit").onclick=async()=>{if(!busyStart("regSubmit"))return;try{
@@ -3349,7 +3437,14 @@ $("regSubmit").onclick=async()=>{if(!busyStart("regSubmit"))return;try{
   if(!ageOk||!(parseFloat(val("rpweight"))>=60)||!$("rpvein").checked){$("regMsg").textContent=t("plateletNeed");toast(t("plateletNeed"),true);return}}
  if(!rateOk("reg")){$("regMsg").textContent=t("tooMany");toast(t("tooMany"),true);return}
  if(await isBanned("phone",phone)||await ipBanned()){$("regMsg").textContent=t("banBlocked");toast(t("banBlocked"),true);return}
+ /* 22.8.23: donor registration only from a real verified Gmail account */
+ const regEmail=myEmail();
+ if(currentUser&&!currentUser.isAnonymous&&regEmail&&!isRealGmail(regEmail)){
+  $("regMsg").textContent=t("gmailOnly");toast(t("gmailOnly"),true);return}
+ if(currentUser&&currentUser.isAnonymous&&regEmail&&!isRealGmail(regEmail)){
+  $("regMsg").textContent=t("gmailOnly");toast(t("gmailOnly"),true);return}
  $("regSubmit").disabled=true;
+ const regIp2=await myIp().catch(()=>""),regFp2=await deviceFingerprint().catch(()=>"");
  try{
   const existing=await getDoc(doc(db,"phoneIndex",phone)).catch(()=>null);
   if(existing&&existing.exists()){$("regMsg").textContent=t("dupPhone");toast(t("dupPhone"),true);
@@ -3368,9 +3463,12 @@ $("regSubmit").onclick=async()=>{if(!busyStart("regSubmit"))return;try{
     ...flat("present",pres),...flat("permanent",perm),
     dob:val("rdob"),occupation:val("rocc"),emergencyName:val("remn"),
     emergencyPhone:normPhone(val("remp")),
-    plateletWeight:isPlatelet?String(val("rpweight")).slice(0,10):"",plateletVein:isPlatelet?$("rpvein").checked:false});
+    plateletWeight:isPlatelet?String(val("rpweight")).slice(0,10):"",plateletVein:isPlatelet?$("rpvein").checked:false,
+    uid:currentUser?currentUser.uid:"",email:regEmail,consent:true,
+    regIp:String(regIp2||"").slice(0,64),deviceHash:String(regFp2||"").slice(0,80),deviceInfo:deviceInfoStr().slice(0,220)});
   });
   sheetBackup("Donors",[val("rn"),phone,val("rg"),val("rx"),pres.district,pres.upazila,isPlatelet?"প্লেটলেট":"",isPlatelet?val("rplast"):""]);
+  if(currentUser&&!currentUser.isAnonymous)recordAccountSignals(currentUser.uid,regEmail,phone,id);
   $("regMsg").textContent=t("regDone");toast(t("regDone"));
  }catch(e){const dup=e&&String(e.message||"").includes("dup-phone");
   $("regMsg").textContent=dup?t("dupPhone"):t("regFail");toast(dup?t("dupPhone"):t("regFail"),true)}
@@ -3571,7 +3669,11 @@ function profileEditHtml(p){
    <div class="field"><label for="peBlood">${t("peBlood")}</label><select id="peBlood"><option value="">—</option>${GROUPS.map(g=>`<option ${g===(saved.blood||p.blood)?"selected":""}>${g}</option>`).join("")}</select></div>
    <div class="field"><label for="pePhone">${t("pePhone")}</label><input id="pePhone" inputmode="tel" maxlength="14" value="${v("phone")}"></div>
    <div class="field"><label for="peLast">${t("peLast")}</label><input id="peLast" type="date" value="${v("last")}"></div>
+   <div class="field"><label for="peEmail">${t("peEmail")}</label><input id="peEmail" type="email" maxlength="120" value="${v("email")}"></div>
+   <div class="field"><label for="peDob">${t("peDob")}</label><input id="peDob" type="date" value="${v("dob")}"></div>
+   <div class="field"><label for="peNid">${t("peNid")}</label><input id="peNid" maxlength="30" value="${v("nid")}"></div>
   </div>
+  <p class="muted small">🔒 ${t("peMajorNote")}</p>
   <div class="row">${sel("peDivision","fDivision")}${sel("peDistrict","fDistrict")}
    <div class="field"><label for="peUpazila">${t("fUpazila")}</label><input id="peUpazila" list="peUpazilaList" maxlength="80" value="${v("upazila")}"><datalist id="peUpazilaList"></datalist></div>
    <div class="field"><label for="peArea">${t("peArea")}</label><input id="peArea" maxlength="120" value="${v("area")}"></div>
@@ -3768,7 +3870,8 @@ function bindProfileEdit(p){
   saved.district!==undefined?saved.district:(p.district||""));
  const read=()=>({name:val("peName").slice(0,80),role:val("peRole").slice(0,80),profession:val("peProfession").slice(0,120),design:_pcDesign,layout:_pcLayout,zoom:+val("peZoom")||100,posY:+val("pePosY")||0,blood:GROUPS.includes(val("peBlood"))?val("peBlood"):"",
   phone:normPhone(val("pePhone")),division:val("peDivision"),district:val("peDistrict"),
-  upazila:val("peUpazila").slice(0,80),area:val("peArea").slice(0,120),last:val("peLast")});
+  upazila:val("peUpazila").slice(0,80),area:val("peArea").slice(0,120),last:val("peLast"),
+  email:val("peEmail").toLowerCase().slice(0,120),dob:val("peDob"),nid:enDigits(val("peNid")).slice(0,30)});
  let pcTimer=null;
  const preview=()=>{clearTimeout(pcTimer);pcTimer=setTimeout(async()=>{
    const cv=$("pcPreview");if(!cv)return;
@@ -3789,20 +3892,85 @@ function bindProfileEdit(p){
  const save=async()=>{
   const d=read();
   if(d.phone&&!isBdMobile(d.phone)){toast(t("phoneBad"),true);return false}
+  if(d.email&&!isRealGmail(d.email)){toast(t("gmailOnly"),true);return false}
+  if(isFutureDate(d.dob)||isFutureDate(d.last)){toast(t("dateFuture"),true);return false}
   if(d.district&&d.division&&divisionForDistrict(d.district)!==d.division){toast(t("placeMismatch"),true);return false}
   if(d.district&&!d.division)d.division=divisionForDistrict(d.district);
   try{localStorage.setItem("cbf-pe-"+p.type+"-"+p.id,JSON.stringify(d))}catch(e){}
+  /* Version 22.8.23 profile edit rules:
+     - photo + minor info (profession, division/district/upazila/
+       area, last donation) update DIRECTLY for the profile owner.
+     - major info (name, blood group, mobile, email, DOB, NID/ID,
+       committee role) goes to profileChangeRequests and only
+       updates after staff approval in Admin > Profile Changes.
+     - staff editing a committee profile still updates directly.
+     - anyone else: local photo-card only (no impersonation). */
+  const em=myEmail();
+  const isOwner=!!currentUser&&!currentUser.isAnonymous&&(
+    (p.type==="volunteer"&&(currentUser.uid===p.id||(ownProfile&&ownProfile.id===p.id)||(p.email&&em&&p.email.toLowerCase()===em)))||
+    (p.type==="committee"&&p.email&&em&&p.email.toLowerCase()===em));
+  let photoData="";
+  const pf=$("pePhotoFile");
+  if(pf&&pf.files&&pf.files[0]){try{photoData=await compressPhoto(pf.files[0])}catch(e){toast(t("vaPhotoBad"),true);return false}}
+  else if(_pePhotoRemoved)photoData="";
+  const hasPhotoChange=!!(pf&&pf.files&&pf.files[0])||_pePhotoRemoved;
   if(p.type==="committee"&&isStaffRole()){
    const upd={bloodGroup:d.blood,phone:d.phone,lastDonation:d.last,
     division:d.division,district:d.district,upazila:d.upazila};
+   if(hasPhotoChange)upd.photo=photoData;
+   if(d.email)upd.email=d.email;
    if(lang==="en")upd.areaEn=d.area;else upd.area=d.area;
    if(d.name){if(lang==="en")upd.nameEn=d.name;else upd.name=d.name}
    if(d.role){if(lang==="en")upd.roleEn=d.role;else upd.role=d.role}
    if(lang==="en")upd.professionEn=d.profession;else upd.profession=d.profession;
-   try{await updateDoc(doc(db,"committee",p.id),upd);toast(t("peSavedStaff"));loadTeam();return true}
+   try{await updateDoc(doc(db,"committee",p.id),upd);
+    if(d.dob||d.nid)await setDoc(doc(db,"committeePrivate",p.id),
+      {...(d.dob?{dob:d.dob}:{}),...(d.nid?{nid:d.nid}:{})},{merge:true}).catch(()=>{});
+    toast(t("peSavedStaff"));loadTeam();return true}
    catch(e){toast(t("peSavedLocal"));return true}
   }
-  toast(t("peSavedLocal"));return true;
+  if(!isOwner){toast(t("peSavedLocal"));return true}
+  /* minor direct update */
+  try{
+   if(p.type==="volunteer"){
+    const upd={division:d.division,district:d.district,upazila:d.upazila,area:d.area,last:d.last};
+    if(d.profession)upd.profession=d.profession;
+    if(hasPhotoChange)upd.photo=photoData;
+    await updateDoc(doc(db,"donors",p.id),upd);
+    if(ownProfile&&ownProfile.id===p.id)Object.assign(ownProfile,upd);
+    loadDonors();
+   }else{
+    const upd={division:d.division,district:d.district,upazila:d.upazila,lastDonation:d.last};
+    if(hasPhotoChange)upd.photo=photoData;
+    if(lang==="en"){upd.areaEn=d.area;upd.professionEn=d.profession}
+    else{upd.area=d.area;upd.profession=d.profession}
+    await updateDoc(doc(db,"committee",p.id),upd);
+    loadTeam();
+   }
+  }catch(e){console.error("minor profile update failed",e);toast(t("peSavedLocal"));return true}
+  /* major change detection vs baseline p */
+  const cur={name:p.name||"",blood:p.blood||"",phone:normPhone(p.phone||""),
+   email:String(p.email||"").toLowerCase(),dob:p.dob||"",nid:p.nid||"",role:p.role||""};
+  const req={};
+  if(d.name&&d.name!==cur.name)req.name=d.name;
+  if(d.blood&&d.blood!==cur.blood)req.blood=d.blood;
+  if(d.phone&&d.phone!==cur.phone)req.phone=d.phone;
+  if(d.email&&d.email!==cur.email)req.email=d.email;
+  if(d.dob&&d.dob!==cur.dob)req.dob=d.dob;
+  if(d.nid&&d.nid!==cur.nid)req.nid=d.nid;
+  if(p.type==="committee"&&d.role&&d.role!==cur.role)req.role=d.role;
+  if(!Object.keys(req).length){toast(t("peSavedOwn"));return true}
+  try{
+   const dup=await getDocs(query(collection(db,"profileChangeRequests"),
+     where("uid","==",currentUser.uid),where("status","==","pending"),limit(1))).catch(()=>null);
+   if(dup&&!dup.empty){toast(t("peChangePending"),true);return true}
+   await addDoc(collection(db,"profileChangeRequests"),{
+    uid:currentUser.uid,email:em,targetType:p.type,targetId:String(p.id).slice(0,80),
+    nameLang:lang,current:cur,requested:req,status:"pending",
+    at:Date.now(),createdAt:serverTimestamp()});
+   toast(t("peChangeSent"));
+  }catch(e){console.error("profile change request failed",e);toast(t("peSavedLocal"),true)}
+  return true;
  };
  $("peSave").onclick=save;
  const make=async()=>{if(form.hidden){form.hidden=false;preview()}
@@ -3982,10 +4150,10 @@ function renderMyProfile(){
  ${rows.length?`<div class="card profDetails"><h3>${t("myIdentityT")}</h3>${rows.join("")}${d?restHtml(d):m&&m.lastDonation?restHtml({last:m.lastDonation,gender:"m"}):""}</div>`:""}
  ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
- ${m?profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession")}):d?profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||""}):""}
+ ${m?profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:isBdMobile(normPhone(m.phone||""))?normPhone(m.phone):"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession"),email:m.email||em}):d?profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",email:d.email||em}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
- if(m)bindProfileEdit({type:"committee",id:m.id,photo:m.photo||""});
- if(d)bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||""});
+ if(m)bindProfileEdit({type:"committee",id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:normPhone(m.phone||""),email:m.email||em,role:loc(m,"role")});
+ if(d)bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
  if(d&&!d.verified)bindVerification(d);
  const mc=$("memberCardDl");if(mc)mc.onclick=()=>downloadMemberCard(m,d).catch(()=>toast(t("pcFail"),true));
  const meb=$("meEditBtn");if(meb)meb.onclick=()=>{const tg=$("peToggle");if(tg){tg.click();tg.scrollIntoView({behavior:"smooth",block:"center"})}};
@@ -4028,9 +4196,9 @@ function renderProfile(){
    <div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
   </div></div><div class="profColR">
   ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}${restHtml(d)}</div>`:""}
-  ${profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||""})}
+  ${profileEditHtml({type:"volunteer",id:d.id,name:d.name,blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:(d.phone&&d.gender!=="f"&&!d.hide)?normPhone(d.phone):"",last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",email:d.email||""})}
   ${profilePostsHtml([d.name],d.email||"")}</div></div>`;
-  bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
+  bindProfileEdit({type:"volunteer",id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||""),email:d.email||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
   document.title=d.name+" — "+t("orgName")+" (CBF)";
   logProfileVisit("volunteer",d.id,d.name,d.email||"");
   profileExtraHtml("volunteer",d.id,d.email||"",d.phone||"").then(h=>{if(h&&currentProfileId==="vol:"+d.id){(box.querySelector(".profColR")||box).insertAdjacentHTML("beforeend",h);bindProfileRating("volunteer",d.id)}});
@@ -4073,7 +4241,7 @@ function renderProfile(){
  ${rows.length?`<div class="card profDetails"><h3>${t("profDetails")}</h3>${rows.join("")}</div>`:""}
  ${profileEditHtml({type:"committee",id:m.id,name:loc(m,"name"),blood:m.bloodGroup||"",division:m.division||divisionForDistrict(m.district),district:m.district||"",upazila:m.upazila||"",area:loc(m,"area"),phone:phOk?ph:"",last:m.lastDonation||"",photo:m.photo||"",role:loc(m,"role"),profession:loc(m,"profession")})}
  ${profilePostsHtml([m.name,m.nameEn],m.email||"")}</div></div>`;
- bindProfileEdit({type:"committee",id:m.id,photo:m.photo||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
+ bindProfileEdit({type:"committee",id:m.id,photo:m.photo||"",name:loc(m,"name"),blood:m.bloodGroup||"",phone:phOk?ph:"",email:m.email||"",role:loc(m,"role")});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
  document.title=loc(m,"name")+" — "+t("orgName")+" (CBF)";
  if(isStaffRole())getDoc(doc(db,"committeePrivate",m.id)).then(sn=>{
    const el=$("profIdVal");if(el)el.innerHTML=sn.exists()&&sn.data().volunteerId?`<b>🪪 ${esc(num(sn.data().volunteerId))}</b>`:"—"}).catch(()=>{});
@@ -4954,7 +5122,8 @@ function startResendCountdown(){
 async function sendEmailOtp(){
  const email=(otpEmail||val("loginEmail")).toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){loginMsg(t("emailBad"));toast(t("emailBad"),true);$("loginEmail").focus();return}
- if(isDisposableEmail(email)){loginMsg(t("tempEmail"));toast(t("tempEmail"),true);$("loginEmail").focus();return}
+ /* 22.8.23: real verified Gmail only — temp/other email blocked */
+ if(!isRealGmail(email)){loginMsg(t("gmailOnly"));toast(t("gmailOnly"),true);$("loginEmail").focus();return}
  if(($("hp-otp")&&$("hp-otp").value)||isObviousBot()){loginMsg(t("waitTry"));toast(t("waitTry"),true);return}
  if(!captchaOk("otp")){loginMsg(t("captchaNeed"));toast(t("captchaNeed"),true);return}
  if(!rateOk("otp")){loginMsg(t("tooMany"));toast(t("tooMany"),true);return}
@@ -4983,7 +5152,7 @@ async function verifyEmailOtp(){
  const email=otpEmail||val("loginEmail").toLowerCase();
  const code=enDigits(val("otpCode")).replace(/\D/g,"");
  if(!/^\d{6}$/.test(code)){loginMsg(t("otpNeedCode"));toast(t("otpNeedCode"),true);$("otpCode").focus();return}
- if(isDisposableEmail(email)){loginMsg(t("tempEmail"));toast(t("tempEmail"),true);return}
+ if(!isRealGmail(email)){loginMsg(t("gmailOnly"));toast(t("gmailOnly"),true);return}
  const btn=$("verifyOtpBtn");btn.disabled=true;btn.textContent=t("verifying");loginMsg("");
  try{
   const ref=await otpDocRef(email);const snap=await getDoc(ref);
@@ -5087,6 +5256,26 @@ $("loginPhone").addEventListener("keydown",e=>{if(e.key==="Enter")sendPhoneOtp()
 $("phoneOtpCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyPhoneOtp()});
 $("phoneOtpCode").addEventListener("input",e=>{e.target.value=enDigits(e.target.value).replace(/\D/g,"").slice(0,6)});
 
+
+/* Version 22.8.23: forgot password. Sends Firebase's new-password
+   link to the registered Gmail. Google-only accounts have no site
+   password — the message tells them to use Google login / email OTP.
+   Generic result wording avoids revealing whether an account exists. */
+async function forgotPassword(emailArg){
+ let email=String(emailArg||val("loginEmail")||"").trim().toLowerCase();
+ if(!email){const v=prompt(t("forgotNeedGmail"));email=String(v||"").trim().toLowerCase()}
+ if(!email)return;
+ if(!isRealGmail(email)){loginMsg(t("gmailOnly"));toast(t("gmailOnly"),true);return}
+ try{await sendPasswordResetEmail(auth,email);
+  loginMsg(t("forgotSent"));toast(t("forgotSent"))}
+ catch(e){console.error("Password reset failed",e);
+  /* user-not-found etc: still show the neutral sent message */
+  if(e&&["auth/user-not-found","auth/invalid-email"].includes(e.code)){
+   loginMsg(t("forgotSent"));toast(t("forgotSent"))}
+  else{loginMsg(t("forgotFail"));toast(t("forgotFail"),true)}}
+}
+const _fpBtn=$("forgotPwBtn");if(_fpBtn)_fpBtn.onclick=()=>forgotPassword();
+const _gfBtn=$("gateForgotBtn");if(_gfBtn)_gfBtn.onclick=()=>{openLogin();loginTab(true);setTimeout(()=>$("loginEmail").focus(),80)};
 const doLogout=async()=>{authGateState="checking";ownProfile=null;currentUser=null;role=null;isSuper=false;applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();try{stopReqLive()}catch(e){}adminCurrentTab="donors";try{if(typeof _mrUnsub!=="undefined"&&_mrUnsub){_mrUnsub();_mrUnsub=null}}catch(e){}otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
 $("logoutBtn").onclick=doLogout;$("headLogoutBtn").onclick=doLogout;$("mobileLogoutBtn").onclick=doLogout;
 let authSeq=0;
@@ -5107,6 +5296,7 @@ async function resolveStaffRole(u){
  return null;
 }
 
+/* Version 22.8.23: registration/profile rules — area blank (never Gmail name), one mobile = one account + forgot password, same IP/device admin alerts (IMEI impossible on web), real verified Gmail only, donor form prefill from signup, profile minor direct / major staff approval. */
 /* ===== Version 22.8.2 login gate + auto profile + unique ID =====
    No login = no entry. Google login -> existing staff/committee/
    member profile enters; otherwise mandatory registration creates
@@ -5186,10 +5376,22 @@ async function checkProfileGate(u){
  const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
  if(!google||!u.email){ownProfile=null;setAuthGate("gate");
   const gm=$("gateMsg");if(gm)gm.textContent=t("gateNeedGoogle");toast(t("gateNeedGoogle"),true);return}
+ /* 22.8.23: new registration only with a real verified Gmail.
+    Existing profiles/staff/committee already entered above, so
+    nobody with an existing account is locked out by this. */
+ if(!isRealGmail(u.email)){ownProfile=null;setAuthGate("gate");
+  const gm=$("gateMsg");if(gm)gm.textContent=t("gmailOnly");toast(t("gmailOnly"),true);
+  try{await signOut(auth)}catch(e){}return}
  try{const fb=JSON.parse(localStorage.getItem("cbf-fallback-profile")||"null");
   if(fb&&u.email&&fb.email===u.email.toLowerCase()){ownProfile=fb;setAuthGate("in");toast(t("gateFallbackShort"));return}}catch(e){}
  ownProfile=null;
- const gn=$("gName");if(gn&&!gn.value)gn.value=u.displayName||"";
+ /* 22.8.23: name may prefill from the Google account name only.
+    AREA (and upazila) always start BLANK — the Gmail name/email
+    must never appear as the area. */
+ const gn=$("gName");if(gn)gn.value=u.displayName||"";
+ const ga=$("gArea");if(ga)ga.value="";
+ const gu=$("gUpazila");if(gu)gu.value="";
+ const gp=$("gPhone");if(gp)gp.value="";
  setAuthGate("register");
 }
 $("gateGoogleBtn").onclick=()=>doGoogleLogin();const glb=$("gateLoginGoogleBtn");if(glb)glb.onclick=()=>doGoogleLogin();
@@ -5201,6 +5403,13 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
  if(isFutureDate(val("gLast"))){msg.textContent=t("dateFuture");toast(t("dateFuture"),true);return}
  const google=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
  if(!u||!google||!u.email){msg.textContent=t("gateNeedGoogle");return}
+ if(!isRealGmail(u.email)){msg.textContent=t("gmailOnly");toast(t("gmailOnly"),true);return}
+ /* 22.8.23: if area somehow equals the Gmail name/email (autofill),
+    it is not a real area — clear it instead of saving it. */
+ const _ga=$("gArea");
+ if(_ga&&_ga.value.trim()&&(_ga.value.trim().toLowerCase()===u.email.toLowerCase()
+   ||_ga.value.trim()===String(u.displayName||"").trim()
+   ||_ga.value.trim().toLowerCase()===u.email.split("@")[0].toLowerCase()))_ga.value="";
  const phone=normPhone(val("gPhone")),group=normGroup(val("gGroup"));
  if(!val("gName")||!phone||!group||!val("gGender")||!val("gDivision")||!val("gDistrict")||!val("gUpazila")){
   msg.textContent=t("gateNeedAll");toast(t("gateNeedAll"),true);return}
@@ -5209,7 +5418,13 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
  if(!$("gTerms").checked){msg.textContent=t("needTerms");toast(t("needTerms"),true);return}
  if(await isBanned("phone",phone)||await isBanned("email",u.email.toLowerCase())||await ipBanned()){
   msg.textContent=t("banBlocked");toast(t("banBlocked"),true);return}
+ /* 22.8.23: one mobile number = one account. Check before creating;
+    the transaction + phoneIndex rules are the hard backstop. */
+ try{const dupIdx=await getDoc(doc(db,"phoneIndex",phone));
+  if(dupIdx.exists()&&dupIdx.data().donorId!==u.uid){
+   msg.textContent=t("dupPhoneForgot");toast(t("dupPhoneForgot"),true);return}}catch(e){}
  const btn=$("gSubmit");btn.disabled=true;msg.textContent="";
+ const regIp=await myIp().catch(()=>""),regFp=await deviceFingerprint().catch(()=>"");
  try{
   const id=u.uid,em=u.email.toLowerCase();
   const photo=u.photoURL&&/^https:\/\//.test(u.photoURL)?u.photoURL:"";
@@ -5231,13 +5446,20 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
    tx.set(doc(db,"donorPrivate",id),{phone,uid:id,email:em,consent:true,
     address:[val("gArea"),val("gUpazila"),val("gDistrict"),val("gDivision")].filter(Boolean).join(", ").slice(0,500),
     presentDivision:val("gDivision"),presentDistrict:val("gDistrict"),presentUpazila:val("gUpazila").slice(0,80),
-    presentArea:val("gArea").slice(0,120),presentLine:""});
+    presentArea:val("gArea").slice(0,120),presentLine:"",regIp:String(regIp||"").slice(0,64),deviceHash:String(regFp||"").slice(0,80),deviceInfo:deviceInfoStr().slice(0,220)});
    return v;
   });
   sheetBackup("Donors",[val("gName"),phone,em,group,val("gGender"),val("gDistrict"),val("gUpazila"),vid,"pending"]);
-  ownProfile={id,name:val("gName"),group,gender:val("gGender"),hide:$("gHide").checked,
+  ownProfile={id,name:val("gName"),phone,group,gender:val("gGender"),hide:$("gHide").checked,
    division:val("gDivision"),district:val("gDistrict"),upazila:val("gUpazila"),area:val("gArea"),
    last:val("gLast"),verified:false,status:"pending",email:em,uid:id,photo,volunteerId:vid};
+  /* 22.8.23: remember signup info on this device so the donor
+     registration form prefills it (editable, no retyping), and
+     record IP/device signals for multi-account alerts. */
+  try{localStorage.setItem("cbf-signup-info",JSON.stringify({email:em,name:val("gName"),phone,group,
+   gender:val("gGender"),division:val("gDivision"),district:val("gDistrict"),upazila:val("gUpazila"),
+   area:val("gArea"),last:val("gLast"),hide:$("gHide").checked}))}catch(e){}
+  recordAccountSignals(id,em,phone,id);
   toast(t("gateCreated",{id:num(vid)}));
   setAuthGate("in");location.hash="#/me";route();
  }catch(e){const dup=e&&String(e.message||"").includes("dup-phone");
@@ -5496,7 +5718,7 @@ function prefillVolunteerApply(clearFirst){
 }
 function buildAdminTabs(){
  $("who").textContent=(currentUser.email||storedMemberEmail())+" ("+(isSuper?t("superAdmin"):role==="admin"?t("adminRole"):t("moderator"))+")";
- const tabs=[["donors","tabDonors"],["volApps","tabVolApps"],["reqs","tabReqs"],["donorReqs","tabDonorReqs"],["bloodbanks","tabBloodBanks"],["team","tabTeam"],["report","tabReport"],["events","tabEvents"],["complaints","tabComplaints"],["ratings","tabRatings"],["visits","tabVisits"],["logs","tabLogs"]];
+ const tabs=[["donors","tabDonors"],["changes","tabChanges"],["alerts","tabAlerts"],["volApps","tabVolApps"],["reqs","tabReqs"],["donorReqs","tabDonorReqs"],["bloodbanks","tabBloodBanks"],["team","tabTeam"],["report","tabReport"],["events","tabEvents"],["complaints","tabComplaints"],["ratings","tabRatings"],["visits","tabVisits"],["logs","tabLogs"]];
  if(role==="admin"){tabs.splice(5,0,["set","tabSet"]);tabs.splice(6,0,["mods","tabMods"]);tabs.splice(7,0,["bans","tabBans"])}
  $("adminTabs").innerHTML=tabs.map(x=>`<button type="button" data-tab="${x[0]}" class="${x[0]===adminCurrentTab?"on":""}">${t(x[1])}</button>`).join("");
  $("adminTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{adminCurrentTab=b.dataset.tab;
@@ -5667,7 +5889,92 @@ async function adminTab(k){
  if(!role)return;if((k==="set"||k==="mods"||k==="bans")&&role!=="admin"){k="donors";adminCurrentTab="donors"}
  body(`<div class="skel"></div>`);
  try{
- if(k==="volApps"){
+
+ if(k==="alerts"){
+  /* 22.8.23: same IP/device multi-account alerts (IMEI impossible on web) */
+  const sn=await getDocs(query(collection(db,"adminAlerts"),orderBy("at","desc"),limit(100)));
+  const rows=sn.docs.map(d=>({id:d.id,...d.data()}));
+  body(`<h3>${t("tabAlerts")} (${num(rows.filter(x=>x.status==="pending").length)})</h3>
+   <p class="muted small">⚠️ ${t("alertImeiNote")}</p>`+
+   (rows.length?rows.map(x=>`<div class="card" style="margin-bottom:12px">
+    <b>${x.type==="same-ip"?"🌐 "+t("alertSameIp"):"📱 "+t("alertSameDevice")}</b>
+    <span class="badge ${x.status==="pending"?"amber":"green"}">${esc(x.status==="pending"?t("vaPending"):t("alertResolved"))}</span>
+    <div class="muted">${esc(x.email||"")} · 📞 ${esc(num(x.phone||""))} · ${esc(fmtDateTime(x.at||0))}</div>
+    <div class="muted">IP: ${esc(x.ip||"—")}${x.deviceHash?" · device: "+esc(String(x.deviceHash).slice(0,16))+"…":""}</div>
+    <div class="muted small">${esc(x.device||"")}</div>
+    <div class="muted">${t("changeFrom")}: ${esc(x.firstEmail||x.firstUid||"")}</div>
+    ${x.status==="pending"?`<p class="row"><button type="button" class="btn green sm" data-alert-ok="${esc(x.id)}">${t("alertResolve")}</button></p>`:""}
+    </div>`).join(""):`<div class="empty">${t("alertsNone")}</div>`));
+  $("adminBody").querySelectorAll("[data-alert-ok]").forEach(b=>b.onclick=async()=>{
+   b.disabled=true;try{await updateDoc(doc(db,"adminAlerts",b.dataset.alertOk),
+    {status:"resolved",reviewedBy:myEmail(),reviewedAt:Date.now()});
+    logAdmin("alert-resolve",b.dataset.alertOk,"");adminTab("alerts")}
+   catch(e){toast(t("mdFail"),true);b.disabled=false}});
+ }else if(k==="changes"){
+  /* 22.8.23: major profile changes only apply after staff approval */
+  const sn=await getDocs(query(collection(db,"profileChangeRequests"),where("status","==","pending"),limit(100)));
+  const rows=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));
+  const lbl={name:t("peName"),blood:t("peBlood"),phone:t("pePhone"),email:t("peEmail"),dob:t("dobLbl"),nid:t("nidLbl"),role:t("peRole")};
+  body(`<h3>${t("tabChanges")} (${num(rows.length)})</h3>`+
+   (rows.length?rows.map(x=>`<div class="card" style="margin-bottom:12px">
+    <b>${esc((x.current&&x.current.name)||x.email||"")}</b>
+    <span class="badge">${esc(x.targetType||"")}</span>
+    <div class="muted">${esc(x.email||"")} · ${esc(fmtDateTime(x.at||0))}</div>
+    ${Object.keys(x.requested||{}).map(f=>`<div>${esc(lbl[f]||f)}: <span class="muted">${t("changeFrom")} ${esc(num(String((x.current||{})[f]||"—")))}</span> → <b>${t("changeTo")} ${esc(num(String(x.requested[f]||"")))}</b></div>`).join("")}
+    <p class="row"><button type="button" class="btn green sm" data-ch-ok="${esc(x.id)}">${t("changeApprove")}</button>
+    <button type="button" class="btn ghost sm" data-ch-no="${esc(x.id)}">${t("changeReject")}</button></p>
+    </div>`).join(""):`<div class="empty">${t("changesNone")}</div>`));
+  const applyChange=async x=>{
+   const r=x.requested||{},en=x.nameLang==="en";
+   if(x.targetType==="volunteer"){
+    const dRef=doc(db,"donors",x.targetId);
+    const ds=await getDoc(dRef);if(!ds.exists())throw new Error("donor-missing");
+    const dd=ds.data(),upd={};
+    if(r.name)upd.name=r.name;
+    if(r.blood)upd.group=r.blood;
+    if(r.email)upd.email=r.email;
+    if(r.phone){
+     /* one number = one account, swapped atomically */
+     await runTransaction(db,async tx=>{
+      const idx=await tx.get(doc(db,"phoneIndex",r.phone));
+      if(idx.exists()&&idx.data().donorId!==x.targetId)throw new Error("dup-phone");
+      const oldPhone=normPhone((x.current&&x.current.phone)||"");
+      if(oldPhone&&oldPhone!==r.phone)tx.delete(doc(db,"phoneIndex",oldPhone));
+      tx.set(doc(db,"phoneIndex",r.phone),{donorId:x.targetId,createdAt:serverTimestamp()});
+     });
+     if(dd.gender==="m"&&!dd.hide)upd.phone=r.phone;
+    }
+    if(Object.keys(upd).length)await updateDoc(dRef,upd);
+    const priv={};if(r.phone)priv.phone=r.phone;if(r.dob)priv.dob=r.dob;if(r.nid)priv.nid=r.nid;
+    if(Object.keys(priv).length)await setDoc(doc(db,"donorPrivate",x.targetId),priv,{merge:true});
+   }else{
+    const upd={};
+    if(r.name){if(en)upd.nameEn=r.name;else upd.name=r.name}
+    if(r.blood)upd.bloodGroup=r.blood;
+    if(r.phone)upd.phone=r.phone;
+    if(r.email)upd.email=r.email;
+    if(r.role){if(en)upd.roleEn=r.role;else upd.role=r.role}
+    if(Object.keys(upd).length)await updateDoc(doc(db,"committee",x.targetId),upd);
+    const priv={};if(r.dob)priv.dob=r.dob;if(r.nid)priv.nid=r.nid;
+    if(Object.keys(priv).length)await setDoc(doc(db,"committeePrivate",x.targetId),priv,{merge:true});
+    loadTeam();
+   }
+   loadDonors();
+  };
+  $("adminBody").querySelectorAll("[data-ch-ok]").forEach(b=>b.onclick=async()=>{
+   const x=rows.find(y=>y.id===b.dataset.chOk);b.disabled=true;
+   try{await applyChange(x);
+    await updateDoc(doc(db,"profileChangeRequests",x.id),
+     {status:"approved",reviewedBy:myEmail(),reviewedAt:Date.now()});
+    logAdmin("profile-change-approve",x.targetId,JSON.stringify(x.requested||{}).slice(0,200));
+    toast(t("vaApproved"));adminTab("changes")}
+   catch(e){console.error(e);toast(e&&String(e.message||"").includes("dup-phone")?t("dupPhoneForgot"):t("mdFail"),true);b.disabled=false}});
+  $("adminBody").querySelectorAll("[data-ch-no]").forEach(b=>b.onclick=async()=>{
+   b.disabled=true;try{await updateDoc(doc(db,"profileChangeRequests",b.dataset.chNo),
+    {status:"rejected",reviewedBy:myEmail(),reviewedAt:Date.now()});
+    logAdmin("profile-change-reject",b.dataset.chNo,"");adminTab("changes")}
+   catch(e){toast(t("mdFail"),true);b.disabled=false}});
+ }else if(k==="volApps"){
   const sn=await getDocs(query(collection(db,"volunteerApplications"),orderBy("at","desc"),limit(100)));
   const rows=sn.docs.map(d=>({id:d.id,...d.data()}));
   const deptName=v=>t({coordination:"vaDept1",field:"vaDept2",content:"vaDept3",helpline:"vaDept4"}[v]||"vaDept");

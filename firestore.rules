@@ -48,6 +48,11 @@ service cloud.firestore {
     function phoneBanned(phone) {
       return exists(/databases/$(database)/documents/bans/$('phone_' + phone));
     }
+    // 22.8.23: registration only with a real verified Gmail
+    function isGmail(email) {
+      return email is string
+        && email.matches('[A-Za-z0-9._%+-]+@gmail\\.com');
+    }
     function emailBanned(email) {
       return email is string && email.size() > 0
         && exists(/databases/$(database)/documents/bans/$('email_' + email));
@@ -92,6 +97,7 @@ service cloud.firestore {
                     && id == request.auth.uid
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.email == request.auth.token.email
+                    && isGmail(request.resource.data.email)
                     && request.resource.data.verified == false
                     && request.resource.data.status == 'pending'
                     && request.resource.data.keys().hasOnly(
@@ -114,6 +120,34 @@ service cloud.firestore {
                     && getAfter(/databases/$(database)/documents/counters/volunteer).data.next
                          == request.resource.data.volunteerSerial + 1;
       allow update, delete: if isStaff();
+      // 22.8.23: owner minor edit direct (photo/profession/place/
+      // last donation/hide/platelet). Major fields (name, group,
+      // phone, email, verified, volunteerId) are NOT in this list,
+      // so they can only change via staff-approved
+      // profileChangeRequests.
+      allow update: if signedIn()
+                    && resource.data.get('uid', '') == request.auth.uid
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['photo', 'profession', 'division',
+                                   'district', 'upazila', 'area', 'last',
+                                   'hide', 'platelet', 'lastPlatelet'])
+                    && request.resource.data.get('photo', '') is string
+                    && request.resource.data.get('photo', '').size() <= 260000
+                    && request.resource.data.get('profession', '') is string
+                    && request.resource.data.get('profession', '').size() <= 120
+                    && request.resource.data.get('division', '') is string
+                    && request.resource.data.get('division', '').size() <= 60
+                    && request.resource.data.get('district', '') is string
+                    && request.resource.data.get('district', '').size() <= 60
+                    && request.resource.data.get('upazila', '') is string
+                    && request.resource.data.get('upazila', '').size() <= 80
+                    && request.resource.data.get('area', '') is string
+                    && request.resource.data.get('area', '').size() <= 120
+                    && request.resource.data.get('last', '') is string
+                    && (request.resource.data.get('last', '') == ''
+                        || request.resource.data.get('last', '')
+                             .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
     }
     // দাতার ব্যক্তিগত তথ্য (ফোন, বর্তমান ও স্থায়ী ঠিকানা, NID/জন্মনিবন্ধন, জন্মতারিখ,
     // পেশা, জরুরি যোগাযোগ): জমা সবার জন্য, পড়া/মোছা শুধু স্টাফ — কখনো প্রকাশ নয়
@@ -130,7 +164,8 @@ service cloud.firestore {
                        'permanentDivision', 'permanentDistrict', 'permanentUpazila',
                        'permanentArea', 'permanentLine',
                        'dob', 'occupation', 'emergencyName', 'emergencyPhone',
-                       'plateletWeight', 'plateletVein', 'uid', 'email', 'consent'])
+                       'plateletWeight', 'plateletVein', 'uid', 'email', 'consent',
+                       'regIp', 'deviceHash', 'deviceInfo'])
                     && request.resource.data.phone is string
                     && request.resource.data.phone.matches('01[3-9][0-9]{8}')
                     && okStr('address', 500) && okStr('nid', 30)
@@ -145,8 +180,21 @@ service cloud.firestore {
                     && okStr('plateletWeight', 10)
                     && request.resource.data.get('plateletVein', false) is bool
                     && okStr('uid', 128) && okStr('email', 120)
+                    && (request.resource.data.get('email', '') == ''
+                        || isGmail(request.resource.data.email))
+                    && okStr('regIp', 64) && okStr('deviceHash', 80)
+                    && okStr('deviceInfo', 220)
                     && request.resource.data.get('consent', false) is bool;
-      allow read, update, delete: if isStaff();
+      allow read, delete: if isStaff();
+      allow update: if isStaff()
+                    || (signedIn()
+                        && resource.data.get('uid', '') == request.auth.uid
+                        && request.resource.data.diff(resource.data)
+                             .affectedKeys()
+                             .hasOnly(['occupation', 'emergencyName',
+                                       'emergencyPhone', 'presentDivision',
+                                       'presentDistrict', 'presentUpazila',
+                                       'presentArea', 'presentLine']));
     }
 
     // Version 22.8.4 verification applications: document data staff-only,
@@ -480,15 +528,34 @@ service cloud.firestore {
       allow update: if isStaff()
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '');
+      // 22.8.23: committee owner minor edit direct (photo/profession/
+      // place/last donation/bio/facebook). Name, bloodGroup, phone,
+      // email, role need staff-approved profileChangeRequests.
+      allow update: if signedIn()
+                    && resource.data.get('email', '') == request.auth.token.email
+                    && isGmail(request.auth.token.email)
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['photo', 'profession', 'professionEn',
+                                   'division', 'district', 'upazila',
+                                   'area', 'areaEn', 'lastDonation',
+                                   'bio', 'bioEn', 'facebook'])
+                    && request.resource.data.get('photo', '') is string
+                    && request.resource.data.get('photo', '').size() <= 260000;
       allow delete: if isStaff();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়
     match /committeePrivate/{id} {
       allow read, delete: if isStaff();
       allow create, update: if isStaff()
-                    && request.resource.data.keys().hasOnly(['volunteerId'])
-                    && request.resource.data.volunteerId is string
-                    && request.resource.data.volunteerId.size() <= 30;
+                    && request.resource.data.keys()
+                         .hasOnly(['volunteerId', 'dob', 'nid'])
+                    && request.resource.data.get('volunteerId', '') is string
+                    && request.resource.data.get('volunteerId', '').size() <= 30
+                    && request.resource.data.get('dob', '') is string
+                    && request.resource.data.get('dob', '').size() <= 10
+                    && request.resource.data.get('nid', '') is string
+                    && request.resource.data.get('nid', '').size() <= 30;
     }
     // ইভেন্ট পোস্ট (Facebook-স্টাইল: ক্যাপশন, তারিখ, একাধিক ছবি)।
     // announce=true হলেই কেবল হাইলাইট ব্যানার + ব্রাউজার নোটিফিকেশন;
@@ -1036,6 +1103,94 @@ service cloud.firestore {
                     && request.resource.data.get('detail', '') is string
                     && request.resource.data.get('detail', '').size() <= 500;
       allow update, delete: if false;
+    }
+
+    // 22.8.23: major profile change requests (name/blood/mobile/
+    // email/DOB/NID/role). Owner creates pending; only staff can
+    // approve/reject, and the profile itself is updated by staff
+    // on approval — never directly by the owner.
+    match /profileChangeRequests/{id} {
+      allow create: if signedIn() && isGmail(request.auth.token.email)
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.targetType in ['volunteer', 'committee']
+                    && request.resource.data.targetId is string
+                    && request.resource.data.targetId.size() >= 1
+                    && request.resource.data.targetId.size() <= 80
+                    && request.resource.data.current is map
+                    && request.resource.data.requested is map
+                    && request.resource.data.requested.keys()
+                         .hasOnly(['name', 'blood', 'phone', 'email',
+                                   'dob', 'nid', 'role'])
+                    && request.resource.data.requested.size() >= 1
+                    && request.resource.data.get('nameLang', 'bn') in ['bn', 'en']
+                    && request.resource.data.at is int
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.keys().hasOnly(
+                         ['uid', 'email', 'targetType', 'targetId',
+                          'nameLang', 'current', 'requested', 'status',
+                          'at', 'createdAt']);
+      allow read: if isStaff()
+                  || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isStaff()
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+                    && request.resource.data.status
+                       in ['approved', 'rejected'];
+      allow delete: if isStaff();
+    }
+    // 22.8.23: first account seen for an IP/device hash. Signed-in
+    // users may get/create their own signal doc only; listing is
+    // staff-only so hashes cannot be enumerated.
+    match /signalIndex/{hash} {
+      allow get: if signedIn();
+      allow list, update, delete: if isStaff();
+      allow create: if signedIn()
+                    && request.resource.data.firstUid == request.auth.uid
+                    && request.resource.data.kind in ['same-ip', 'same-device']
+                    && request.resource.data.firstEmail == request.auth.token.email
+                    && request.resource.data.at is int
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.keys().hasOnly(
+                         ['kind', 'firstUid', 'firstEmail', 'at', 'createdAt']);
+    }
+    // 22.8.23: same IP/device multi-account alerts for staff.
+    // IMEI cannot be read by a website; device = fingerprint hash.
+    match /adminAlerts/{id} {
+      allow create: if signedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.type in ['same-ip', 'same-device']
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.size() <= 14
+                    && request.resource.data.donorId is string
+                    && request.resource.data.donorId.size() <= 80
+                    && request.resource.data.ip is string
+                    && request.resource.data.ip.size() <= 64
+                    && request.resource.data.deviceHash is string
+                    && request.resource.data.deviceHash.size() <= 80
+                    && request.resource.data.device is string
+                    && request.resource.data.device.size() <= 220
+                    && request.resource.data.firstUid is string
+                    && request.resource.data.firstUid.size() <= 128
+                    && request.resource.data.firstEmail is string
+                    && request.resource.data.firstEmail.size() <= 120
+                    && request.resource.data.at is int
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.keys().hasOnly(
+                         ['type', 'status', 'uid', 'email', 'phone',
+                          'donorId', 'ip', 'deviceHash', 'device',
+                          'firstUid', 'firstEmail', 'at', 'createdAt']);
+      allow read: if isStaff();
+      allow update: if isStaff()
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+                    && request.resource.data.status == 'resolved';
+      allow delete: if isStaff();
     }
     // মডারেটর/অ্যাডমিন তালিকা: নিজেরটা নিজে দেখতে পারবেন, বদলাবেন শুধু অ্যাডমিন
     match /mods/{email} {
