@@ -1278,6 +1278,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 .helpMiniBtn{background:transparent;border:1px solid var(--line,#d8d8d8);color:var(--muted,#666);border-radius:999px;padding:5px 13px;font-size:.85rem;font-weight:600;cursor:pointer;line-height:1.35;opacity:.85}
 .helpMiniBtn:hover{opacity:1}
 .gateCard .helpMiniBtn{color:#777}
+#gateMsg:empty,#gateMsg[hidden]{display:none}
 .helpMiniPanel{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);min-width:198px;background:var(--card,#fff);color:var(--text,#1b1b1b);border:1px solid var(--line,#e3e3e3);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.22);padding:6px;z-index:60;text-align:left}
 .helpMiniPanel[hidden]{display:none}
 .helpMiniOpt{display:block;width:100%;box-sizing:border-box;background:none;border:0;color:inherit;text-decoration:none;text-align:left;padding:8px 10px;border-radius:9px;font-size:.92rem;font-weight:600;cursor:pointer}
@@ -4998,6 +4999,13 @@ async function resolveStaffRole(u){
    later flips verified:true keeping the same ID. Email OTP is for
    existing members only; new profiles need Google (OTP email in
    localStorage is forgeable, so it must not create identities). */
+/* Version 22.8.14: gate status text must clear when checking ends.
+   22.8.13 bug: applyAuthGate() set #gateMsg="Checking login…" while
+   checking but never cleared it on gate/register/in, so the text
+   stayed visible forever even after the watchdog showed the gate.
+   Now checking text (either language) is cleared+hidden on any
+   non-checking state; timeout/need-Google messages set after
+   setAuthGate("gate") are kept and re-rendered in current language. */
 /* Version 22.8.13: never leave the gate on "checking" forever.
    Slow/hung Firestore reads (ban check, staff role, data loads,
    profile lookup) time out and fall back to the login gate (or in
@@ -5012,7 +5020,16 @@ function applyAuthGate(){
  const lp=$("gateLoginPane"),rp=$("gateRegisterPane");
  if(lp)lp.hidden=authGateState==="register";
  if(rp)rp.hidden=authGateState!=="register";
- if(authGateState==="checking"){const gm=$("gateMsg");if(gm)gm.textContent=t("gateChecking")}
+ const gm=$("gateMsg");
+ if(gm){
+  if(authGateState==="checking"){gm.textContent=t("gateChecking");gm.hidden=false}
+  else{
+   const cur=gm.textContent.trim();
+   const known=[["gateChecking",""],["gateTimeout","gateTimeout"],["gateNeedGoogle","gateNeedGoogle"]];
+   for(const [key,show] of known){
+    if(cur&&((T.bn&&cur===T.bn[key])||(T.en&&cur===T.en[key]))){
+     gm.textContent=show?t(show):"";break}}
+   gm.hidden=!gm.textContent.trim()}}
 }
 function setAuthGate(state){authGateState=state;applyAuthGate();if(state==="in")route()}
 async function findOwnProfile(u){
