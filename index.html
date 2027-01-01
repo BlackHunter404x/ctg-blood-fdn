@@ -1405,7 +1405,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 <h3>🚨 <span data-i18n="newReq">নতুন আবেদন করুন</span></h3>
 <div class="row">
 <div class="field"><label for="ug"><span data-i18n="fGroup">রক্তের গ্রুপ</span> *</label><select id="ug"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
-<div class="field"><label for="ub"><span data-i18n="fBags">কত ব্যাগ লাগবে</span> *</label><input id="ub" type="number" min="1" max="20" value="1"></div>
+<div class="field"><label for="ub"><span data-i18n="fBags">কত ব্যাগ লাগবে</span> *</label><input id="ub" type="number" min="1" max="10" step="1" value="1"></div>
 <div class="field"><label for="ut" data-i18n="fDeadline">কখন লাগবে (সময়সীমা)</label><input id="ut" type="datetime-local"></div>
 <div class="field"><label for="uurg" data-i18n="fUrgency">জরুরি মাত্রা</label><select id="uurg"><option value="critical" data-i18n="urgCritical">🔴 অত্যন্ত জরুরি (কয়েক ঘণ্টার মধ্যে)</option><option value="today" data-i18n="urgToday">🟠 আজকের মধ্যে</option><option value="planned" data-i18n="urgPlanned">🔵 নির্ধারিত / আগামীকাল</option></select></div>
 </div>
@@ -2372,6 +2372,11 @@ function isDisposableEmail(email){
  return DISPOSABLE_PATTERNS.some(r=>r.test(d));
 }
 const normPhone=v=>enDigits(String(v||"")).replace(/[\s\-()]/g,"").replace(/^\+880/,"0").replace(/^880(?=1)/,"0");
+/* 22.8.5: future-date reject + double-submit guard */
+const isFutureDate=v=>{if(!v)return false;const d=new Date(v+"T23:59:59");return !isNaN(d)&&d.getTime()>Date.now()};
+const _busy={};const busyStart=id=>{if(_busy[id])return false;_busy[id]=true;const b=$(id);if(b)b.disabled=true;return true};
+const busyEnd=id=>{delete _busy[id];const b=$(id);if(b)b.disabled=false};
+try{document.querySelectorAll('input[type="date"]').forEach(el=>{if(!["drDate","ut","md"].includes(el.id))el.max=new Date().toISOString().slice(0,10)})}catch(e){}
 const isBdMobile=v=>/^01[3-9]\d{8}$/.test(enDigits(String(v||"")).replace(/[\s\-()]/g,"").replace(/^\+880/,"0").replace(/^880(?=1)/,"0"));
 /* ===== Ban system (fraud/abuse) =====
    bans/{type_value} e.g. bans/email_x@y.com, bans/phone_01..., bans/ip_1.2.3.4
@@ -2460,6 +2465,8 @@ Object.assign(T.bn,{helpMiniBtn:"সাহায্য / অভিযোগ",hel
 Object.assign(T.en,{helpMiniBtn:"Help / Complaint",helpOptComplaint:"Make a complaint",helpOptFeedback:"Send feedback",helpOptContact:"Help / Contact",fbCatComplaint:"Complaint",fbCatFeedback:"Feedback",gateFallback:"⚠️ Your profile could not be created directly because the server permission (rules) is not active yet. Your details have been saved to Google Sheet and will not be lost. Your ID will be given after verification.",gateFallbackShort:"Your details are saved — your ID will be given after verification."});
 Object.assign(T.bn,{gateRegTop:"রেজিস্ট্রেশন করুন",gateRegTopSub:"নতুন হলে Gmail দিয়ে রেজিস্ট্রেশন করুন। তারপর নাম, ফোন, রক্তের গ্রুপ ও ঠিকানা দিলেই প্রোফাইল ও অনন্য আইডি তৈরি হবে।",gateGoogleReg:"Gmail দিয়ে রেজিস্ট্রেশন করুন",gateOr:"অথবা",gateLoginTop:"লগইন করুন",gateLoginTopSub:"আগে রেজিস্ট্রেশন করা থাকলে লগইন করুন।",gateGoogleLogin:"Google দিয়ে লগইন করুন",nonVerified:"যাচাই করা হয়নি (Non-verified)",verifiedLbl:"যাচাইকৃত (Verified)",verifyApply:"Verified করুন — যাচাইয়ের জন্য আবেদন",verifyPending:"⏳ যাচাইয়ের আবেদন বাকি আছে — স্টাফ দেখে সিদ্ধান্ত দেবেন",verifyRejected:"যাচাইয়ের আবেদন গ্রহণ হয়নি। সঠিক ডকুমেন্ট দিয়ে আবার আবেদন করুন।",verifyDocType:"ডকুমেন্টের ধরন",docNid:"জাতীয় পরিচয়পত্র (NID)",docBirth:"জন্ম নিবন্ধন সনদ",docPassport:"পাসপোর্ট",docDriving:"ড্রাইভিং লাইসেন্স",verifyDocNum:"ডকুমেন্ট নম্বর",verifyDocPhoto:"ডকুমেন্টের ছবি",verifySubmit:"যাচাইয়ের আবেদন পাঠান",verifySent:"✅ যাচাইয়ের আবেদন পাঠানো হয়েছে।",verifyNeed:"ডকুমেন্ট নম্বর ও ছবি দিন।",verifyFail:"আবেদন পাঠানো যায়নি। আবার চেষ্টা করুন।",verifyAdminH:"🪪 যাচাইয়ের আবেদন (Verification)",noVerifyReq:"কোনো যাচাইয়ের আবেদন বাকি নেই।",verifyApprove:"Verified করুন",verifyReject:"গ্রহণ করবেন না",verifyNote:"মন্তব্য (ঐচ্ছিক)"});
 Object.assign(T.en,{gateRegTop:"Register",gateRegTopSub:"New here? Register with Gmail, then give your name, phone, blood group and address to create your profile and unique ID.",gateGoogleReg:"Register with Gmail",gateOr:"or",gateLoginTop:"Log in",gateLoginTopSub:"Already registered? Log in below.",gateGoogleLogin:"Log in with Google",nonVerified:"Non-verified",verifiedLbl:"Verified",verifyApply:"Get Verified — apply for verification",verifyPending:"⏳ Verification pending — staff will review",verifyRejected:"Verification was not approved. Please apply again with a correct document.",verifyDocType:"Document type",docNid:"National ID (NID)",docBirth:"Birth certificate",docPassport:"Passport",docDriving:"Driving licence",verifyDocNum:"Document number",verifyDocPhoto:"Document photo",verifySubmit:"Submit verification application",verifySent:"✅ Verification application submitted.",verifyNeed:"Please give document number and photo.",verifyFail:"Could not submit. Please try again.",verifyAdminH:"🪪 Verification applications",noVerifyReq:"No pending verification applications.",verifyApprove:"Approve as Verified",verifyReject:"Reject",verifyNote:"Note (optional)"});
+Object.assign(T.bn,{bagsBad:"রক্তের ব্যাগের সংখ্যা ১ থেকে ১০-এর মধ্যে দিন।",dateFuture:"ভবিষ্যতের তারিখ দেওয়া যাবে না। সঠিক তারিখ দিন।",otpDaily:"আজকের OTP সীমা শেষ। আগামীকাল আবার চেষ্টা করুন অথবা Google দিয়ে লগইন করুন।"});
+Object.assign(T.en,{bagsBad:"Blood bags must be between 1 and 10.",dateFuture:"Future dates are not allowed. Please give a correct date.",otpDaily:"Today's OTP limit is reached. Try tomorrow or log in with Google."});
 Object.assign(T.en,{gateSub:"Please log in first to enter the website. After login your profile and unique ID will be created.",gateEmailOtp:"Log in with Email OTP (existing members)",gateRegH:"Create your profile",gateRegSub:"Fill in your details and give consent — your profile and unique volunteer ID will be created automatically.",gateCreate:"Create profile & ID",gateChecking:"Checking login…",gateNeedGoogle:"Please log in with Google to create a new profile and ID.",gateCreated:"✅ Profile created. Your ID: {id}",gatePending:"Pending verification — you will appear in the list after staff approval",gateNeedAll:"Please give name, phone, blood group, gender and division/district/upazila.",gateFail:"Could not create profile. Please try again."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
@@ -2735,7 +2742,10 @@ async function initPresence(){
  try{
   const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
   const rtdb=m.getDatabase(app);presenceMod=m;presenceDb=rtdb;
-  const me=m.push(m.ref(rtdb,"onlineUsers"));m.onDisconnect(me).remove();await m.set(me,true);
+  /* 22.8.5: presence node is own auth uid only (RTDB rules enforce);
+     logged-out gate visitors are not counted and cannot write. */
+  if(!currentUser){presenceStarted=false;return}
+  const me=m.ref(rtdb,"onlineUsers/"+currentUser.uid);m.onDisconnect(me).remove();await m.set(me,true);
   const today=new Date().toISOString().slice(0,10);
   if(localStorage.getItem("cbf-visit")!==today){localStorage.setItem("cbf-visit",today);
    await m.runTransaction(m.ref(rtdb,"visits/total"),v=>(v||0)+1);
@@ -3050,8 +3060,9 @@ function renderMyUrgent(){
    const inp=$("code-"+b.dataset.close);if(inp&&!inp.value&&saved)inp.value=saved.code;
    if(orig)await orig()}});
 }
-$("reqSubmit").onclick=async()=>{
+$("reqSubmit").onclick=async()=>{if(!busyStart("reqSubmit"))return;try{
  if(!guardForm("hp-req","req","reqMsg"))return;
+ const bagsN=parseInt(enDigits(val("ub")),10);if(!Number.isInteger(bagsN)||bagsN<1||bagsN>10){$("reqMsg").textContent=t("bagsBad");toast(t("bagsBad"),true);return}
  if(!val("uh")||!val("uc")){$("reqMsg").textContent=t("reqNeedFields");toast(t("reqNeedFields"),true);return}
  if(!isBdMobile(val("uc"))){$("reqMsg").textContent=t("phoneBad");toast(t("phoneBad"),true);return}
  if(!rateOk("req")){$("reqMsg").textContent=t("tooMany");toast(t("tooMany"),true);return}
@@ -3061,13 +3072,13 @@ $("reqSubmit").onclick=async()=>{
   const id=doc(collection(db,"requests")).id;
   const code=String(10000000+(crypto.getRandomValues(new Uint32Array(1))[0]%90000000));
   await setDoc(doc(db,"secrets",id),{code});
-  await setDoc(doc(db,"requests",id),{group:val("ug"),bags:Math.min(20,Math.max(1,parseInt(val("ub"))||1)),got:0,hospital:val("uh").slice(0,200),ward:val("uw").slice(0,80),area:val("uarea").slice(0,80),division:val("uv").slice(0,40),district:val("ud").slice(0,60),thana:val("uthana").slice(0,80),address:val("uaddr").slice(0,500),urgency:["critical","today","planned"].includes(val("uurg"))?val("uurg"):"today",deadline:val("ut"),contact:normPhone(val("uc")),requesterEmail:myEmail().slice(0,120),approved:false,closed:false,status:"pending",createdAt:serverTimestamp()});
+  await setDoc(doc(db,"requests",id),{group:val("ug"),bags:bagsN,got:0,hospital:val("uh").slice(0,200),ward:val("uw").slice(0,80),area:val("uarea").slice(0,80),division:val("uv").slice(0,40),district:val("ud").slice(0,60),thana:val("uthana").slice(0,80),address:val("uaddr").slice(0,500),urgency:["critical","today","planned"].includes(val("uurg"))?val("uurg"):"today",deadline:val("ut"),contact:normPhone(val("uc")),requesterEmail:myEmail().slice(0,120),approved:false,closed:false,status:"pending",createdAt:serverTimestamp()});
   try{const mine=myUrgentIds();mine.unshift({id,code});localStorage.setItem("cbf-my-urgent",JSON.stringify(mine.slice(0,20)))}catch(e){}
-  sheetBackup("Requests",["",val("ug"),Math.min(20,Math.max(1,parseInt(val("ub"))||1)),val("uh"),"",normPhone(val("uc"))]);
+  sheetBackup("Requests",["",val("ug"),bagsN,val("uh"),"",normPhone(val("uc"))]);
   $("reqMsg").innerHTML=t("reqDone",{code:"<b>"+num(code)+"</b>"});
   toast(t("reqDone",{code:num(code)}));
  }catch(e){$("reqMsg").textContent=t("reqFail");toast(t("reqFail"),true)}
- resetCaptcha("req");$("reqSubmit").disabled=false;
+ resetCaptcha("req");}finally{busyEnd("reqSubmit")}
 };
 
 
@@ -3119,8 +3130,9 @@ $("rateSubmit").onclick=async()=>{
 
 /* ================= Registration ================= */
 $("rplatelet").onchange=()=>{$("plateletFields").hidden=!$("rplatelet").checked};
-$("regSubmit").onclick=async()=>{
+$("regSubmit").onclick=async()=>{if(!busyStart("regSubmit"))return;try{
  if(!guardForm("hp-reg","reg","regMsg"))return;
+ if(isFutureDate(val("rl"))||isFutureDate(val("rplast"))||isFutureDate(val("rdob"))){$("regMsg").textContent=t("dateFuture");toast(t("dateFuture"),true);return}
  const phone=normPhone(val("rp"));
  const addr=pre=>({division:val(pre+"v"),district:val(pre+"d"),upazila:val(pre+"u"),area:val(pre+"a"),line:val(pre+"l")});
  const pres=addr("p"),perm=addr("q");
@@ -3161,7 +3173,7 @@ $("regSubmit").onclick=async()=>{
   $("regMsg").textContent=t("regDone");toast(t("regDone"));
  }catch(e){const dup=e&&String(e.message||"").includes("dup-phone");
   $("regMsg").textContent=dup?t("dupPhone"):t("regFail");toast(dup?t("dupPhone"):t("regFail"),true)}
- resetCaptcha("reg");$("regSubmit").disabled=false;
+ resetCaptcha("reg");}finally{busyEnd("regSubmit")}
 };
 
 /* ================= Committee ================= */
@@ -3872,28 +3884,31 @@ function renderProfile(){
 function renderLegal(){
  const box=$("legalBody");if(!box)return;
  const bn=lang!=="en";
+ /* 22.8.5: privacy 7 points complete BN+EN */
  box.innerHTML=bn?`
  <h3>🔒 গোপনীয়তা নীতি</h3>
- <p><b>কী তথ্য নেওয়া হয়:</b> নাম, ফোন নম্বর, রক্তের গ্রুপ, এলাকা/ঠিকানা, জন্মতারিখ/বয়স, শেষ রক্তদানের তারিখ এবং যাচাইয়ের জন্য NID/জন্মনিবন্ধন নম্বর।</p>
- <p><b>কেন নেওয়া হয়:</b> কেবল জরুরি রক্তের প্রয়োজনে যোগাযোগ, সদস্যপদ যাচাই এবং সংগঠনের হিসাব রাখার জন্য।</p>
- <ul><li>সদস্যদের ফোন নম্বর কোনোভাবেই বিক্রি করা হবে না বা বিজ্ঞাপনের কাজে ব্যবহার করা হবে না।</li>
- <li>নারী দাতাদের নম্বর কখনো প্রকাশ করা হয় না; পুরুষ দাতারাও চাইলে নম্বর গোপন রাখতে পারেন। ঠিকানা ও NID শুধু স্টাফ দেখতে পান।</li>
- <li>যেকোনো সদস্য চাইলে নিজের তথ্য সংশোধন বা স্থায়ীভাবে মুছে ফেলার জন্য সংগঠনের সঙ্গে যোগাযোগ করতে পারবেন।</li></ul>
+ <p><b>১. কী কী তথ্য নেওয়া হয়:</b> নাম, রক্তের গ্রুপ, ফোন নম্বর, ইমেইল, বিভাগ/জেলা/উপজেলা/এলাকা ও ঠিকানা, জন্মতারিখ, শেষ রক্তদানের তারিখ, ঐচ্ছিক প্লাটিলেট তথ্য (ওজন/শিরা), যাচাইয়ের জন্য ঐচ্ছিক NID/জন্মনিবন্ধন/পাসপোর্ট/ড্রাইভিং লাইসেন্সের নম্বর ও ছবি, এবং নিরাপত্তার জন্য লগইনের সময় IP ঠিকানা, আনুমানিক শহর/এলাকা, ISP ও ডিভাইসের ধরন (LoginIP)।</p>
+ <p><b>২. কেন নেওয়া হয়:</b> শুধু স্বেচ্ছাসেবী রক্তদান সমন্বয়, জরুরি প্রয়োজনে যোগাযোগ, সদস্য যাচাই এবং স্প্যাম/প্রতারণা প্রতিরোধের জন্য।</p>
+ <p><b>৩. তথ্য কোথায় থাকে:</b> Firebase (Firestore/Realtime Database) ও Google Sheets-এ — এগুলো তৃতীয় পক্ষের প্ল্যাটফর্ম। কোনো তথ্য বিজ্ঞাপনের জন্য বিক্রি করা হয় না বা অন্য কাউকে দেওয়া হয় না।</p>
+ <p><b>৪. কে কোন তথ্য দেখতে পারবে:</b> লগইন করা সদস্যরা যাচাইকৃত দাতার নাম, রক্তের গ্রুপ ও এলাকা দেখতে পারেন। নারী দাতাদের ফোন নম্বর কখনো প্রকাশ হয় না; পুরুষ দাতারাও নম্বর গোপন রাখতে পারেন। ঠিকানা, NID/যাচাইয়ের কাগজ, প্লাটিলেটের ওজন/শিরা, গোপন রেটিং, অভিযোগ ও LoginIP শুধু যাচাইকৃত স্টাফ (অ্যাডমিন/মডারেটর) দেখতে পারেন। কমিটির প্রাইভেট আইডি কখনো প্রকাশ হয় না। প্রোফাইল ভিজিটরে শুধু নাম ও সময় দেখানো হয়, ইমেইল নয়।</p>
+ <p><b>৫. তথ্য সংশোধন ও মুছে ফেলার অধিকার:</b> যেকোনো সদস্য নিজের তথ্য সংশোধন বা অ্যাকাউন্ট/ফোন নম্বর স্থায়ীভাবে মুছে ফেলতে itzalamin160@gmail.com-এ ইমেইল করতে পারবেন; অনুরোধ পাওয়ার ৭ কর্মদিবসের মধ্যে ব্যবস্থা নেওয়া হবে।</p>
+ <p><b>৬. সতর্কবার্তা ও দায়মুক্তি:</b> রক্ত কেনাবেচা অপরাধ — রক্তের জন্য কাউকে টাকা দেবেন না। ব্যক্তিগত কোনো আর্থিক লেনদেনের দায় সংগঠন নেবে না। রক্ত দেওয়ার আগে প্রয়োজনীয় পরীক্ষা (ক্রস-ম্যাচিং) ও শারীরিক সুস্থতা নিশ্চিত করা দাতা ও হাসপাতালের দায়িত্ব।</p>
+ <p><b>৭. সর্বশেষ আপডেট ও যোগাযোগ:</b> এই নীতিমালা সর্বশেষ হালনাগাদ: ১ জানুয়ারি ২০২৭। অভিযোগ/যোগাযোগ: itzalamin160@gmail.com অথবা ওয়েবসাইটের সাহায্য/অভিযোগ বোতাম।</p>
  <h3>📜 শর্তাবলি</h3>
  <ul><li><b>সম্পূর্ণ বিনামূল্যে সেবা:</b> রক্তদান শতভাগ মানবিক ও বিনামূল্যে; রক্তের বিনিময়ে অর্থ লেনদেন সম্পূর্ণ নিষিদ্ধ। কেউ টাকা দাবি করলে সদস্যপদ বাতিল ও প্রয়োজনে আইনি ব্যবস্থা নেওয়া হবে।</li>
- <li><b>সঠিক তথ্য ও আচরণ:</b> ভুয়া নাম-নম্বর, মিথ্যা জরুরি অনুরোধ বা কোনো রক্তদাতাকে (বিশেষ করে নারী সদস্যদের) অযথা কল দিয়ে বিরক্ত করলে সদস্যপদ তাৎক্ষণিকভাবে বাতিল হবে।</li>
- <li><b>স্বাস্থ্যগত দায়িত্ব:</b> রক্ত দেওয়ার আগে প্রয়োজনীয় রক্ত পরীক্ষা (ক্রস-ম্যাচিং) ও শারীরিক সুস্থতা নিশ্চিত করা রক্তদাতা ও সংশ্লিষ্ট হাসপাতালের দায়িত্ব।</li></ul>`
+ <li><b>সঠিক তথ্য ও আচরণ:</b> ভুয়া নাম-নম্বর, মিথ্যা জরুরি অনুরোধ বা কোনো রক্তদাতাকে (বিশেষ করে নারী সদস্যদের) অযথা কল দিয়ে বিরক্ত করলে সদস্যপদ তাৎক্ষণিকভাবে বাতিল হবে।</li></ul>`
  :`
  <h3>🔒 Privacy Policy</h3>
- <p><b>What we collect:</b> name, phone number, blood group, area/address, date of birth/age, last donation date, and NID/birth-registration number for verification.</p>
- <p><b>Why:</b> only to contact you in a blood emergency, verify membership, and keep organisation records.</p>
- <ul><li>Members' phone numbers are never sold or used for advertising.</li>
- <li>Women donors' numbers are never published; men may also hide theirs. Address and NID are visible to staff only.</li>
- <li>Any member may contact the organisation to correct or permanently delete their information.</li></ul>
+ <p><b>1. What we collect:</b> name, blood group, phone number, email, division/district/upazila/area and address, date of birth, last donation date, optional platelet details (weight/vein), optional verification document (NID/birth certificate/passport/driving licence) number and photo, and for security, at login: IP address, approximate city/area, ISP and device type (LoginIP).</p>
+ <p><b>2. Why:</b> only for voluntary blood-donation coordination, emergency contact, member verification, and spam/fraud prevention.</p>
+ <p><b>3. Where it is stored:</b> Firebase (Firestore/Realtime Database) and Google Sheets — third-party platforms. No data is sold for advertising or given to anyone else.</p>
+ <p><b>4. Who can see what:</b> logged-in members can see a verified donor's name, blood group and area. Women donors' phone numbers are never published; men may also hide theirs. Address, NID/verification documents, platelet weight/vein, secret ratings, complaints and LoginIP are visible only to verified staff (admin/moderators). Committee private IDs are never published. Profile visitors show name and time only, never email.</p>
+ <p><b>5. Correction &amp; deletion rights:</b> any member may email itzalamin160@gmail.com to correct their information or permanently delete their account/phone number; action will be taken within 7 working days of the request.</p>
+ <p><b>6. Warning &amp; disclaimer:</b> buying or selling blood is a crime — never pay anyone for blood. The organisation is not liable for any personal financial transaction. Required blood tests (cross-matching) and confirming physical fitness before donation are the responsibility of the donor and the hospital.</p>
+ <p><b>7. Last updated &amp; contact:</b> this policy was last updated on 1 January 2027. Complaints/contact: itzalamin160@gmail.com or the Help/Complaint button on the website.</p>
  <h3>📜 Terms</h3>
  <ul><li><b>Completely free:</b> blood donation is fully humanitarian and free; any money exchange for blood is strictly forbidden. Demanding money means cancellation of membership and, where needed, legal action.</li>
- <li><b>True information & conduct:</b> fake names/numbers, false urgent requests, or harassing any donor (especially women members) by phone means immediate cancellation of membership.</li>
- <li><b>Health responsibility:</b> required blood tests (cross-matching) and confirming physical fitness before donation are the responsibility of the donor and the hospital concerned.</li></ul>`;
+ <li><b>True information &amp; conduct:</b> fake names/numbers, false urgent requests, or harassing any donor (especially women members) by phone means immediate cancellation of membership.</li></ul>`;
 }
 function renderLeaders(){
  const box=$("aboutLeaders");if(!box)return;
@@ -4731,6 +4746,10 @@ async function sendEmailOtp(){
  if(isDisposableEmail(email)){loginMsg(t("tempEmail"));toast(t("tempEmail"),true);$("loginEmail").focus();return}
  if(($("hp-otp")&&$("hp-otp").value)||isObviousBot()){loginMsg(t("waitTry"));toast(t("waitTry"),true);return}
  if(!rateOk("otp")){loginMsg(t("tooMany"));toast(t("tooMany"),true);return}
+ /* 22.8.5: per-email daily OTP cap (5/day) on this device; server cap in Apps Script */
+ try{const k="cbf-otp-day",today=new Date().toISOString().slice(0,10);const rec=JSON.parse(localStorage.getItem(k)||"{}");
+  if(rec.date===today&&(rec.map||{})[email]>=5){loginMsg(t("otpDaily"));toast(t("otpDaily"),true);return}
+  rec.date=today;rec.map=rec.map||{};rec.map[email]=(rec.map[email]||0)+1;localStorage.setItem(k,JSON.stringify(rec))}catch(e){}
  if(await isBanned("email",email)||await ipBanned()){loginMsg(t("banBlocked"));toast(t("banBlocked"),true);return}
  const btn=$("sendOtpBtn");btn.disabled=true;btn.textContent=t("sendingOtp");loginMsg("");
  try{
@@ -4930,8 +4949,9 @@ $("gateGoogleBtn").onclick=()=>doGoogleLogin();const glb=$("gateLoginGoogleBtn")
 $("gateEmailBtn").onclick=()=>{openLogin();loginTab(true)};
 $("gateLangBtn").onclick=()=>{lang=lang==="bn"?"en":"bn";localStorage.setItem("cbf-lang",lang);applyLang();applyAuthGate()};
 $("gLogout").onclick=()=>doLogout();
-$("gSubmit").onclick=async()=>{
+$("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
  const u=currentUser,msg=$("gMsg");
+ if(isFutureDate(val("gLast"))){msg.textContent=t("dateFuture");toast(t("dateFuture"),true);return}
  const google=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
  if(!u||!google||!u.email){msg.textContent=t("gateNeedGoogle");return}
  const phone=normPhone(val("gPhone")),group=normGroup(val("gGroup"));
@@ -4989,7 +5009,7 @@ $("gSubmit").onclick=async()=>{
    msg.textContent=t("gateFallback");toast(t("gateFallback"),true);
    setTimeout(()=>{setAuthGate("in");location.hash="#/me";route()},2600);
   }}
- btn.disabled=false;
+ }finally{busyEnd("gSubmit")}
 };
 onAuthStateChanged(auth,async u=>{
  const seq=++authSeq;
@@ -5018,6 +5038,7 @@ onAuthStateChanged(auth,async u=>{
  $("logoutBtn").style.display=u?"inline-block":"none";
  const wf=$("whoFoot");wf.style.display=u?"inline":"none";wf.textContent=u?(u.email||(u.isAnonymous?storedMemberEmail():"")||num(u.phoneNumber||"")):"";
  document.querySelectorAll(".adminNav").forEach(a=>a.style.display=role?"":"none");
+ if(currentUser)initPresence();
  if(role){startCounterListeners();buildAdminTabs()}else stopCounterListeners();
  if(u)logLoginToSheet(u.email||storedMemberEmail()||(u.phoneNumber?normPhone(u.phoneNumber):""),u.isAnonymous?"email-otp":(u.phoneNumber&&!u.email?"phone":"google"));
  try{refreshSocial()}catch(e){}try{renderMemberPostForms();refreshDonorRequestBadge()}catch(e){}
@@ -5107,7 +5128,7 @@ async function adminFind(){
     ${r.kind==="member"?`<span class="badge ${r.verified?"green":"amber"}">${t(r.verified?"adminFindVerified":"adminFindPending")}</span>`:""}
     <div class="muted small">${r.vid?`🪪 ${esc(num(r.vid))} · `:""}${r.phone?`📱 ${esc(num(r.phone))} · `:""}${esc(r.area||"")}</div>
     ${role?`<div class="muted small">${t("adminIpOnly")}</div>`:""}
-    <p class="row" style="margin-top:10px"><a class="btn ghost sm" href="${r.href}">👤 ${t("profView")}</a>
+    <p class="row" style="margin-top:10px"><a class="btn ghost sm" href="${esc(r.href)}">👤 ${t("profView")}</a>
     ${r.phone?`<a class="btn green sm" href="tel:${esc(normPhone(r.phone))}">📞 ${t("callNow")}</a><a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/880${esc(normPhone(r.phone).slice(1))}">WhatsApp</a>`:""}</p></div>`).join("");
  }catch(e){out.innerHTML=`<div class="empty">${t("adminFindFail")}</div>`}
 }

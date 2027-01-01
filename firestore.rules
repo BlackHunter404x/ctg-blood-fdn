@@ -60,7 +60,9 @@ service cloud.firestore {
                     && request.resource.data.get('area', '') is string
                     && request.resource.data.get('area', '').size() <= 120
                     && request.resource.data.get('last', '') is string
-                    && request.resource.data.get('last', '').size() <= 10
+                    && (request.resource.data.get('last', '') == ''
+                        || request.resource.data.get('last', '')
+                             .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
                     && request.resource.data.get('platelet', false) is bool
                     && request.resource.data.get('lastPlatelet', '') is string
                     && request.resource.data.get('lastPlatelet', '').size() <= 10;
@@ -135,6 +137,8 @@ service cloud.firestore {
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.email == request.auth.token.email
                     && request.resource.data.status == 'pending'
+                    && request.resource.data.get('name', '') is string
+                    && request.resource.data.get('name', '').size() <= 100
                     && request.resource.data.docType in ['nid','birth','passport','driving']
                     && request.resource.data.docNumber is string
                     && request.resource.data.docNumber.size() >= 3
@@ -173,7 +177,7 @@ service cloud.firestore {
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
                     && request.resource.data.bags is int
                     && request.resource.data.bags >= 1
-                    && request.resource.data.bags <= 20
+                    && request.resource.data.bags <= 10
                     && request.resource.data.get('got', 0) == 0
                     && request.resource.data.hospital is string
                     && request.resource.data.hospital.size() >= 1
@@ -221,7 +225,7 @@ service cloud.firestore {
     // v93: অনুমোদিত জরুরি আবেদনের মিল-নোটিফিকেশন রেকর্ড (স্টাফ তৈরি করেন;
     // মিলে যাওয়া দাতা সাইটে/নোটিফিকেশনে দেখেন — গ্রুপ+বিভাগ/জেলা/থানা মিলিয়ে)
     match /urgentAlerts/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create, update: if isStaff()
                     && request.resource.data.keys().hasOnly(
                          ['requestId', 'group', 'bags', 'division', 'district',
@@ -291,14 +295,14 @@ service cloud.firestore {
                     && request.resource.data.next <= 999999;
     }
     match /stats/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow write: if isStaff();
     }
     // কমিটি, ইভেন্ট, সেটিংস: পড়া সবার জন্য, লেখা স্টাফ (সেটিংস শুধু অ্যাডমিন)
     // কমিটির পাবলিক প্রোফাইল তথ্য — সবাই পড়তে পারবেন, লিখবেন শুধু স্টাফ।
     // ভলান্টিয়ার আইডি এই পাবলিক ডকে কখনো বসানো যাবে না (ওটা committeePrivate-এ)।
     match /committee/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if isStaff() && !('volunteerId' in request.resource.data);
       allow update: if isStaff()
                     && request.resource.data.get('volunteerId', '')
@@ -370,14 +374,14 @@ service cloud.firestore {
     }
     // ব্লাড ব্যাংক ডিরেক্টরি: পড়া সবার জন্য, লেখা শুধু স্টাফ
     match /bloodbanks/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow write: if isStaff();
     }
     // শপ পণ্য (v74): পড়া সবার জন্য, আপলোড/মোছা শুধু স্টাফ।
     // শপ পেজ সাধারণ মানুষের কাছে লুকানো থাকে settings.showShop
     // চালু না করা পর্যন্ত (ক্লায়েন্ট-সাইড গার্ড); পণ্যের তথ্য গোপন নয়।
     match /shopItems/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow delete: if isStaff();
       allow create, update: if isStaff()
                     && request.resource.data.keys().hasOnly(
@@ -400,7 +404,7 @@ service cloud.firestore {
                         || request.resource.data.order is int);
     }
     match /settings/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       // maintenance (পাবলিক/প্রাইভেট টগল) থাকলে অবশ্যই boolean হতে হবে;
       // field না থাকলে সাইট পাবলিক (default)। বদলাবেন শুধু অ্যাডমিন।
       allow create, update: if isAdmin()
@@ -474,7 +478,7 @@ service cloud.firestore {
                          ['complaint', 'feedback']
                     && request.resource.data.get('category', 'other') in
                          ['bug', 'suggestion', 'other', 'blood',
-                          'membership', 'complaint'];
+                          'membership', 'complaint', 'feedback'];
       allow read, update, delete: if isStaff();
     }
     // লাইভ চ্যাট সরানো হয়েছে (v43): নতুন চ্যাট/মেসেজ সম্পূর্ণ বন্ধ।
@@ -539,7 +543,7 @@ service cloud.firestore {
             && request.resource.data.attempts >= 0
             && request.resource.data.attempts <= 5;
       }
-      allow get: if true;
+      allow get: if id.size() == 64; /* sha256(email) doc only */
       allow list: if false;
       allow create: if otpShape() && request.resource.data.attempts == 0;
       allow update: if otpShape() && (
@@ -567,7 +571,7 @@ service cloud.firestore {
     // লগইন/নিবন্ধন/আবেদনের আগে যাচাই করে; list শুধু স্টাফ (কারা ব্যান
     // তা প্রকাশ হবে না), লেখা/মোছা শুধু অ্যাডমিন।
     match /bans/{id} {
-      allow get: if true;
+      allow get: if id.matches('(phone|email|ip)_.+');
       allow list: if isStaff();
       allow create, update: if isAdmin()
                     && request.resource.data.keys().hasOnly(
@@ -612,7 +616,7 @@ service cloud.firestore {
     // প্রোফাইলে পাবলিক রেটিং/ফিডব্যাক (v61): পড়া সবার জন্য, লেখা শুধু
     // লগইন করা সদস্য (anonymous/OTP-সহ, auth থাকলেই), মোছা শুধু স্টাফ।
     match /profileRatings/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly(
                          ['targetType', 'targetId', 'stars', 'feedback',
@@ -669,7 +673,7 @@ service cloud.firestore {
     // করা সদস্য; doc id = postId__uid তাই এক অ্যাকাউন্টে একটাই লাইক।
     // নিজের লাইক নিজে তুলতে পারবেন, স্টাফ যেকোনো লাইক মুছতে পারবেন।
     match /postLikes/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
                     && id == request.resource.data.postId + '__' + request.auth.uid
                     && request.resource.data.keys().hasOnly(
@@ -692,7 +696,7 @@ service cloud.firestore {
     // লগইন করা সদস্য (সর্বোচ্চ ৫০০ অক্ষর), নিজের কমেন্ট নিজে বা
     // স্টাফ মুছতে পারবেন। ব্যান যাচাই ওয়েবসাইটে হয়।
     match /postComments/{id} {
-      allow read: if true;
+      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
       allow create: if request.auth != null
                     && request.resource.data.keys().hasOnly(
                          ['postId', 'uid', 'byEmail', 'byName', 'text', 'at'])
