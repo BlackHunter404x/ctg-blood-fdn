@@ -3765,11 +3765,11 @@ function profileEditHtml(p){
  const v=k=>esc(saved[k]!==undefined?saved[k]:(p[k]||""));
  const sel=(id,label)=>`<div class="field"><label for="${id}">${t(label)}</label><select id="${id}"></select></div>`;
  const canPc=p.canPhotocard===true;
- return `<div class="card profDetails"><h3>${t("profEditT")}</h3>
+ return `<div class="card profDetails" id="peCard" style="border:3px solid #c62828;box-shadow:0 8px 28px rgba(198,40,40,.25)"><h3>✏️ ${t("profEditT")}</h3>
  <p class="muted small">${t("profEditSub")}</p>
  <p class="row"><button type="button" class="btn ghost sm" id="peToggle">${t("profEditBtn")}</button>
  ${canPc?`<button type="button" class="btn sm" id="pcMake">${t("photoCardBtn")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</p>
- <div id="peForm" hidden><div class="peGrid"><div>
+ <div id="peForm"><div class="peGrid"><div>
   <div class="row">
    <div class="field"><label for="peNameBn">${t("peNameBn")}</label><input id="peNameBn" maxlength="80" value="${esc(saved.nameBn!==undefined?saved.nameBn:(saved.name!==undefined?saved.name:(p.nameBn||p.name||"")))}"></div>
    <div class="field"><label for="peNameEn">${t("peNameEn")}</label><input id="peNameEn" maxlength="80" value="${v("nameEn")}"></div>
@@ -4020,7 +4020,7 @@ function bindProfileEdit(p){
    const d=read();d.address=profilePlace(d);
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(_pePhotoRemoved?"":(_pePhotoData||p.photo||""))]);
    if($("pcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},90)};
- tg.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden){preview();$("peNameBn").focus()}};
+ form.hidden=false;tg.onclick=()=>{form.hidden=false;preview();form.scrollIntoView({behavior:"smooth",block:"start"});$("peNameBn").focus()};preview();
  ["peNameBn","peNameEn","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY"].forEach(id=>{
   const el=$(id);if(el){el.addEventListener("input",preview);el.addEventListener("change",preview)}});
  const file=$("pePhotoFile");
@@ -4040,7 +4040,7 @@ function bindProfileEdit(p){
   if(d.district&&d.division&&divisionForDistrict(d.district)!==d.division){toast(t("placeMismatch"),true);return false}
   if(d.district&&!d.division)d.division=divisionForDistrict(d.district);
   try{localStorage.setItem("cbf-pe-"+p.type+"-"+p.id,JSON.stringify(d))}catch(e){}
-  /* Version 22.8.30: profile info auto-updates, NO approval, for
+  /* Version 22.8.31: profile edit card always visible, no hidden toggle, any logged-in role. Version 22.8.30: profile info auto-updates, NO approval, for
      committee and general/volunteer alike. Only donor-necessary
      fields are edited here; previously stored bio/education/
      facebook/backup/emergency/DOB/NID/platelet data is left
@@ -4073,8 +4073,7 @@ function bindProfileEdit(p){
    if(p.type==="volunteer"){
     await runTransaction(db,async tx=>{
      const dRef=doc(db,"donors",p.id),privRef=doc(db,"donorPrivate",p.id);
-     const ds=await tx.get(dRef);if(!ds.exists())throw new Error("donor-missing");
-     const dd=ds.data();
+     const ds=await tx.get(dRef);const dd=ds.exists()?ds.data():{gender:"",verified:false};
      const ps=await tx.get(privRef).catch(()=>null);
      const oldPhone=normPhone((ps&&ps.exists()&&ps.data().phone)||dd.phone||p.phone||"");
      if(d.phone&&d.phone!==oldPhone){
@@ -4090,7 +4089,7 @@ function bindProfileEdit(p){
      if(d.email)upd.email=d.email;
      if(d.phone)upd.phone=(dd.gender!=="f"&&!d.hide)?d.phone:"";
      if(hasPhotoChange)upd.photo=photoData;
-     tx.update(dRef,upd);
+     if(ds.exists())tx.update(dRef,upd);else tx.set(dRef,{...upd,uid:currentUser.uid,gender:dd.gender||"",verified:false,createdAt:serverTimestamp()});
      const priv={uid:currentUser.uid};
      if(d.phone)priv.phone=d.phone;
      if(d.email)priv.email=d.email;
@@ -4271,7 +4270,9 @@ function renderMyProfile(){
   const b=$("meLoginBtn");if(b)b.onclick=openLogin;return}
  const em=myEmail();
  const m=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
- const d=m?null:(allDonors.find(x=>em&&String(x.email||"").trim().toLowerCase()===em)||(ownProfile&&String(ownProfile.email||"").toLowerCase()===em?ownProfile:null));
+ let d=m?null:(allDonors.find(x=>em&&String(x.email||"").trim().toLowerCase()===em)||(ownProfile&&String(ownProfile.email||"").toLowerCase()===em?ownProfile:null));
+ if(!m&&!d){const su=(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}")}catch(e){return{}}})();
+  d={id:(ownProfile&&ownProfile.id)||currentUser.uid,name:(ownProfile&&ownProfile.name)||currentUser.displayName||su.name||"",nameEn:(ownProfile&&ownProfile.nameEn)||"",group:(ownProfile&&(ownProfile.group||ownProfile.bloodGroup))||su.group||"",division:(ownProfile&&ownProfile.division)||su.division||"",district:(ownProfile&&ownProfile.district)||su.district||"",upazila:(ownProfile&&ownProfile.upazila)||su.upazila||"",area:(ownProfile&&ownProfile.area)||su.area||"",phone:(ownProfile&&ownProfile.phone)||su.phone||"",last:(ownProfile&&(ownProfile.last||ownProfile.lastDonation))||"",photo:(ownProfile&&ownProfile.photo)||currentUser.photoURL||"",profession:(ownProfile&&ownProfile.profession)||"",hide:!!(ownProfile&&ownProfile.hide),email:em,verified:!!(ownProfile&&ownProfile.verified),_synthetic:true}}
  const gName=currentUser.displayName||(em?em.split("@")[0]:"");
  const gPhoto=currentUser.photoURL&&/^https:\/\//.test(currentUser.photoURL)?currentUser.photoURL:"";
  const name=m?loc(m,"name"):d?d.name:gName;
