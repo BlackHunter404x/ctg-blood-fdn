@@ -1247,9 +1247,6 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 </div>
 <nav class="rowNav" id="rowNav" aria-label="Main">
 <a href="#/home" data-route="home" data-i18n="navHome">হোম</a>
-<a href="#/donors" data-route="donors" data-i18n="navDonors">সদস্য ও রক্তদাতা</a>
-<a href="#/urgent" data-route="urgent" data-i18n="navUrgent">জরুরি আবেদন</a>
-<a href="#/join" data-route="join" data-i18n="navJoin">রক্তদাতা হন</a>
 <a href="#/about" data-route="about" data-i18n="navAbout">সংগঠন</a>
 <a href="#/team" data-route="team" data-i18n="navTeam">কমিটি</a>
 <a href="#/events" data-route="events" data-i18n="navEvents">ইভেন্ট</a>
@@ -1271,10 +1268,7 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 <a class="mobileProfile" id="mobileProfile" href="#/me"><span class="av" id="mobileAvatar">👤</span><span class="who"><b id="mobileName"></b><small id="mobileSub"></small></span></a>
 <button class="mobileLogoutBtn" id="mobileLogoutBtn" type="button">🚪 <span data-i18n="logout">লগআউট</span></button>
 <a href="#/home" data-route="home" data-i18n="navHome">হোম</a>
-<a href="#/donors" data-route="donors" data-i18n="navDonors">সদস্য ও রক্তদাতা</a>
 <a href="#/myrequests" data-route="myrequests" id="myReqNav" data-i18n="navMyRequests">আমার অনুরোধ</a>
-<a href="#/urgent" data-route="urgent" data-i18n="navUrgent">জরুরি আবেদন</a>
-<a href="#/join" data-route="join" data-i18n="navJoin">রক্তদাতা হন</a>
 <a href="#/about" data-route="about" data-i18n="navAbout">সংগঠন</a>
 <a href="#/team" data-route="team" data-i18n="navTeam">কমিটি</a>
 <a href="#/events" data-route="events" data-i18n="navEvents">ইভেন্ট</a>
@@ -1302,22 +1296,13 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 <img class="heroBanner" id="heroBanner" src="banner-crimson.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশন — রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ / Chattogram Blood Foundation" width="1600" height="533" fetchpriority="high" decoding="async">
 <h1 class="srOnly" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 </div>
-<div class="card homeSearch">
-<h3 style="margin-top:0">🔍 <span data-i18n="homeSearchT">এখান থেকেই রক্তদাতা খুঁজুন</span></h3>
-<div class="filterGrid homeSearchGrid">
-<div class="field"><label for="hsG" data-i18n="fGroup">রক্তের গ্রুপ</label><select id="hsG"><option value="" data-i18n="allGroups">সব গ্রুপ</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
-<div class="field"><label for="hsV" data-i18n="fDivision">বিভাগ</label><select id="hsV"><option value="" data-i18n="allDivisions">সব বিভাগ</option><option>চট্টগ্রাম</option><option>ঢাকা</option><option>খুলনা</option><option>রাজশাহী</option><option>বরিশাল</option><option>সিলেট</option><option>রংপুর</option><option>ময়মনসিংহ</option></select></div>
-<div class="field"><label for="hsD" data-i18n="fDistrict">জেলা</label><select id="hsD"><option value="" data-i18n="allDistricts">সব জেলা</option></select></div>
-<div class="field"><label for="hsU" data-i18n="fUpazila">উপজেলা / থানা</label><select id="hsU"><option value="" data-i18n="allUpazilas">সব উপজেলা</option></select></div>
-<button class="btn homeSearchBtn" id="homeSearchBtn" type="button">🔍 <span data-i18n="search">খুঁজুন</span></button>
-</div></div>
 <div class="card homeMonthly" id="homeMonthly" aria-live="polite"><div class="skel"></div></div>
 <div class="homeServices">
 <a class="card svcCard" href="#/donors"><span class="svcIc" aria-hidden="true">🩸</span><h3 data-i18n="svcFindT">রক্তদাতা ও সদস্য খুঁজুন</h3><p data-i18n="svcFindD">গ্রুপ ও এলাকা দিয়ে প্রস্তুত দাতা খুঁজুন।</p><span class="btn sm" data-i18n="svcFindBtn">খুঁজুন</span></a>
 <a class="card svcCard" href="#/urgent"><span class="svcIc" aria-hidden="true">🚨</span><h3 data-i18n="svcReqT">রক্তের অনুরোধ পাঠান</h3><p data-i18n="svcReqD">রোগীর জন্য জরুরি বা নির্ধারিত রক্তের আবেদন দিন।</p><span class="btn sm" data-i18n="svcReqBtn">অনুরোধ দিন</span></a>
 <a class="card svcCard" href="#/join"><span class="svcIc" aria-hidden="true">🤝</span><h3 data-i18n="svcJoinT">নতুন ডোনার / সদস্য হোন</h3><p data-i18n="svcJoinD">স্বেচ্ছাসেবী হিসেবে যুক্ত হোন; তথ্য Google Sheet-এও থাকবে।</p><span class="btn sm" data-i18n="svcJoinBtn">আবেদন করুন</span></a>
 </div>
-<div class="homeUrgentHead"><h2 class="secTitle" data-i18n="liveReqTitle">চলমান জরুরি আবেদন</h2><a href="#/urgent" data-i18n="urgentSeeAll">সব দেখুন →</a></div>
+<div class="homeUrgentHead"><h2 class="secTitle" data-i18n="liveReqTitle">চলমান জরুরি আবেদন</h2></div>
 <div id="homeReqList" class="grid homeReqGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </div></section>
 
@@ -2452,12 +2437,12 @@ function fillUpazilas(){const el=$("su");if(!el)return;const keep=el.value,dist=
  el.innerHTML=`<option value="">${esc(t("allUpazilas"))}</option>`+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
  if(keep&&list.includes(keep))el.value=keep}
 function buildDropdowns(){
- const keep={};["sg","sv","sd","ug","rg","pv","pd","qv","qd","hsG","hsV","hsD","hsU"].forEach(id=>keep[id]=$(id).value);
- ["sg","ug","rg","hsG"].forEach(id=>fill(id,GROUPS,id==="sg"||id==="hsG"));
- ["sv","pv","qv","hsV","uv"].forEach(id=>{if($(id))fill(id,Object.keys(DIVISIONS),id==="sv"||id==="hsV"||id==="uv")});
- ["sv","pv","qv","hsV"].forEach(id=>{if(keep[id])$(id).value=keep[id]});
- fillDistricts("sv","sd",true);fillDistricts("pv","pd",false);fillDistricts("qv","qd",false);fillDistricts("hsV","hsD",true);if($("uv"))fillDistricts("uv","ud",true);
- ["sg","sd","ug","rg","pd","qd","hsG","hsD"].forEach(id=>{if(keep[id])$(id).value=keep[id]});fillHomeUpazilas();if(keep.hsU)$("hsU").value=keep.hsU;
+ const keep={};["sg","sv","sd","ug","rg","pv","pd","qv","qd"].forEach(id=>keep[id]=$(id).value);
+ ["sg","ug","rg"].forEach(id=>fill(id,GROUPS,id==="sg"));
+ ["sv","pv","qv","uv"].forEach(id=>{if($(id))fill(id,Object.keys(DIVISIONS),id==="sv"||id==="uv")});
+ ["sv","pv","qv"].forEach(id=>{if(keep[id])$(id).value=keep[id]});
+ fillDistricts("sv","sd",true);fillDistricts("pv","pd",false);fillDistricts("qv","qd",false);if($("uv"))fillDistricts("uv","ud",true);
+ ["sg","sd","ug","rg","pd","qd"].forEach(id=>{if(keep[id])$(id).value=keep[id]});
  fillUpazilas();
 }
 $("sv").onchange=()=>{fillDistricts("sv","sd",true);fillUpazilas();renderDonors()};
@@ -2784,7 +2769,7 @@ function reqCard(r,withClose){
   const hrs=isNaN(base)?"":Math.max(0,Math.ceil((base+72*3600000-Date.now())/3600000));
   return `<div class="card hover homeReqCard"><p class="hrLine"><span class="dGroup">${esc(r.group)}</span> ${urgBadge}${hrs!==""?` <span class="badge amber">⏰ ${t("timeLeftH",{n:num(hrs)})}</span>`:""}</p>
   <p class="hrLine">🏥 ${esc(r.hospital||"")} · ${t("bagsNeeded",{n:num(r.bags||1)})}</p>
-  <p class="hrLine"><a class="btn sm" href="#/urgent">${t("urgentHelpBtn")}</a>${st==="open"&&r.contact?` <a class="btn green sm" href="tel:${esc(String(r.contact).replace(/[^\d+]/g,""))}">📞 ${t("callNow")}</a>`:""}</p></div>`}
+  <p class="hrLine">${st==="open"&&r.contact?` <a class="btn green sm" href="tel:${esc(String(r.contact).replace(/[^\d+]/g,""))}">📞 ${t("callNow")}</a>`:""}</p></div>`}
  return `<div class="card hover${st!=="open"?" reqDoneCard":""}">
   <h3><span class="badge red">${esc(r.group)}</span> ${t("bagsNeeded",{n:num(r.bags||1)})}</h3>
   <p>${urgBadge} ${st==="open"?`<span class="badge amber">🚨 ${t("ongoing")}</span>`:""}</p>
@@ -4287,19 +4272,6 @@ $("eventTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{eventFilter=
    women's/hidden numbers never shown). Blog recent posts = events.
    Partners read from settings.partners text (one per line:
    Name | Area | Phone) when admin fills it; otherwise coming soon. */
-function fillHomeUpazilas(){const el=$("hsU");if(!el)return;const keep=el.value,dist=$("hsD").value;
- const base=dist?(UPAZILAS[dist]||[]):Object.values(UPAZILAS).flat();
- const fromDonors=[...(typeof allDonors!=="undefined"?allDonors:[]),...(typeof allTeam!=="undefined"?allTeam:[])].filter(x=>!dist||x.district===dist).map(x=>x.upazila);
- const list=[...new Set([...base,...fromDonors].filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"bn"));
- el.innerHTML=`<option value="">${esc(t("allUpazilas"))}</option>`+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
- if(keep&&list.includes(keep))el.value=keep}
-$("hsV").onchange=()=>{fillDistricts("hsV","hsD",true);fillHomeUpazilas()};
-$("hsD").onchange=fillHomeUpazilas;
-$("homeSearchBtn").onclick=()=>{
- $("sg").value=$("hsG").value;$("sv").value=$("hsV").value;
- fillDistricts("sv","sd",true);$("sd").value=$("hsD").value;
- fillUpazilas();$("su").value=$("hsU").value;
- location.hash="#/donors";renderDonors();route()};
 function renderVolunteers(){const box=$("volList");if(!box)return;
  const team=teamDisplayList(typeof allTeam!=="undefined"?allTeam:[]);
  const donors=(typeof allDonors!=="undefined"?allDonors:[]).slice()
