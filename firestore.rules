@@ -25,6 +25,25 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/mods/$(request.auth.token.email)).data.get('role', 'mod') == 'admin');
     }
     function isStaff() { return isAdmin() || isMod(); }
+    // 22.8.6: if token has email (Google), claimed email must match it;
+    // anonymous OTP sessions have no token email (known limit).
+    function emailOk(claimed) {
+      return !('email' in request.auth.token)
+        || claimed == request.auth.token.email;
+    }
+    function imagesOk(imgs) {
+      return imgs is list && imgs.size() <= 10
+        && (imgs.size() < 1 || (imgs[0] is string && imgs[0].size() <= 260000))
+        && (imgs.size() < 2 || (imgs[1] is string && imgs[1].size() <= 260000))
+        && (imgs.size() < 3 || (imgs[2] is string && imgs[2].size() <= 260000))
+        && (imgs.size() < 4 || (imgs[3] is string && imgs[3].size() <= 260000))
+        && (imgs.size() < 5 || (imgs[4] is string && imgs[4].size() <= 260000))
+        && (imgs.size() < 6 || (imgs[5] is string && imgs[5].size() <= 260000))
+        && (imgs.size() < 7 || (imgs[6] is string && imgs[6].size() <= 260000))
+        && (imgs.size() < 8 || (imgs[7] is string && imgs[7].size() <= 260000))
+        && (imgs.size() < 9 || (imgs[8] is string && imgs[8].size() <= 260000))
+        && (imgs.size() < 10 || (imgs[9] is string && imgs[9].size() <= 260000));
+    }
     // ব্যান তালিকা: bans/phone_01... / bans/email_... / bans/ip_...
     function phoneBanned(phone) {
       return exists(/databases/$(database)/documents/bans/$('phone_' + phone));
@@ -37,7 +56,7 @@ service cloud.firestore {
     // রক্তদাতা: শুধু অনুমোদিত দাতা সবার জন্য; নিবন্ধন সবার জন্য (verified:false বাধ্যতামূলক)
     // প্রকাশ্য ডকুমেন্টে ফোন/ঠিকানা/NID ঢোকানো যাবে না — শুধু খোঁজার মতো তথ্য
     match /donors/{id} {
-      allow read: if resource.data.verified == true || isStaff()
+      allow read: if (request.auth != null && resource.data.verified == true) || isStaff()
                     || (signedIn() && resource.data.get('uid', '') == request.auth.uid);
       allow create: if request.resource.data.verified == false
                     && request.resource.data.keys().hasOnly(
@@ -72,6 +91,7 @@ service cloud.firestore {
       allow create: if signedIn()
                     && id == request.auth.uid
                     && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.donorId == request.auth.uid
                     && request.resource.data.email == request.auth.token.email
                     && request.resource.data.verified == false
                     && request.resource.data.status == 'pending'
@@ -163,7 +183,7 @@ service cloud.firestore {
     }
     // জরুরি আবেদন
     match /requests/{id} {
-      allow read: if resource.data.approved == true || isStaff();
+      allow read: if (request.auth != null && resource.data.approved == true) || isStaff();
       allow create: if !phoneBanned(request.resource.data.contact)
                     && !emailBanned(request.resource.data.get('requesterEmail', ''))
                     && request.resource.data.approved == false
@@ -272,7 +292,8 @@ service cloud.firestore {
     // অটো ভলান্টিয়ার আইডির সিরিয়াল কাউন্টার (counters/volunteer):
     // শুধু স্টাফ পড়তে/লিখতে পারবেন; next অবশ্যই 2001+ পূর্ণসংখ্যা।
     match /counters/{id} {
-      allow read, delete: if isStaff();
+      allow get: if isStaff() || (id == 'volunteer' && signedIn());
+      allow list, delete: if isStaff();
       // Auto-profile ID allocation: signed-in user may advance the
       // volunteer counter by exactly 1, only together with creating
       // their own donors/{uid} with that serial (same transaction).
@@ -324,7 +345,8 @@ service cloud.firestore {
       // সদস্যের অনুমোদিত পোস্টে লেখকের নাম + সদস্য ব্যাজ থাকে (v75);
       // status থাকলে শুধু approved পোস্টই সবার জন্য।
       allow read: if isStaff()
-                  || ((!('status' in resource.data)
+                  || (request.auth != null
+                      && (!('status' in resource.data)
                        || resource.data.status == 'approved')
                       && resource.data.get('publishAt', 0) <= request.time.toMillis());
       allow delete: if isStaff();
@@ -348,8 +370,7 @@ service cloud.firestore {
                     && request.resource.data.get('image', '') is string
                     && request.resource.data.get('image', '').size() <= 2000
                     && (!('images' in request.resource.data)
-                        || (request.resource.data.images is list
-                            && request.resource.data.images.size() <= 10))
+                        || imagesOk(request.resource.data.images))
                     && request.resource.data.get('desc', '') is string
                     && request.resource.data.get('desc', '').size() <= 5000
                     && request.resource.data.get('descEn', '') is string
@@ -381,27 +402,7 @@ service cloud.firestore {
     // শপ পেজ সাধারণ মানুষের কাছে লুকানো থাকে settings.showShop
     // চালু না করা পর্যন্ত (ক্লায়েন্ট-সাইড গার্ড); পণ্যের তথ্য গোপন নয়।
     match /shopItems/{id} {
-      allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
-      allow delete: if isStaff();
-      allow create, update: if isStaff()
-                    && request.resource.data.keys().hasOnly(
-                         ['name', 'nameEn', 'price', 'desc', 'descEn',
-                          'image', 'order', 'createdAt'])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() >= 1
-                    && request.resource.data.name.size() <= 120
-                    && request.resource.data.get('nameEn', '') is string
-                    && request.resource.data.get('nameEn', '').size() <= 120
-                    && request.resource.data.get('price', '') is string
-                    && request.resource.data.get('price', '').size() <= 40
-                    && request.resource.data.get('desc', '') is string
-                    && request.resource.data.get('desc', '').size() <= 500
-                    && request.resource.data.get('descEn', '') is string
-                    && request.resource.data.get('descEn', '').size() <= 500
-                    && request.resource.data.get('image', '') is string
-                    && request.resource.data.get('image', '').size() <= 2000
-                    && (!('order' in request.resource.data)
-                        || request.resource.data.order is int);
+      allow read, write: if false; /* 22.8.6: shop removed */
     }
     match /settings/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
@@ -555,11 +556,6 @@ service cloud.firestore {
                       // নতুন কোড: অন্তত ৬০ সেকেন্ড পর, attempts আবার ০
                       || (request.resource.data.attempts == 0
                           && request.resource.data.at >= resource.data.at + 60000)
-                      // সফল যাচাই: attempts পুড়িয়ে ৫ করা (তারপর delete)
-                      || (request.resource.data.hash == resource.data.hash
-                          && request.resource.data.exp == resource.data.exp
-                          && request.resource.data.at == resource.data.at
-                          && request.resource.data.attempts == 5)
                     );
       // delete শুধু মেয়াদ শেষ হলে বা attempts পুড়ে গেলে — যাতে কেউ
       // অন্যের OTP মুছে ৬০ সেকেন্ডের resend সীমা bypass করতে না পারে
@@ -590,7 +586,8 @@ service cloud.firestore {
     // (অতিথিসহ, সীমিত field), পড়া শুধু স্টাফ অথবা প্রোফাইলের মালিক
     // (targetEmail == নিজের verified/Google email)। মোছা শুধু স্টাফ।
     match /profileVisits/{id} {
-      allow create: if request.resource.data.keys().hasOnly(
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(
                          ['targetType', 'targetId', 'targetName', 'targetEmail',
                           'viewerEmail', 'viewerName', 'at'])
                     && request.resource.data.targetType in ['committee', 'volunteer']
@@ -602,6 +599,7 @@ service cloud.firestore {
                     && request.resource.data.targetEmail.size() <= 120
                     && request.resource.data.viewerEmail is string
                     && request.resource.data.viewerEmail.size() <= 120
+                    && emailOk(request.resource.data.viewerEmail)
                     && request.resource.data.viewerName is string
                     && request.resource.data.viewerName.size() <= 120
                     && request.resource.data.get('publishAt', 0) is int
@@ -632,6 +630,11 @@ service cloud.firestore {
                     && request.resource.data.feedback.size() <= 1000
                     && request.resource.data.byEmail is string
                     && request.resource.data.byEmail.size() <= 120
+                    && emailOk(request.resource.data.byEmail)
+                    && emailOk(request.resource.data.byEmail)
+                    && request.resource.data.byEmail != ''
+                    && !(request.resource.data.targetType == 'volunteer'
+                         && request.resource.data.targetId == request.auth.uid)
                     && request.resource.data.byName is string
                     && request.resource.data.byName.size() <= 120
                     && request.resource.data.at is int;
@@ -644,29 +647,7 @@ service cloud.firestore {
     // সেশনে email প্রমাণ করা যায় না, তাই সীমিত field-এ লেখা যায়
     // (ভুয়া IP বসানো সম্ভব — ব্যানের আগে যাচাই করে নিন)।
     match /loginIps/{email} {
-      allow read: if isStaff();
-      allow create, update: if request.resource.data.keys().hasOnly(
-                         ['email', 'ip', 'method', 'ua', 'name', 'phone',
-                          'volunteerId', 'at'])
-                    && request.resource.data.email == email
-                    && request.resource.data.ip is string
-                    && request.resource.data.ip.size() >= 3
-                    && request.resource.data.ip.size() <= 64
-                    && request.resource.data.method is string
-                    && request.resource.data.method.size() <= 20
-                    && request.resource.data.ua is string
-                    && request.resource.data.ua.size() <= 300
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() <= 120
-                    && request.resource.data.phone is string
-                    && request.resource.data.phone.size() <= 20
-                    && request.resource.data.volunteerId is string
-                    && request.resource.data.volunteerId.size() <= 30
-                    && request.resource.data.at is int
-                    && ((signedIn() && request.auth.token.email == email)
-                        || (request.auth != null
-                            && request.resource.data.method == 'email-otp'));
-      allow delete: if isStaff();
+      allow read, write: if false; /* 22.8.6: unused, IP in Sheet LoginIP */
     }
 
     // ব্লগ/ইভেন্ট পোস্টে লাইক (v72): পড়া সবার জন্য, লাইক শুধু লগইন
@@ -684,6 +665,7 @@ service cloud.firestore {
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.byEmail is string
                     && request.resource.data.byEmail.size() <= 120
+                    && emailOk(request.resource.data.byEmail)
                     && request.resource.data.byName is string
                     && request.resource.data.byName.size() <= 120
                     && request.resource.data.at is int;
@@ -706,6 +688,7 @@ service cloud.firestore {
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.byEmail is string
                     && request.resource.data.byEmail.size() <= 120
+                    && emailOk(request.resource.data.byEmail)
                     && request.resource.data.byName is string
                     && request.resource.data.byName.size() <= 120
                     && request.resource.data.text is string
@@ -748,6 +731,7 @@ service cloud.firestore {
                     && request.resource.data.get('targetEmail', '').size() <= 120
                     && request.resource.data.requesterEmail is string
                     && request.resource.data.requesterEmail.size() <= 120
+                    && emailOk(request.resource.data.requesterEmail)
                     && request.resource.data.requesterName is string
                     && request.resource.data.requesterName.size() >= 1
                     && request.resource.data.requesterName.size() <= 80
@@ -811,8 +795,7 @@ service cloud.firestore {
                     && request.resource.data.get('image', '') is string
                     && request.resource.data.get('image', '').size() <= 2000
                     && (!('images' in request.resource.data)
-                        || (request.resource.data.images is list
-                            && request.resource.data.images.size() <= 10))
+                        || imagesOk(request.resource.data.images))
                     && request.resource.data.desc is string
                     && request.resource.data.desc.size() >= 1
                     && request.resource.data.desc.size() <= 5000
@@ -820,6 +803,7 @@ service cloud.firestore {
                     && request.resource.data.authorName.size() <= 120
                     && request.resource.data.authorEmail is string
                     && request.resource.data.authorEmail.size() <= 120
+                    && emailOk(request.resource.data.authorEmail)
                     && request.resource.data.get('authorBadge', 'member')
                        == 'member'
                     && request.resource.data.at is int;
@@ -842,17 +826,21 @@ service cloud.firestore {
     match /phoneIndex/{phone} {
       allow get: if phone.matches('01[3-9][0-9]{8}');
       allow list, update, delete: if isStaff();
-      allow create: if phone.matches('01[3-9][0-9]{8}')
+      allow create: if request.auth != null
+                    && phone.matches('01[3-9][0-9]{8}')
                     && request.resource.data.keys().hasOnly(
                          ['donorId', 'createdAt'])
                     && request.resource.data.donorId is string
                     && request.resource.data.donorId.size() >= 1
-                    && request.resource.data.donorId.size() <= 60;
+                    && request.resource.data.donorId.size() <= 60
+                    && (existsAfter(/databases/$(database)/documents/donors/$(request.resource.data.donorId))
+                        || existsAfter(/databases/$(database)/documents/donorPrivate/$(request.resource.data.donorId)));
     }
     // রিপোর্ট (ভুয়া অনুরোধ / টাকা দাবি / ভুল নম্বর / অসদাচরণ):
     // তৈরি সবার জন্য শর্তসাপেক্ষে, পড়া/সমাধান/মোছা শুধু স্টাফ।
     match /reports/{id} {
-      allow create: if request.resource.data.keys().hasOnly(
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(
                          ['targetType', 'targetId', 'targetLabel', 'reason',
                           'note', 'evidence', 'reporterEmail', 'resolved', 'createdAt'])
                     && request.resource.data.resolved == false
@@ -870,7 +858,7 @@ service cloud.firestore {
                     && request.resource.data.note.size() >= 10
                     && request.resource.data.note.size() <= 1000
                     && request.resource.data.get('evidence', '') is string
-                    && request.resource.data.get('evidence', '').size() <= 900000
+                    && request.resource.data.get('evidence', '').size() <= 250000
                     && request.resource.data.get('reporterEmail', '') is string
                     && request.resource.data.get('reporterEmail', '').size() <= 120;
       allow read, update, delete: if isStaff();
