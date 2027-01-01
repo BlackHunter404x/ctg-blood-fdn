@@ -1279,6 +1279,13 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 .helpMiniBtn:hover{opacity:1}
 .gateCard .helpMiniBtn{color:#777}
 #gateMsg:empty,#gateMsg[hidden]{display:none}
+/* Version 22.8.16: neutral splash while auth resolves - no login/register flash on refresh */
+#gateCheckingPane{display:none}
+body.authChecking #gateCheckingPane{display:block;padding:34px 10px 26px}
+body.authChecking #gateLoginPane,body.authChecking #gateRegisterPane{display:none!important}
+.gateSpinner{width:46px;height:46px;margin:0 auto 16px;border-radius:50%;border:5px solid rgba(216,31,54,.18);border-top-color:#d81f36;animation:gateSpin .8s linear infinite}
+@keyframes gateSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gateSpinner{animation-duration:2.4s}}
 .helpMiniPanel{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);min-width:198px;background:var(--card,#fff);color:var(--text,#1b1b1b);border:1px solid var(--line,#e3e3e3);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.22);padding:6px;z-index:60;text-align:left}
 .helpMiniPanel[hidden]{display:none}
 .helpMiniOpt{display:block;width:100%;box-sizing:border-box;background:none;border:0;color:inherit;text-decoration:none;text-align:left;padding:8px 10px;border-radius:9px;font-size:.92rem;font-weight:600;cursor:pointer}
@@ -1841,6 +1848,7 @@ body.authChecking header,body.authGate header,body.authRegister header,body.auth
 <img class="gateLogo" src="logo.jpg" alt="CBF logo" width="92" height="92">
 <h1 id="gateTitle" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 <p class="gateSlogan" data-i18n="slogan">রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ</p>
+<div id="gateCheckingPane" role="status" aria-live="polite"><div class="gateSpinner" aria-hidden="true"></div><p class="msg" data-i18n="gateChecking">লগইন যাচাই হচ্ছে…</p></div>
 <div id="gateLoginPane">
 <p class="msg" id="gateMsg" role="status"></p>
 <div class="gateSection">
@@ -5001,6 +5009,15 @@ async function resolveStaffRole(u){
    later flips verified:true keeping the same ID. Email OTP is for
    existing members only; new profiles need Google (OTP email in
    localStorage is forgeable, so it must not create identities). */
+/* Version 22.8.16: refresh flash fix. Root cause: body starts
+   authChecking and #authGate was shown, but #gateLoginPane stayed
+   visible (only hidden in register state), so logged-in users saw
+   the full login/register form 1-2s until Firebase auth + profile
+   gate resolved to "in". Now checking shows ONLY neutral splash
+   (logo/org/slogan + spinner + checking text, CSS-only so it holds
+   before JS runs); login pane only in gate state, register pane
+   only in register state. 12s watchdog fallback to gate unchanged,
+   logged-out flow unchanged. */
 /* Version 22.8.14: gate status text must clear when checking ends.
    22.8.13 bug: applyAuthGate() set #gateMsg="Checking login…" while
    checking but never cleared it on gate/register/in, so the text
@@ -5020,7 +5037,7 @@ function applyAuthGate(){
  document.body.classList.toggle("authGate",authGateState==="gate");
  document.body.classList.toggle("authRegister",authGateState==="register");
  const lp=$("gateLoginPane"),rp=$("gateRegisterPane");
- if(lp)lp.hidden=authGateState==="register";
+ if(lp)lp.hidden=authGateState!=="gate";
  if(rp)rp.hidden=authGateState!=="register";
  const gm=$("gateMsg");
  if(gm){
