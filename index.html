@@ -1180,6 +1180,10 @@ html[data-theme="white"] footer .footSimple a,html[data-theme="sunset"] footer .
  .profileCard .avatar{width:132px;height:165px}
 }
 @media(prefers-reduced-motion:reduce){.hero{animation:none}}
+/* v116: full banner visible incl. bottom yellow warning line — no cover crop */
+.homeHero{background:linear-gradient(128deg,#12061c,#3d0714)}
+.homeHero .heroBanner{width:100%;height:auto;aspect-ratio:1600/533;max-height:320px;object-fit:contain;object-position:center bottom;background:linear-gradient(128deg,#12061c,#3d0714)}
+@media(max-width:640px){.homeHero .heroBanner{aspect-ratio:1600/533;max-height:none;object-fit:contain}}
 </style>
 </head>
 <body class="maintenance">
