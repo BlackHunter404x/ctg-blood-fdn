@@ -37,7 +37,8 @@ service cloud.firestore {
     // রক্তদাতা: শুধু অনুমোদিত দাতা সবার জন্য; নিবন্ধন সবার জন্য (verified:false বাধ্যতামূলক)
     // প্রকাশ্য ডকুমেন্টে ফোন/ঠিকানা/NID ঢোকানো যাবে না — শুধু খোঁজার মতো তথ্য
     match /donors/{id} {
-      allow read: if resource.data.verified == true || isStaff();
+      allow read: if resource.data.verified == true || isStaff()
+                    || (signedIn() && resource.data.get('uid', '') == request.auth.uid);
       allow create: if request.resource.data.verified == false
                     && request.resource.data.keys().hasOnly(
                          ['name', 'group', 'gender', 'hide', 'division', 'district',
@@ -63,6 +64,34 @@ service cloud.firestore {
                     && request.resource.data.get('platelet', false) is bool
                     && request.resource.data.get('lastPlatelet', '') is string
                     && request.resource.data.get('lastPlatelet', '').size() <= 10;
+      // Version 22.8.2 auto profile: Google login -> donors/{uid},
+      // verified:false/status:pending, unique ID allocated in the same
+      // transaction as counters/volunteer (+1) and phoneIndex.
+      allow create: if signedIn()
+                    && id == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.verified == false
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.keys().hasOnly(
+                         ['name', 'group', 'gender', 'hide', 'division', 'district',
+                          'upazila', 'area', 'last', 'platelet', 'lastPlatelet',
+                          'verified', 'status', 'email', 'uid', 'photo',
+                          'volunteerId', 'volunteerSerial', 'volunteerIdAt', 'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1
+                    && request.resource.data.name.size() <= 80
+                    && request.resource.data.group in
+                         ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+                    && request.resource.data.gender in ['m', 'f']
+                    && request.resource.data.hide is bool
+                    && request.resource.data.get('photo', '') is string
+                    && request.resource.data.get('photo', '').size() <= 500
+                    && request.resource.data.volunteerSerial is int
+                    && request.resource.data.volunteerSerial >= 2001
+                    && request.resource.data.volunteerId.matches('CBF-[0-9]{4,}')
+                    && getAfter(/databases/$(database)/documents/counters/volunteer).data.next
+                         == request.resource.data.volunteerSerial + 1;
       allow update, delete: if isStaff();
     }
     // দাতার ব্যক্তিগত তথ্য (ফোন, বর্তমান ও স্থায়ী ঠিকানা, NID/জন্মনিবন্ধন, জন্মতারিখ,
@@ -80,7 +109,7 @@ service cloud.firestore {
                        'permanentDivision', 'permanentDistrict', 'permanentUpazila',
                        'permanentArea', 'permanentLine',
                        'dob', 'occupation', 'emergencyName', 'emergencyPhone',
-                       'plateletWeight', 'plateletVein'])
+                       'plateletWeight', 'plateletVein', 'uid', 'email', 'consent'])
                     && request.resource.data.phone is string
                     && request.resource.data.phone.matches('01[3-9][0-9]{8}')
                     && okStr('address', 500) && okStr('nid', 30)
@@ -93,7 +122,9 @@ service cloud.firestore {
                     && okStr('dob', 10) && okStr('occupation', 80)
                     && okStr('emergencyName', 80) && okStr('emergencyPhone', 14)
                     && okStr('plateletWeight', 10)
-                    && request.resource.data.get('plateletVein', false) is bool;
+                    && request.resource.data.get('plateletVein', false) is bool
+                    && okStr('uid', 128) && okStr('email', 120)
+                    && request.resource.data.get('consent', false) is bool;
       allow read, update, delete: if isStaff();
     }
     // আবেদনের গোপন কোড: তৈরি সবার জন্য, পড়া শুধু স্টাফ
@@ -217,6 +248,21 @@ service cloud.firestore {
     // শুধু স্টাফ পড়তে/লিখতে পারবেন; next অবশ্যই 2001+ পূর্ণসংখ্যা।
     match /counters/{id} {
       allow read, delete: if isStaff();
+      // Auto-profile ID allocation: signed-in user may advance the
+      // volunteer counter by exactly 1, only together with creating
+      // their own donors/{uid} with that serial (same transaction).
+      allow create: if id == 'volunteer' && signedIn()
+                    && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
+                    && request.resource.data.next is int
+                    && request.resource.data.next >= 2002
+                    && getAfter(/databases/$(database)/documents/donors/$(request.auth.uid)).data.volunteerSerial
+                         == request.resource.data.next - 1;
+      allow update: if id == 'volunteer' && signedIn()
+                    && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
+                    && request.resource.data.next is int
+                    && request.resource.data.next == resource.data.next + 1
+                    && getAfter(/databases/$(database)/documents/donors/$(request.auth.uid)).data.volunteerSerial
+                         == resource.data.next;
       allow create, update: if isStaff()
                     && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
                     && request.resource.data.next is int

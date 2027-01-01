@@ -1250,9 +1250,25 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 .devPhoto{width:min(230px,72vw);height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center top;border-radius:22px;border:5px solid #fff;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.30);margin:-78px auto 0;display:block;position:relative}
 .devCard h3{margin:16px 12px 4px;font-size:1.65rem}
 .devCard .devStack{padding:0 24px}
+/* Version 22.8.2 login gate: no site content before login+profile */
+#authGate{display:none}
+body.authChecking #authGate,body.authGate #authGate,body.authRegister #authGate{display:flex;position:fixed;inset:0;z-index:350;overflow:auto;align-items:flex-start;justify-content:center;padding:28px 16px 48px;background:linear-gradient(165deg,#160a24,#5c0716 58%,#8c0a20)}
+body.authChecking header,body.authGate header,body.authRegister header,body.authChecking footer,body.authGate footer,body.authRegister footer,body.authChecking .page,body.authGate .page,body.authRegister .page,body.authChecking .fab,body.authGate .fab,body.authRegister .fab,body.authChecking .mobileNav,body.authGate .mobileNav,body.authRegister .mobileNav,body.authChecking .noticeBanner,body.authGate .noticeBanner,body.authRegister .noticeBanner{display:none!important}
+#loginModal{z-index:400!important}
+.gateCard{width:min(680px,100%);background:var(--card,#fff);color:var(--text,#1b1b1b);border-radius:28px;padding:30px 26px;box-shadow:0 30px 70px rgba(0,0,0,.4);text-align:center;margin:auto 0}
+.gateCard .gateLogo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #f5b301;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.gateCard h1{margin:14px 0 4px;font-size:clamp(1.5rem,5vw,2.2rem)}
+.gateCard .gateSlogan{font-weight:800;color:#d81f36;margin:4px 0}
+.gateCard .gateBtns{display:grid;gap:12px;margin:22px auto 6px;max-width:420px}
+.gateCard .gateBtns .btn{justify-content:center;padding:14px 18px;font-size:1.02rem}
+.gateLang{position:absolute;top:16px;right:16px}
+.gateForm{text-align:left;margin-top:18px}
+.gateForm .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.gatePending{display:inline-block;background:#fff3cd;color:#7a5200;border:1px solid #f0c94a;border-radius:999px;padding:4px 12px;font-weight:800}
+@media(max-width:560px){.gateCard{padding:24px 16px}}
 </style>
 </head>
-<body class="maintenance">
+<body class="maintenance authChecking">
 <header><div class="bar">
 <a class="brand" href="#/home">
 <span class="logo"><img src="logo.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF) লোগো / Chattogram Blood Foundation logo" width="46" height="46" decoding="async"></span>
@@ -1792,6 +1808,52 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 <p class="row"><button type="button" class="btn sm" id="drSubmit" data-i18n="drSend">অনুরোধ পাঠান</button>
 <button type="button" class="btn ghost sm" id="drCancel" data-i18n="cancel">বাতিল</button></p>
 </div></div>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+<button class="pillBtn gateLang" id="gateLangBtn" type="button">EN</button>
+<div class="gateCard">
+<img class="gateLogo" src="logo.jpg" alt="CBF logo" width="92" height="92">
+<h1 id="gateTitle" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
+<p class="gateSlogan" data-i18n="slogan">রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ</p>
+<div id="gateLoginPane">
+<p class="sub" data-i18n="gateSub">ওয়েবসাইটে ঢুকতে প্রথমে লগইন করুন। লগইনের পর আপনার প্রোফাইল ও অনন্য আইডি তৈরি হবে।</p>
+<p class="msg" id="gateMsg" role="status"></p>
+<div class="gateBtns">
+<button class="btn white" id="gateGoogleBtn" type="button">🔐 <span data-i18n="googleLogin">Google দিয়ে অ্যাকাউন্ট খুলুন / লগইন</span></button>
+<button class="btn ghost" id="gateEmailBtn" type="button">✉️ <span data-i18n="gateEmailOtp">ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)</span></button>
+</div>
+<p class="muted small" data-i18n="warning">রক্তের জন্য কাউকে টাকা দেবেন না। রক্ত কেনাবেচা অপরাধ।</p>
+</div>
+<div id="gateRegisterPane" hidden>
+<h2 data-i18n="gateRegH">আপনার প্রোফাইল তৈরি করুন</h2>
+<p class="sub" data-i18n="gateRegSub">তথ্যগুলো দিন ও সম্মতি দিন — প্রোফাইল ও অনন্য ভলান্টিয়ার আইডি অটো তৈরি হয়ে যাবে।</p>
+<div class="gateForm">
+<div class="row">
+<div class="field"><label for="gName"><span data-i18n="fName">পূর্ণ নাম</span> *</label><input id="gName" maxlength="80"></div>
+<div class="field"><label for="gPhone"><span data-i18n="fPhone">ফোন নম্বর</span> *</label><input id="gPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+<div class="field"><label for="gGroup"><span data-i18n="fGroup">রক্তের গ্রুপ</span> *</label><select id="gGroup"></select></div>
+<div class="field"><label for="gGender"><span data-i18n="fGender">লিঙ্গ</span> *</label><select id="gGender"><option value="m" data-i18n="male">পুরুষ</option><option value="f" data-i18n="female">নারী</option></select></div>
+</div>
+<div class="row">
+<div class="field"><label for="gDivision"><span data-i18n="fDivision">বিভাগ</span> *</label><select id="gDivision"></select></div>
+<div class="field"><label for="gDistrict"><span data-i18n="fDistrict">জেলা</span> *</label><select id="gDistrict"></select></div>
+<div class="field"><label for="gUpazila"><span data-i18n="fUpazila">উপজেলা / থানা</span> *</label><input id="gUpazila" maxlength="80"></div>
+<div class="field"><label for="gArea" data-i18n="fVillageOpt">এলাকা (ঐচ্ছিক)</label><input id="gArea" maxlength="120"></div>
+</div>
+<div class="row">
+<div class="field"><label for="gLast" data-i18n="fLast">শেষ রক্তদানের তারিখ</label><input id="gLast" type="date"></div>
+</div>
+<label class="check"><input type="checkbox" id="gHide"> <span data-i18n="hidePhone">আমার ফোন নম্বর গোপন রাখুন</span></label>
+<label class="check"><input type="checkbox" id="gConsent"> <span><span data-i18n="consent">আমি রক্তদাতা হিসেবে তালিকায় নাম দিতে সম্মত</span> *</span></label>
+<label class="check"><input type="checkbox" id="gTerms"> <span><span data-i18n="consentTerms">আমি গোপনীয়তা নীতি ও শর্তাবলির সাথে একমত</span> *</span></label>
+<p class="msg" id="gMsg" role="status"></p>
+<div class="gateBtns">
+<button class="btn" id="gSubmit" type="button">🩸 <span data-i18n="gateCreate">প্রোফাইল ও আইডি তৈরি করুন</span></button>
+<button class="btn ghost" id="gLogout" type="button" data-i18n="logout">লগআউট</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div id="loginModal" hidden>
 <div class="loginCard" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
 <button class="loginClose" id="loginClose" type="button" aria-label="Close">✕</button>
@@ -2083,7 +2145,7 @@ const DEFAULT_FB_PAGE="https://www.facebook.com/share/1JHr4XCpnv/";
 const DEFAULT_FB_GROUP="https://www.facebook.com/groups/633423752150098/";
 const DEFAULT_CONTACT_PHONE="01576712871"; /* যোগাযোগের ডিফল্ট নম্বর (সভাপতি); অ্যাডমিন Settings-এ hotline/WhatsApp দিলে সেটাই দেখাবে */
 function fbUrl(v,fallback){try{const u=new URL(String(v||"").trim());return (u.protocol==="https:"&&/(^|\.)facebook\.com$/i.test(u.hostname))?u.href:fallback}catch(e){return fallback}}
-let S={},role=null,currentUser=null,allDonors=[],allEvents=[],allRequests=[],eventFilter="all",statsCache={};
+let S={},role=null,currentUser=null,authGateState="checking",ownProfile=null,profileCheckSeq=0,allDonors=[],allEvents=[],allRequests=[],eventFilter="all",statsCache={};
 
 /* ================= i18n ================= */
 const T={
@@ -2364,6 +2426,8 @@ Object.assign(T.bn,{homeMonthlyT:"মাসিক হিসাব",homeReqTotal:
 Object.assign(T.en,{homeMonthlyT:"Monthly Summary",homeReqTotal:"Total blood requests",homeReqManaged:"Successfully managed",homeMonthlyNote:"Figures come from the monthly report",svcFindT:"Find Donors & Members",svcFindD:"Find ready donors by group and area.",svcReqT:"Send a Blood Request",svcReqD:"Post an urgent or scheduled request for a patient.",svcJoinT:"Become a Donor / Member",svcJoinD:"Join as a volunteer; your data is also saved to Google Sheet.",svcFindBtn:"Search",svcReqBtn:"Request",svcJoinBtn:"Apply",urgentSeeAll:"See all →",urgentHelpBtn:"View details & help",timeLeftH:"{n} hours left",profEditShort:"Edit Profile",profShareShort:"Share Profile",photoCardShort:"Make Photocard",footFbPage:"Facebook Page",footFbGroup:"Facebook Group"});
 Object.assign(T.bn,{pcLayout:"কার্ডের ধরন বেছে নিন",pcLayoutId:"🪪 আইডি স্টাইল",pcLayoutPremium:"✨ প্রিমিয়াম শেয়ার",bcPromoNote:"প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।",bcPromoCard:"প্রচার কার্ড · অফিসিয়াল সদস্য কার্ড নয়",phoneIdxBackfill:"পুরনো সদস্যদের phoneIndex তৈরি করুন",phoneIdxDone:"{n} জনের phoneIndex তৈরি হয়েছে।",phoneIdxNone:"সব সদস্যের phoneIndex আগেই আছে।",repOther:"অন্যান্য / হিসাব বাকি"});
 Object.assign(T.en,{pcLayout:"Choose card style",pcLayoutId:"🪪 ID Style",pcLayoutPremium:"✨ Premium Share",bcPromoNote:"Promotional card — this is NOT an official verified member card. The official card is available from your profile only after verification and approval.",bcPromoCard:"Promotional card · Not an official member card",phoneIdxBackfill:"Create phoneIndex for existing members",phoneIdxDone:"phoneIndex created for {n} member(s).",phoneIdxNone:"All members already have a phoneIndex.",repOther:"Other / unaccounted"});
+Object.assign(T.bn,{gateSub:"ওয়েবসাইটে ঢুকতে প্রথমে লগইন করুন। লগইনের পর আপনার প্রোফাইল ও অনন্য আইডি তৈরি হবে।",gateEmailOtp:"ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)",gateRegH:"আপনার প্রোফাইল তৈরি করুন",gateRegSub:"তথ্যগুলো দিন ও সম্মতি দিন — প্রোফাইল ও অনন্য ভলান্টিয়ার আইডি অটো তৈরি হয়ে যাবে।",gateCreate:"প্রোফাইল ও আইডি তৈরি করুন",gateChecking:"লগইন যাচাই হচ্ছে…",gateNeedGoogle:"নতুন প্রোফাইল ও আইডি তৈরি করতে Google দিয়ে লগইন করুন।",gateCreated:"✅ প্রোফাইল তৈরি হয়েছে। আপনার আইডি: {id}",gatePending:"যাচাই বাকি — স্টাফ অনুমোদনের পর তালিকায় দেখা যাবে",gateNeedAll:"নাম, ফোন, রক্তের গ্রুপ, লিঙ্গ ও বিভাগ/জেলা/উপজেলা দিন।",gateFail:"প্রোফাইল তৈরি করা যায়নি। আবার চেষ্টা করুন।"});
+Object.assign(T.en,{gateSub:"Please log in first to enter the website. After login your profile and unique ID will be created.",gateEmailOtp:"Log in with Email OTP (existing members)",gateRegH:"Create your profile",gateRegSub:"Fill in your details and give consent — your profile and unique volunteer ID will be created automatically.",gateCreate:"Create profile & ID",gateChecking:"Checking login…",gateNeedGoogle:"Please log in with Google to create a new profile and ID.",gateCreated:"✅ Profile created. Your ID: {id}",gatePending:"Pending verification — you will appear in the list after staff approval",gateNeedAll:"Please give name, phone, blood group, gender and division/district/upazila.",gateFail:"Could not create profile. Please try again."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -2381,6 +2445,7 @@ const pageVisible=k=>pagePublic(k)||isStaffRole(); /* staff always preview, even
 function applyPageVisibility(){document.querySelectorAll("[data-vis]").forEach(el=>{el.style.display=pageVisible(el.dataset.vis)?"":"none"})}
 let currentRoute="home",adminCurrentTab="donors",currentProfileId="";
 function route(){
+ if(authGateState!=="in"){applyAuthGate();return}
  const parts=(location.hash||"").replace(/^#\/?/,"").split("?")[0].split("/");
  let r=parts[0];
  try{currentProfileId=r==="profile"?decodeURIComponent(parts.slice(1).join("/")||""):r==="volunteer"?"vol:"+decodeURIComponent(parts.slice(1).join("/")||""):"";window._verifyId=r==="verify"?decodeURIComponent(parts.slice(1).join("/")||""):""}catch(e){currentProfileId="";window._verifyId=""}
@@ -2468,10 +2533,10 @@ function fillUpazilas(){const el=$("su");if(!el)return;const keep=el.value,dist=
  if(keep&&list.includes(keep))el.value=keep}
 function buildDropdowns(){
  const keep={};["sg","sv","sd","ug","rg","pv","pd","qv","qd"].forEach(id=>keep[id]=$(id).value);
- ["sg","ug","rg"].forEach(id=>fill(id,GROUPS,id==="sg"));
- ["sv","pv","qv","uv"].forEach(id=>{if($(id))fill(id,Object.keys(DIVISIONS),id==="sv"||id==="uv")});
+ ["sg","ug","rg","gGroup"].forEach(id=>{if($(id))fill(id,GROUPS,id==="sg")});
+ ["sv","pv","qv","uv","gDivision"].forEach(id=>{if($(id))fill(id,Object.keys(DIVISIONS),id==="sv"||id==="uv")});
  ["sv","pv","qv"].forEach(id=>{if(keep[id])$(id).value=keep[id]});
- fillDistricts("sv","sd",true);fillDistricts("pv","pd",false);fillDistricts("qv","qd",false);if($("uv"))fillDistricts("uv","ud",true);
+ fillDistricts("sv","sd",true);fillDistricts("pv","pd",false);fillDistricts("qv","qd",false);if($("uv"))fillDistricts("uv","ud",true);if($("gDivision"))fillDistricts("gDivision","gDistrict",false);
  ["sg","sd","ug","rg","pd","qd"].forEach(id=>{if(keep[id])$(id).value=keep[id]});
  fillUpazilas();
 }
@@ -2481,6 +2546,7 @@ if($("ud"))$("ud").onchange=()=>{if($("ud").value&&!$("uv").value)$("uv").value=
 ["hrfV","urfV"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",()=>{const ds=$(id.slice(0,3)+"D");if(ds)ds.value="";renderRequests()})});
 $("sd").onchange=()=>{fillUpazilas();renderDonors()};
 $("pv").onchange=()=>fillDistricts("pv","pd",false);
+if($("gDivision"))$("gDivision").onchange=()=>fillDistricts("gDivision","gDistrict",false);
 $("qv").onchange=()=>fillDistricts("qv","qd",false);
 $("sameAddr").onchange=()=>{if(!$("sameAddr").checked)return;
  $("qv").value=$("pv").value;fillDistricts("qv","qd",false);$("qd").value=$("pd").value;
@@ -2491,7 +2557,7 @@ function applyLang(){
  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
  document.querySelectorAll("[data-i18n-title]").forEach(el=>el.title=t(el.dataset.i18nTitle));
  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
- $("langBtn").textContent=lang==="bn"?"EN":"বাংলা";$("yearNow").textContent=num(new Date().getFullYear());
+ $("langBtn").textContent=lang==="bn"?"EN":"বাংলা";const glb=$("gateLangBtn");if(glb)glb.textContent=lang==="bn"?"EN":"বাংলা";$("yearNow").textContent=num(new Date().getFullYear());
  buildDropdowns();renderThemePanel();renderSettings();renderStats(false);renderDonors();renderRequests();renderTeam();renderProfile();if(currentRoute==="me")renderMyProfile();renderEvents();renderBloodBanks();renderVolunteers();renderBloodCard();renderPartners();renderBlog();renderMemberPostForms();if(currentRoute==="privacy")renderLegal();if(currentRoute==="verify")renderVerify();if(currentRoute==="about")renderLeaders();if(currentRoute==="myrequests")renderMyRequests();setSideNav($("mobileNav").classList.contains("open"));
  if(role){initPresence();startCounterListeners();renderVisitorStats();buildAdminTabs()}
  try{renderAuthUI(currentUser)}catch(e){}
@@ -3613,7 +3679,7 @@ function renderMyProfile(){
   const b=$("meLoginBtn");if(b)b.onclick=openLogin;return}
  const em=myEmail();
  const m=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
- const d=m?null:allDonors.find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
+ const d=m?null:(allDonors.find(x=>em&&String(x.email||"").trim().toLowerCase()===em)||(ownProfile&&String(ownProfile.email||"").toLowerCase()===em?ownProfile:null));
  const gName=currentUser.displayName||(em?em.split("@")[0]:"");
  const gPhoto=currentUser.photoURL&&/^https:\/\//.test(currentUser.photoURL)?currentUser.photoURL:"";
  const name=m?loc(m,"name"):d?d.name:gName;
@@ -3641,7 +3707,7 @@ function renderMyProfile(){
   ${photo?`<img class="avatar" src="${esc(safeImg(photo))}" alt="${esc(name)}" referrerpolicy="no-referrer">`:`<div class="avatar" style="display:grid;place-items:center;font-size:3.4rem">🩸</div>`}
   <h2>${esc(name)}${m&&m.badge!=="none"?vBadge(m.badge==="member"?"member":m.badge==="blue"?"blue":"committee",20):d&&d.badge!=="none"?vBadge((d.badge==="committee"||d.badge==="gold")?"committee":d.badge==="blue"?"blue":"member",20):""}</h2>
   <p><span class="badge red">${esc(roleTxt)}</span>${d&&d.volunteerId?` <span class="badge">🪪 ${esc(num(d.volunteerId))}</span>`:""}</p>
-  <p class="profChips">${bloodBadgeHtml(bloodGrp)}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
+  <p class="profChips">${bloodBadgeHtml(bloodGrp)}${d&&d.verified===false?`<span class="gatePending">⏳ ${t("gatePending")}</span>`:""}${readyTxt?`<span class="badge green">${esc(readyTxt)}</span>`:""}</p>
   ${(m||d)?`<div class="bbActions" style="justify-content:center"><button type="button" class="btn sm" id="meEditBtn">✏️ ${t("profEditShort")}</button><button type="button" class="btn ghost sm" id="meShareBtn">🔗 ${t("profShareShort")}</button><a class="btn ghost sm" href="#/bloodcard">🎴 ${t("photoCardShort")}</a></div>`:""}
   ${!m&&!d?`<p class="muted">${t("myNotLinked")}</p>`:""}
  </div>
@@ -4538,8 +4604,8 @@ const loginErrText=e=>t("loginFail")+errCode(e);
 if(sessionStorage.getItem("cbfRedirectLogin")){sessionStorage.removeItem("cbfRedirectLogin")}
 getRedirectResult(auth).then(r=>{if(r&&r.user){closeLogin();toast(t("loginOk"));if(isStaffRole()){location.hash="#/admin";route()}else justLoggedIn=true}})
  .catch(e=>{justLoggedIn=false;console.error("Google redirect login failed",e);loginMsg(loginErrText(e));toast(loginErrText(e),true)});
-$("googleLoginBtn").onclick=async()=>{
- justLoggedIn=true;$("googleLoginBtn").disabled=true;
+async function doGoogleLogin(){
+ justLoggedIn=true;const gb=$("googleLoginBtn"),gg=$("gateGoogleBtn");if(gb)gb.disabled=true;if(gg)gg.disabled=true;
  try{await signInWithPopup(auth,new GoogleAuthProvider());closeLogin()}
  catch(e){
   console.error("Google popup login failed",e);
@@ -4549,8 +4615,9 @@ $("googleLoginBtn").onclick=async()=>{
   }
   justLoggedIn=false;loginMsg(loginErrText(e));toast(loginErrText(e),true);
  }
- $("googleLoginBtn").disabled=false;
-};
+ if(gb)gb.disabled=false;if(gg)gg.disabled=false;
+}
+$("googleLoginBtn").onclick=doGoogleLogin;
 /* ===== Free email OTP (custom, no Firebase billing) =====
    Flow: code generated in browser -> only SHA-256 hash stored in Firestore
    emailOtps/{sha256(email)} -> plaintext code POSTed to Apps Script webhook
@@ -4719,7 +4786,7 @@ $("loginPhone").addEventListener("keydown",e=>{if(e.key==="Enter")sendPhoneOtp()
 $("phoneOtpCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyPhoneOtp()});
 $("phoneOtpCode").addEventListener("input",e=>{e.target.value=enDigits(e.target.value).replace(/\D/g,"").slice(0,6)});
 
-const doLogout=async()=>{$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();adminCurrentTab="donors";otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
+const doLogout=async()=>{authGateState="checking";ownProfile=null;applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();adminCurrentTab="donors";otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
 $("logoutBtn").onclick=doLogout;$("headLogoutBtn").onclick=doLogout;$("mobileLogoutBtn").onclick=doLogout;
 let authSeq=0;
 async function resolveStaffRole(u){
@@ -4738,15 +4805,116 @@ async function resolveStaffRole(u){
  }
  return null;
 }
+
+/* ===== Version 22.8.2 login gate + auto profile + unique ID =====
+   No login = no entry. Google login -> existing staff/committee/
+   member profile enters; otherwise mandatory registration creates
+   donors/{uid} (verified:false, status:pending) + donorPrivate +
+   phoneIndex + counters/volunteer transaction, so the volunteer
+   ID (CBF-2001+) is unique and never duplicates. Staff approval
+   later flips verified:true keeping the same ID. Email OTP is for
+   existing members only; new profiles need Google (OTP email in
+   localStorage is forgeable, so it must not create identities). */
+function applyAuthGate(){
+ document.body.classList.toggle("authChecking",authGateState==="checking");
+ document.body.classList.toggle("authGate",authGateState==="gate");
+ document.body.classList.toggle("authRegister",authGateState==="register");
+ const lp=$("gateLoginPane"),rp=$("gateRegisterPane");
+ if(lp)lp.hidden=authGateState==="register";
+ if(rp)rp.hidden=authGateState!=="register";
+ if(authGateState==="checking"){const gm=$("gateMsg");if(gm)gm.textContent=t("gateChecking")}
+}
+function setAuthGate(state){authGateState=state;applyAuthGate();if(state==="in")route()}
+async function findOwnProfile(u){
+ const em=String((u&&u.email)||storedMemberEmail()||"").trim().toLowerCase();
+ if(isStaffRole())return{kind:"staff"};
+ const cm=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
+ if(cm)return{kind:"committee",profile:cm};
+ if(em){try{const sn=await getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)));
+   if(!sn.empty)return{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){}}
+ if(u&&!u.isAnonymous&&u.uid){try{const sn=await getDoc(doc(db,"donors",u.uid));
+   if(sn.exists())return{kind:"donor",profile:{id:sn.id,...sn.data()}}}catch(e){}}
+ if(em){try{const sn=await getDocs(query(collection(db,"donors"),where("email","==",em),where("verified","==",true),limit(1)));
+   if(!sn.empty)return{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){}
+  const vd=allDonors.find(x=>String(x.email||"").trim().toLowerCase()===em);
+  if(vd)return{kind:"donor",profile:vd}}
+ return null;
+}
+async function checkProfileGate(u){
+ const seq=++profileCheckSeq;
+ if(!u){ownProfile=null;setAuthGate("gate");return}
+ setAuthGate("checking");
+ const found=await findOwnProfile(u).catch(()=>null);
+ if(seq!==profileCheckSeq)return;
+ if(found){ownProfile=found.profile||null;setAuthGate("in");return}
+ const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
+ if(!google||!u.email){ownProfile=null;setAuthGate("gate");
+  const gm=$("gateMsg");if(gm)gm.textContent=t("gateNeedGoogle");toast(t("gateNeedGoogle"),true);return}
+ ownProfile=null;
+ const gn=$("gName");if(gn&&!gn.value)gn.value=u.displayName||"";
+ setAuthGate("register");
+}
+$("gateGoogleBtn").onclick=()=>doGoogleLogin();
+$("gateEmailBtn").onclick=()=>{openLogin();loginTab(true)};
+$("gateLangBtn").onclick=()=>{lang=lang==="bn"?"en":"bn";localStorage.setItem("cbf-lang",lang);applyLang();applyAuthGate()};
+$("gLogout").onclick=()=>doLogout();
+$("gSubmit").onclick=async()=>{
+ const u=currentUser,msg=$("gMsg");
+ const google=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
+ if(!u||!google||!u.email){msg.textContent=t("gateNeedGoogle");return}
+ const phone=normPhone(val("gPhone")),group=normGroup(val("gGroup"));
+ if(!val("gName")||!phone||!group||!val("gGender")||!val("gDivision")||!val("gDistrict")||!val("gUpazila")){
+  msg.textContent=t("gateNeedAll");toast(t("gateNeedAll"),true);return}
+ if(!isBdMobile(phone)){msg.textContent=t("phoneBad");toast(t("phoneBad"),true);return}
+ if(!$("gConsent").checked){msg.textContent=t("regNeedConsent");toast(t("regNeedConsent"),true);return}
+ if(!$("gTerms").checked){msg.textContent=t("needTerms");toast(t("needTerms"),true);return}
+ if(await isBanned("phone",phone)||await isBanned("email",u.email.toLowerCase())||await ipBanned()){
+  msg.textContent=t("banBlocked");toast(t("banBlocked"),true);return}
+ const btn=$("gSubmit");btn.disabled=true;msg.textContent="";
+ try{
+  const id=u.uid,em=u.email.toLowerCase();
+  const photo=u.photoURL&&/^https:\/\//.test(u.photoURL)?u.photoURL:"";
+  const vid=await runTransaction(db,async tx=>{
+   const dRef=doc(db,"donors",id),cRef=doc(db,"counters","volunteer"),pRef=doc(db,"phoneIndex",phone);
+   const ds=await tx.get(dRef);
+   if(ds.exists())return ds.data().volunteerId||"";
+   const idx=await tx.get(pRef);if(idx.exists())throw new Error("dup-phone");
+   const cs=await tx.get(cRef);
+   let next=(cs.exists()&&Number.isInteger(cs.data().next))?cs.data().next:2001;
+   if(next<2001)next=2001;
+   const v="CBF-"+String(next).padStart(4,"0");
+   tx.set(cRef,{next:next+1,updatedAt:serverTimestamp()},{merge:true});
+   tx.set(pRef,{donorId:id,createdAt:serverTimestamp()});
+   tx.set(dRef,{name:val("gName").slice(0,80),group,gender:val("gGender"),hide:$("gHide").checked,
+    division:val("gDivision"),district:val("gDistrict"),upazila:val("gUpazila").slice(0,80),area:val("gArea").slice(0,120),
+    last:val("gLast"),platelet:false,lastPlatelet:"",verified:false,status:"pending",
+    email:em,uid:id,photo,volunteerId:v,volunteerSerial:next,volunteerIdAt:serverTimestamp(),createdAt:serverTimestamp()});
+   tx.set(doc(db,"donorPrivate",id),{phone,uid:id,email:em,consent:true,
+    address:[val("gArea"),val("gUpazila"),val("gDistrict"),val("gDivision")].filter(Boolean).join(", ").slice(0,500),
+    presentDivision:val("gDivision"),presentDistrict:val("gDistrict"),presentUpazila:val("gUpazila").slice(0,80),
+    presentArea:val("gArea").slice(0,120),presentLine:""});
+   return v;
+  });
+  sheetBackup("Donors",[val("gName"),phone,em,group,val("gGender"),val("gDistrict"),val("gUpazila"),vid,"pending"]);
+  ownProfile={id,name:val("gName"),group,gender:val("gGender"),hide:$("gHide").checked,
+   division:val("gDivision"),district:val("gDistrict"),upazila:val("gUpazila"),area:val("gArea"),
+   last:val("gLast"),verified:false,status:"pending",email:em,uid:id,photo,volunteerId:vid};
+  toast(t("gateCreated",{id:num(vid)}));
+  setAuthGate("in");location.hash="#/me";route();
+ }catch(e){const dup=e&&String(e.message||"").includes("dup-phone");
+  msg.textContent=dup?t("dupPhone"):t("gateFail");toast(dup?t("dupPhone"):t("gateFail"),true);
+  console.error("Auto profile create failed",e)}
+ btn.disabled=false;
+};
 onAuthStateChanged(auth,async u=>{
  const seq=++authSeq;
  if(u&&!u.isAnonymous&&u.email&&(u.email||"").toLowerCase()!==ADMIN&&await isBanned("email",(u.email||"").toLowerCase())){
   /* banned staff check: mods are exempt so a ban can never lock out the team */
   let staff=false;try{staff=(await getDoc(doc(db,"mods",(u.email||"").toLowerCase()))).exists()}catch(e){}
-  if(!staff){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);route();return}
+  if(!staff){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
  }
- if(u&&u.phoneNumber&&!u.email&&await isBanned("phone",normPhone(u.phoneNumber))){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);route();return}
- if(u&&u.email&&isDisposableEmail(u.email)){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("tempEmail"));toast(t("tempEmail"),true);renderAuthUI(null);route();return}
+ if(u&&u.phoneNumber&&!u.email&&await isBanned("phone",normPhone(u.phoneNumber))){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
+ if(u&&u.email&&isDisposableEmail(u.email)){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("tempEmail"));toast(t("tempEmail"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
  currentUser=u;role=null;isSuper=false;
  const googleProvider=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
  if(u&&!u.isAnonymous&&u.email&&(u.emailVerified||googleProvider)){
@@ -4768,10 +4936,12 @@ onAuthStateChanged(auth,async u=>{
  if(role){startCounterListeners();buildAdminTabs()}else stopCounterListeners();
  if(u)logLoginToSheet(u.email||storedMemberEmail()||(u.phoneNumber?normPhone(u.phoneNumber):""),u.isAnonymous?"email-otp":(u.phoneNumber&&!u.email?"phone":"google"));
  try{refreshSocial()}catch(e){}try{renderMemberPostForms();refreshDonorRequestBadge()}catch(e){}
- if(justLoggedIn&&u){justLoggedIn=false;
+ const wasJustLoggedIn=justLoggedIn;justLoggedIn=false;
+ await checkProfileGate(u);
+ if(seq!==authSeq)return;
+ if(wasJustLoggedIn&&u&&authGateState==="in"){
   if(isStaffRole()){toast(t("welcomeBack"));location.hash="#/admin"}
-  else{location.hash="#/donors";
-   if(MAINTENANCE)toast(t((u.isAnonymous||(u.phoneNumber&&!u.email))?"maintStaffGoogle":"notStaff"),true)}}
+  else if(MAINTENANCE)toast(t((u.isAnonymous||(u.phoneNumber&&!u.email))?"maintStaffGoogle":"notStaff"),true)}
  route();
 });
 
