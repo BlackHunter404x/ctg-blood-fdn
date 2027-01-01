@@ -567,7 +567,7 @@ input[type=radio],input[type=checkbox]{width:auto}
 .card{overflow-wrap:anywhere}.donorTop h3{flex:1;min-width:0}
 .mobileNav{max-height:calc(100dvh - 70px);overflow-y:auto}
 @media(max-width:640px){.grid,.grid2{grid-template-columns:1fr}}
-@media(max-width:380px){#cap-req,#cap-reg,#cap-cmp,#cap-fb,#cap-otp{transform:scale(.82);transform-origin:left top;height:64px}}
+@media(max-width:380px){#cap-req,#cap-reg,#cap-cmp,#cap-fb,#cap-otp,#cap-va{transform:scale(.82);transform-origin:left top;height:64px}}
 /* ===== v41 maintenance / private mode ===== */
 body.maintenance nav.mainNav,body.maintenance footer,body.maintenance .fab,body.maintenance .mobileNav a{display:none!important}
 .maintCard{max-width:640px;margin:6vh auto 0;text-align:center;padding:44px 28px}
@@ -1304,9 +1304,21 @@ body.authChecking #gateLoginPane,body.authChecking #gateRegisterPane{display:non
 .vaDept{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .vaDept label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
 .vaConsent{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0;cursor:pointer}
+.volNotice .vaShareBtn{margin-left:10px}
+.vaDirectLink{display:block;margin-top:10px;word-break:break-all}
+/* Version 22.8.18: direct shareable volunteer-apply link is the ONLY
+   public route - logged-out visitor opening #/volunteer-apply goes
+   straight to the form, no login gate. Every other route keeps the
+   gate exactly as before. */
+body.publicApply #authGate{display:none!important}
+body.publicApply header{display:block!important}
+body.publicApply .rowNav,body.publicApply #burger,body.publicApply footer,body.publicApply .fab,body.publicApply .mobileNav,body.publicApply .noticeBanner{display:none!important}
+body.publicApply .page{display:none!important}
+body.publicApply #page-volunteer-apply{display:block!important}
 </style>
 </head>
 <body class="maintenance authChecking">
+<script>if(/^#\/?volunteer-apply([/?]|$)/.test(location.hash||""))document.body.classList.add("publicApply")</script>
 <header><div class="bar">
 <a class="brand" href="#/home">
 <span class="logo"><img src="logo.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF) লোগো / Chattogram Blood Foundation logo" width="46" height="46" decoding="async"></span>
@@ -1371,7 +1383,7 @@ body.authChecking #gateLoginPane,body.authChecking #gateRegisterPane{display:non
 <img class="heroBanner" id="heroBanner" src="banner-crimson.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশন — রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ / Chattogram Blood Foundation" width="1600" height="533" fetchpriority="high" decoding="async">
 <h1 class="srOnly" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 </div>
-<div class="card volNotice"><span class="kicker" data-i18n="vaNoticeK">নোটিশ</span><img src="volunteer-poster-2027.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশনে স্বেচ্ছাসেবী সংগ্রহ কার্যক্রম ২০২৭ — আবেদনের সময়সীমা ১ জানুয়ারি থেকে ৩১ জানুয়ারি ২০২৭ / CBF Volunteer Recruitment 2027" width="1200" height="1200" loading="lazy" decoding="async"><a class="btn" href="#/volunteer-apply" data-i18n="vaApplyBtn">আবেদন করুন</a></div>
+<div class="card volNotice"><span class="kicker" data-i18n="vaNoticeK">নোটিশ</span><img src="volunteer-poster-2027.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশনে স্বেচ্ছাসেবী সংগ্রহ কার্যক্রম ২০২৭ — আবেদনের সময়সীমা ১ জানুয়ারি থেকে ৩১ জানুয়ারি ২০২৭ / CBF Volunteer Recruitment 2027" width="1200" height="1200" loading="lazy" decoding="async"><a class="btn" href="#/volunteer-apply" data-i18n="vaApplyBtn">আবেদন করুন</a><button class="btn ghost vaShareBtn" id="vaShareBtn" type="button" data-i18n="vaShareBtn">🔗 আবেদনের লিংক শেয়ার করুন</button><a class="vaDirectLink muted small" href="https://ctg-blood-fdn.pages.dev/#/volunteer-apply">https://ctg-blood-fdn.pages.dev/#/volunteer-apply</a></div>
 <div class="card homeMonthly" id="homeMonthly" aria-live="polite"><div class="skel"></div></div>
 <div class="homeServices">
 <a class="card svcCard" href="#/donors"><span class="svcIc" aria-hidden="true">🩸</span><h3 data-i18n="svcFindT">রক্তদাতা ও সদস্য খুঁজুন</h3><p data-i18n="svcFindD">গ্রুপ ও এলাকা দিয়ে প্রস্তুত দাতা খুঁজুন।</p><span class="btn sm" data-i18n="svcFindBtn">খুঁজুন</span></a>
@@ -1561,6 +1573,7 @@ body.authChecking #gateLoginPane,body.authChecking #gateRegisterPane{display:non
 <div class="field"><label for="vaFacebook" data-i18n="vaFacebook">Facebook প্রোফাইল লিংক (ঐচ্ছিক)</label><input id="vaFacebook" type="url" maxlength="200" placeholder="https://www.facebook.com/"></div>
 <div class="field"><label for="vaWhy"><span data-i18n="vaWhy">কেন আপনি CBF-এর স্বেচ্ছাসেবক হতে চান?</span> *</label><textarea id="vaWhy" rows="4" maxlength="1500" required></textarea></div>
 <label class="vaConsent"><input type="checkbox" id="vaConsent"><span data-i18n="vaConsent">আমি স্বেচ্ছায় কাজ করতে সম্মত, রক্ত কেনাবেচায় জড়াব না এবং গোপনীয়তা নীতি মেনে চলব। *</span></label>
+<input id="hp-va" name="website-va" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0"><div id="cap-va" style="margin:12px 0"></div>
 <p id="vaMsg" role="status"></p>
 <button class="btn" id="vaSubmit" type="submit" data-i18n="vaSubmit">আবেদন জমা দিন</button>
 </form></div></div></section>
@@ -2105,7 +2118,7 @@ function isObviousBot(){
 }
 /* ক্লায়েন্ট রেট-লিমিট: একই ব্রাউজার থেকে স্প্যাম/বট জমা ঠেকাতে।
    আসল সুরক্ষা Firestore rules + reCAPTCHA; এটা অতিরিক্ত স্তর মাত্র। */
-const RATE_LIMITS={reg:{min:60000,max:3},req:{min:30000,max:5},cmp:{min:30000,max:5},fb:{min:30000,max:5},otp:{min:60000,max:5},rate:{min:30000,max:3},close:{min:5000,max:5},dash:{min:10000,max:5},like:{min:800,max:80},comment:{min:5000,max:12},donorReq:{min:30000,max:5},memberPost:{min:60000,max:3},report:{min:30000,max:5}};
+const RATE_LIMITS={reg:{min:60000,max:3},req:{min:30000,max:5},cmp:{min:30000,max:5},fb:{min:30000,max:5},otp:{min:60000,max:5},rate:{min:30000,max:3},close:{min:5000,max:5},dash:{min:10000,max:5},like:{min:800,max:80},comment:{min:5000,max:12},donorReq:{min:30000,max:5},memberPost:{min:60000,max:3},report:{min:30000,max:5},va:{min:60000,max:3}};
 function rateOk(key){
  const lim=RATE_LIMITS[key];if(!lim)return true;
  const now=Date.now();let hits=[];
@@ -2135,7 +2148,7 @@ function renderCaptcha(k){
 }
 function renderVisibleCaptchas(){
  if(!RECAPTCHA_SITE_KEY)return;
- requestAnimationFrame(()=>{["req","reg","cmp","fb","otp"].forEach(renderCaptcha)});
+ requestAnimationFrame(()=>{["req","reg","cmp","fb","otp","va"].forEach(renderCaptcha)});
 }
 window.__capReady=function(){_capReady=true;_capLoading=false;renderVisibleCaptchas()};
 function loadCaptcha(){
@@ -2541,8 +2554,8 @@ Object.assign(T.en,{gateRegTop:"Register",gateRegTopSub:"New here? Register with
 Object.assign(T.bn,{bagsBad:"রক্তের ব্যাগের সংখ্যা ১ থেকে ১০-এর মধ্যে দিন।",dateFuture:"ভবিষ্যতের তারিখ দেওয়া যাবে না। সঠিক তারিখ দিন।",otpDaily:"আজকের OTP সীমা শেষ। আগামীকাল আবার চেষ্টা করুন অথবা Google দিয়ে লগইন করুন।"});
 Object.assign(T.en,{bagsBad:"Blood bags must be between 1 and 10.",dateFuture:"Future dates are not allowed. Please give a correct date.",otpDaily:"Today's OTP limit is reached. Try tomorrow or log in with Google."});
 Object.assign(T.en,{gateSub:"Please log in first to enter the website. After login your profile and unique ID will be created.",gateEmailOtp:"Log in with Email OTP (existing members)",gateRegH:"Create your profile",gateRegSub:"Fill in your details and give consent — your profile and unique volunteer ID will be created automatically.",gateCreate:"Create profile & ID",gateChecking:"Checking login…",gateTimeout:"Checking is taking too long. Please log in again.",gateNeedGoogle:"Please log in with Google to create a new profile and ID.",gateCreated:"✅ Profile created. Your ID: {id}",gatePending:"Pending verification — you will appear in the list after staff approval",gateNeedAll:"Please give name, phone, blood group, gender and division/district/upazila.",gateFail:"Could not create profile. Please try again."});
-Object.assign(T.bn,{vaNoticeK:"নোটিশ",vaApplyBtn:"আবেদন করুন",vaKicker:"স্বেচ্ছাসেবী সংগ্রহ ২০২৭",vaTitle:"স্বেচ্ছাসেবক আবেদন ফর্ম",vaSub:"আবেদনের সময়সীমা: ১ জানুয়ারি – ৩১ জানুয়ারি ২০২৭। তথ্য শুধু স্টাফ দেখতে পাবেন, প্রকাশ হবে না।",vaSecBasic:"বাধ্যতামূলক তথ্য",vaName:"পূর্ণ নাম (বাংলায়)",vaNameEn:"পূর্ণ নাম (English, ঐচ্ছিক)",vaPhone:"WhatsApp নম্বর",vaEmail:"ইমেইল ঠিকানা",vaGroup:"রক্তের গ্রুপ",vaGender:"লিঙ্গ",vaMale:"পুরুষ",vaFemale:"নারী",vaDivision:"বিভাগ",vaDistrict:"জেলা",vaUpazila:"উপজেলা / থানা",vaArea:"এলাকা / ওয়ার্ড",vaSecDonation:"রক্তদান-সংক্রান্ত তথ্য",vaLast:"শেষ রক্তদানের তারিখ (ঐচ্ছিক)",vaWilling:"রক্ত দিতে ইচ্ছুক?",vaYes:"হ্যাঁ",vaNo:"না",vaEmergencyOnly:"শুধু জরুরি প্রয়োজনে",vaPlatelet:"প্লেটলেট দিতে আগ্রহী?",vaPlateletNote:"আগ্রহী হলে ওজন ও শিরা/ফিটনেস যাচাই করা হবে।",vaEmergency:"জরুরি যোগাযোগের নম্বর (ঐচ্ছিক)",vaSecWork:"কাজের আগ্রহ ও দক্ষতা",vaDept:"কোন বিভাগে কাজ করতে চান? *",vaDept1:"রক্তদাতা সমন্বয় ও কলিং",vaDept2:"ফিল্ড ক্যাম্পেইন ও ইভেন্ট ম্যানেজমেন্ট",vaDept3:"কনটেন্ট, ডিজাইন বা সোশ্যাল মিডিয়া মডারেটিং",vaDept4:"হেল্পলাইন / ডেটা ও রিপোর্ট এন্ট্রি",vaHours:"সপ্তাহে কত ঘণ্টা / কোন দিন সময় দিতে পারবেন",vaEdu:"শিক্ষাগত যোগ্যতা / পেশা",vaExp:"আগের স্বেচ্ছাসেবী অভিজ্ঞতা (থাকলে)",vaSecVerify:"যাচাই (ঐচ্ছিক, শুধু স্টাফ দেখতে পাবেন)",vaVerifyWarn:"ডকুমেন্ট নম্বর দিলে তা শুধু স্টাফের জন্য সংরক্ষিত থাকবে, কখনো প্রকাশ হবে না। না দিলেও আবেদন করা যাবে।",vaDocType:"ডকুমেন্টের ধরন",vaBirth:"জন্মনিবন্ধন",vaStudent:"স্টুডেন্ট আইডি",vaDocNumber:"ডকুমেন্ট নম্বর",vaFacebook:"Facebook প্রোফাইল লিংক (ঐচ্ছিক)",vaWhy:"কেন আপনি CBF-এর স্বেচ্ছাসেবক হতে চান?",vaConsent:"আমি স্বেচ্ছায় কাজ করতে সম্মত, রক্ত কেনাবেচায় জড়াব না এবং গোপনীয়তা নীতি মেনে চলব। *",vaSubmit:"আবেদন জমা দিন",vaNeed:"সব বাধ্যতামূলক তথ্য, অন্তত একটি বিভাগ ও সম্মতি দিন।",vaBadPhone:"সঠিক বাংলাদেশি WhatsApp/মোবাইল নম্বর দিন।",vaBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক)",vaPhoto:"আবেদনকারীর নিজের ছবি (ঐচ্ছিক)",vaPhotoNote:"পাসপোর্ট-স্টাইল ছবি দিন: মুখ পরিষ্কার, সামনে তাকানো, মাথা কাটা নয়। ছবি শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।",vaPhotoBad:"ছবি পড়া যায়নি। JPG/PNG/WebP ও ৫ MB-এর মধ্যে ছবি দিন।",vaBadEmail:"সঠিক ইমেইল ঠিকানা দিন।",vaDup:"আপনার একটি আবেদন ইতিমধ্যে যাচাইয়ের অপেক্ষায় আছে।",vaDone:"✅ আবেদন জমা হয়েছে। স্টাফ যাচাই করে যোগাযোগ করবেন।",vaFail:"আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",vaSending:"জমা হচ্ছে…",tabVolApps:"স্বেচ্ছাসেবক আবেদন",vaAdminNone:"কোনো স্বেচ্ছাসেবক আবেদন নেই।",vaApprove:"অনুমোদন",vaReject:"প্রত্যাখ্যান",vaPending:"যাচাই বাকি",vaApproved:"অনুমোদিত",vaRejected:"প্রত্যাখ্যাত"});
-Object.assign(T.en,{vaNoticeK:"Notice",vaApplyBtn:"Apply Now",vaKicker:"Volunteer Recruitment 2027",vaTitle:"Volunteer Application Form",vaSub:"Application period: 1–31 January 2027. Staff only can see your information; it is never published.",vaSecBasic:"Required information",vaName:"Full name (Bengali)",vaNameEn:"Full name (English, optional)",vaPhone:"WhatsApp number",vaEmail:"Email address",vaGroup:"Blood group",vaGender:"Gender",vaMale:"Male",vaFemale:"Female",vaDivision:"Division",vaDistrict:"District",vaUpazila:"Upazila / Thana",vaArea:"Area / Ward",vaSecDonation:"Blood donation information",vaLast:"Last donation date (optional)",vaWilling:"Willing to donate blood?",vaYes:"Yes",vaNo:"No",vaEmergencyOnly:"Emergency only",vaPlatelet:"Interested in platelet donation?",vaPlateletNote:"Weight and vein/fitness will be checked if interested.",vaEmergency:"Emergency contact number (optional)",vaSecWork:"Interests and skills",vaDept:"Which department do you want to work in? *",vaDept1:"Donor coordination & calling",vaDept2:"Field campaign & event management",vaDept3:"Content, design or social media moderation",vaDept4:"Helpline / data & report entry",vaHours:"Hours per week / which days you can give",vaEdu:"Education / profession",vaExp:"Previous volunteering experience (if any)",vaSecVerify:"Verification (optional, staff only)",vaVerifyWarn:"A document number is kept for staff only and never published. You may apply without it.",vaDocType:"Document type",vaBirth:"Birth registration",vaStudent:"Student ID",vaDocNumber:"Document number",vaFacebook:"Facebook profile link (optional)",vaWhy:"Why do you want to volunteer with CBF?",vaConsent:"I agree to volunteer willingly, never buy or sell blood, and follow the privacy policy. *",vaSubmit:"Submit Application",vaNeed:"Please give all required information, at least one department, and consent.",vaBadPhone:"Enter a valid Bangladeshi WhatsApp/mobile number.",vaBackup:"Backup number (optional)",vaPhoto:"Applicant's own photo (optional)",vaPhotoNote:"Passport-style photo: face clear, looking forward, head not cut. Staff only can see it. JPG/PNG/WebP, max 5 MB — auto-compressed.",vaPhotoBad:"Could not read photo. Use JPG/PNG/WebP under 5 MB.",vaBadEmail:"Enter a valid email address.",vaDup:"You already have an application pending review.",vaDone:"✅ Application submitted. Staff will review and contact you.",vaFail:"Could not submit. Please try again.",vaSending:"Submitting…",tabVolApps:"Volunteer Applications",vaAdminNone:"No volunteer applications.",vaApprove:"Approve",vaReject:"Reject",vaPending:"Pending",vaApproved:"Approved",vaRejected:"Rejected"});
+Object.assign(T.bn,{vaNoticeK:"নোটিশ",vaApplyBtn:"আবেদন করুন",vaKicker:"স্বেচ্ছাসেবী সংগ্রহ ২০২৭",vaTitle:"স্বেচ্ছাসেবক আবেদন ফর্ম",vaSub:"আবেদনের সময়সীমা: ১ জানুয়ারি – ৩১ জানুয়ারি ২০২৭। তথ্য শুধু স্টাফ দেখতে পাবেন, প্রকাশ হবে না।",vaSecBasic:"বাধ্যতামূলক তথ্য",vaName:"পূর্ণ নাম (বাংলায়)",vaNameEn:"পূর্ণ নাম (English, ঐচ্ছিক)",vaPhone:"WhatsApp নম্বর",vaEmail:"ইমেইল ঠিকানা",vaGroup:"রক্তের গ্রুপ",vaGender:"লিঙ্গ",vaMale:"পুরুষ",vaFemale:"নারী",vaDivision:"বিভাগ",vaDistrict:"জেলা",vaUpazila:"উপজেলা / থানা",vaArea:"এলাকা / ওয়ার্ড",vaSecDonation:"রক্তদান-সংক্রান্ত তথ্য",vaLast:"শেষ রক্তদানের তারিখ (ঐচ্ছিক)",vaWilling:"রক্ত দিতে ইচ্ছুক?",vaYes:"হ্যাঁ",vaNo:"না",vaEmergencyOnly:"শুধু জরুরি প্রয়োজনে",vaPlatelet:"প্লেটলেট দিতে আগ্রহী?",vaPlateletNote:"আগ্রহী হলে ওজন ও শিরা/ফিটনেস যাচাই করা হবে।",vaEmergency:"জরুরি যোগাযোগের নম্বর (ঐচ্ছিক)",vaSecWork:"কাজের আগ্রহ ও দক্ষতা",vaDept:"কোন বিভাগে কাজ করতে চান? *",vaDept1:"রক্তদাতা সমন্বয় ও কলিং",vaDept2:"ফিল্ড ক্যাম্পেইন ও ইভেন্ট ম্যানেজমেন্ট",vaDept3:"কনটেন্ট, ডিজাইন বা সোশ্যাল মিডিয়া মডারেটিং",vaDept4:"হেল্পলাইন / ডেটা ও রিপোর্ট এন্ট্রি",vaHours:"সপ্তাহে কত ঘণ্টা / কোন দিন সময় দিতে পারবেন",vaEdu:"শিক্ষাগত যোগ্যতা / পেশা",vaExp:"আগের স্বেচ্ছাসেবী অভিজ্ঞতা (থাকলে)",vaSecVerify:"যাচাই (ঐচ্ছিক, শুধু স্টাফ দেখতে পাবেন)",vaVerifyWarn:"ডকুমেন্ট নম্বর দিলে তা শুধু স্টাফের জন্য সংরক্ষিত থাকবে, কখনো প্রকাশ হবে না। না দিলেও আবেদন করা যাবে।",vaDocType:"ডকুমেন্টের ধরন",vaBirth:"জন্মনিবন্ধন",vaStudent:"স্টুডেন্ট আইডি",vaDocNumber:"ডকুমেন্ট নম্বর",vaFacebook:"Facebook প্রোফাইল লিংক (ঐচ্ছিক)",vaWhy:"কেন আপনি CBF-এর স্বেচ্ছাসেবক হতে চান?",vaConsent:"আমি স্বেচ্ছায় কাজ করতে সম্মত, রক্ত কেনাবেচায় জড়াব না এবং গোপনীয়তা নীতি মেনে চলব। *",vaSubmit:"আবেদন জমা দিন",vaNeed:"সব বাধ্যতামূলক তথ্য, অন্তত একটি বিভাগ ও সম্মতি দিন।",vaBadPhone:"সঠিক বাংলাদেশি WhatsApp/মোবাইল নম্বর দিন।",vaBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক)",vaPhoto:"আবেদনকারীর নিজের ছবি (ঐচ্ছিক)",vaPhotoNote:"পাসপোর্ট-স্টাইল ছবি দিন: মুখ পরিষ্কার, সামনে তাকানো, মাথা কাটা নয়। ছবি শুধু স্টাফ দেখতে পাবেন। JPG/PNG/WebP, সর্বোচ্চ ৫ MB — অটো ছোট করা হবে।",vaPhotoBad:"ছবি পড়া যায়নি। JPG/PNG/WebP ও ৫ MB-এর মধ্যে ছবি দিন।",vaBadEmail:"সঠিক ইমেইল ঠিকানা দিন।",vaDup:"আপনার একটি আবেদন ইতিমধ্যে যাচাইয়ের অপেক্ষায় আছে।",vaDone:"✅ আবেদন জমা হয়েছে। স্টাফ যাচাই করে যোগাযোগ করবেন।",vaFail:"আবেদন জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",vaSending:"জমা হচ্ছে…",tabVolApps:"স্বেচ্ছাসেবক আবেদন",vaAdminNone:"কোনো স্বেচ্ছাসেবক আবেদন নেই।",vaApprove:"অনুমোদন",vaReject:"প্রত্যাখ্যান",vaPending:"যাচাই বাকি",vaApproved:"অনুমোদিত",vaRejected:"প্রত্যাখ্যাত",vaShareBtn:"🔗 আবেদনের লিংক শেয়ার করুন",vaLinkCopied:"✅ আবেদনের লিংক কপি হয়েছে — শেয়ার করুন, লগইন ছাড়াই আবেদন করা যাবে।",vaDocPublic:"লগইন ছাড়া আবেদনে ডকুমেন্ট নম্বর নেওয়া হয় না — নিরাপত্তার জন্য স্টাফ পরে যাচাই করবেন।"});
+Object.assign(T.en,{vaNoticeK:"Notice",vaApplyBtn:"Apply Now",vaKicker:"Volunteer Recruitment 2027",vaTitle:"Volunteer Application Form",vaSub:"Application period: 1–31 January 2027. Staff only can see your information; it is never published.",vaSecBasic:"Required information",vaName:"Full name (Bengali)",vaNameEn:"Full name (English, optional)",vaPhone:"WhatsApp number",vaEmail:"Email address",vaGroup:"Blood group",vaGender:"Gender",vaMale:"Male",vaFemale:"Female",vaDivision:"Division",vaDistrict:"District",vaUpazila:"Upazila / Thana",vaArea:"Area / Ward",vaSecDonation:"Blood donation information",vaLast:"Last donation date (optional)",vaWilling:"Willing to donate blood?",vaYes:"Yes",vaNo:"No",vaEmergencyOnly:"Emergency only",vaPlatelet:"Interested in platelet donation?",vaPlateletNote:"Weight and vein/fitness will be checked if interested.",vaEmergency:"Emergency contact number (optional)",vaSecWork:"Interests and skills",vaDept:"Which department do you want to work in? *",vaDept1:"Donor coordination & calling",vaDept2:"Field campaign & event management",vaDept3:"Content, design or social media moderation",vaDept4:"Helpline / data & report entry",vaHours:"Hours per week / which days you can give",vaEdu:"Education / profession",vaExp:"Previous volunteering experience (if any)",vaSecVerify:"Verification (optional, staff only)",vaVerifyWarn:"A document number is kept for staff only and never published. You may apply without it.",vaDocType:"Document type",vaBirth:"Birth registration",vaStudent:"Student ID",vaDocNumber:"Document number",vaFacebook:"Facebook profile link (optional)",vaWhy:"Why do you want to volunteer with CBF?",vaConsent:"I agree to volunteer willingly, never buy or sell blood, and follow the privacy policy. *",vaSubmit:"Submit Application",vaNeed:"Please give all required information, at least one department, and consent.",vaBadPhone:"Enter a valid Bangladeshi WhatsApp/mobile number.",vaBackup:"Backup number (optional)",vaPhoto:"Applicant's own photo (optional)",vaPhotoNote:"Passport-style photo: face clear, looking forward, head not cut. Staff only can see it. JPG/PNG/WebP, max 5 MB — auto-compressed.",vaPhotoBad:"Could not read photo. Use JPG/PNG/WebP under 5 MB.",vaBadEmail:"Enter a valid email address.",vaDup:"You already have an application pending review.",vaDone:"✅ Application submitted. Staff will review and contact you.",vaFail:"Could not submit. Please try again.",vaSending:"Submitting…",tabVolApps:"Volunteer Applications",vaAdminNone:"No volunteer applications.",vaApprove:"Approve",vaReject:"Reject",vaPending:"Pending",vaApproved:"Approved",vaRejected:"Rejected",vaShareBtn:"🔗 Share application link",vaLinkCopied:"✅ Application link copied — share it; anyone can apply without logging in.",vaDocPublic:"Document number is not taken on a no-login application — staff will verify later for safety."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","volunteer-apply","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -2559,7 +2572,22 @@ const pagePublic=k=>k==="showBlog"?S.showBlog!==false:S[k]===true; /* v75: blog 
 const pageVisible=k=>pagePublic(k)||isStaffRole(); /* staff always preview, even while hidden from the public */
 function applyPageVisibility(){document.querySelectorAll("[data-vis]").forEach(el=>{el.style.display=pageVisible(el.dataset.vis)?"":"none"})}
 let currentRoute="home",adminCurrentTab="donors",currentProfileId="";
+const VA_PUBLIC_URL="https://ctg-blood-fdn.pages.dev/#/volunteer-apply";
+const isPublicApplyRoute=()=>/^#\/?volunteer-apply([/?]|$)/.test(location.hash||"");
+let _vaPublicShown=false;
 function route(){
+ /* Version 22.8.18: shared direct link #/volunteer-apply opens the
+    form straight away without login (only this route). Auth still
+    resolves in the background; logged-in users get prefill, and
+    leaving this route restores the normal gate. */
+ if(authGateState!=="in"&&isPublicApplyRoute()){
+  applyAuthGate();currentRoute="volunteer-apply";
+  document.querySelectorAll(".page").forEach(pg=>pg.classList.toggle("active",pg.id==="page-volunteer-apply"));
+  prefillVolunteerApply();renderVisibleCaptchas();
+  document.title=t("orgName")+" (CBF) — "+t("vaTitle");
+  if(!_vaPublicShown){_vaPublicShown=true;window.scrollTo({top:0,behavior:"instant"})}
+  return}
+ _vaPublicShown=false;
  if(authGateState!=="in"){applyAuthGate();return}
  const parts=(location.hash||"").replace(/^#\/?/,"").split("?")[0].split("/");
  let r=parts[0];
@@ -5088,6 +5116,7 @@ function applyAuthGate(){
  document.body.classList.toggle("authChecking",authGateState==="checking");
  document.body.classList.toggle("authGate",authGateState==="gate");
  document.body.classList.toggle("authRegister",authGateState==="register");
+ document.body.classList.toggle("publicApply",authGateState!=="in"&&isPublicApplyRoute());
  const lp=$("gateLoginPane"),rp=$("gateRegisterPane");
  if(lp)lp.hidden=authGateState!=="gate";
  if(rp)rp.hidden=authGateState!=="register";
@@ -5348,6 +5377,14 @@ function wireAdminFind(){
 }
 
 /* ===== Version 22.8.17: volunteer recruitment notice + application ===== */
+function wireVaShare(){
+ const sb=$("vaShareBtn");
+ if(sb&&!sb.dataset.bound){sb.dataset.bound="1";sb.onclick=async()=>{
+  const shareData={title:t("vaTitle"),text:t("vaTitle")+" — "+t("orgName"),url:VA_PUBLIC_URL};
+  try{if(navigator.share){await navigator.share(shareData);return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(VA_PUBLIC_URL);toast(t("vaLinkCopied"))}
+  catch(e){const ta=document.createElement("textarea");ta.value=VA_PUBLIC_URL;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(t("vaLinkCopied"))}catch(_){toast(VA_PUBLIC_URL)}ta.remove()}}}
+}
 function prefillVolunteerApply(){
  try{fillPlaceFields("vaDivision","vaDistrict","vaUpaList",ownProfile&&ownProfile.division,ownProfile&&ownProfile.district)}catch(e){}
  const em=(currentUser&&currentUser.email)||storedMemberEmail()||"";
@@ -5364,6 +5401,10 @@ function prefillVolunteerApply(){
  if(pf&&!pf.dataset.bound){pf.dataset.bound="1";pf.onchange=async()=>{const file=pf.files&&pf.files[0];window._vaPhotoData="";const im=$("vaPhotoPreview");if(im)im.style.display="none";if(!file)return;
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){pf.value="";toast(t("vaPhotoBad"),true);return}
   try{window._vaPhotoData=await compressPhoto(file);if(im){im.src=window._vaPhotoData;im.style.display=""}}catch(e){pf.value="";window._vaPhotoData="";toast(t("vaPhotoBad"),true)}}}
+ const pub=!currentUser||currentUser.isAnonymous;
+ ["vaDocType","vaDocNumber"].forEach(id=>{const e=$(id);if(e){e.disabled=pub;if(pub)e.value=""}});
+ const dw=document.querySelector('[data-i18n="vaVerifyWarn"]');if(dw)dw.textContent=t(pub?"vaDocPublic":"vaVerifyWarn");
+ wireVaShare();
  const f=$("vaForm");if(!f||f.dataset.bound)return;f.dataset.bound="1";
  f.onsubmit=async ev=>{
   ev.preventDefault();const btn=$("vaSubmit"),msg=$("vaMsg");
@@ -5373,13 +5414,17 @@ function prefillVolunteerApply(){
    division:val("vaDivision").slice(0,60),district:val("vaDistrict").slice(0,60),upazila:val("vaUpazila").slice(0,80),area:val("vaArea").slice(0,120),
    lastDonation:val("vaLast").slice(0,10),willing:val("vaWilling"),platelet:val("vaPlatelet")==="yes",
    emergencyPhone:val("vaEmergency")?normPhone(val("vaEmergency")):"",backupPhone:val("vaBackupPhone")?normPhone(val("vaBackupPhone")):"",photo:window._vaPhotoData||"",departments,weeklyHours:val("vaHours").slice(0,120),
-   education:val("vaEdu").slice(0,160),experience:val("vaExp").slice(0,1000),docType:val("vaDocType"),docNumber:val("vaDocNumber").slice(0,40),
+   education:val("vaEdu").slice(0,160),experience:val("vaExp").slice(0,1000),docType:(!currentUser||currentUser.isAnonymous)?"":val("vaDocType"),docNumber:(!currentUser||currentUser.isAnonymous)?"":val("vaDocNumber").slice(0,40),
    facebook:val("vaFacebook").slice(0,200),why:val("vaWhy").slice(0,1500),consent:$("vaConsent").checked,status:"pending",at:Date.now()};
   const fail=m=>{msg.textContent=m;toast(m,true)};
   if(!data.name||!data.group||!data.gender||!data.division||!data.district||!data.upazila||!data.area||!departments.length||!data.weeklyHours||!data.education||!data.why||!data.consent)return fail(t("vaNeed"));
   if(!isBdMobile(data.phone)||(data.backupPhone&&!isBdMobile(data.backupPhone))||(data.emergencyPhone&&!isBdMobile(data.emergencyPhone)))return fail(t("vaBadPhone"));
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)||isDisposableEmail(data.email))return fail(t("vaBadEmail"));
   if(data.lastDonation&&data.lastDonation>new Date().toISOString().slice(0,10))return fail(t("vaNeed"));
+  /* 22.8.18 public (no-login) submit: honeypot + reCAPTCHA + rate limit */
+  if(isObviousBot()||($("hp-va")&&$("hp-va").value))return fail(t("waitTry"));
+  if((!currentUser||currentUser.isAnonymous)&&!captchaOk("va"))return fail(t("captchaNeed"));
+  if(!rateOk("va"))return fail(t("waitTry"));
   btn.disabled=true;btn.textContent=t("vaSending");msg.textContent="";
   try{
    if(data.uid){const dup=await getDocs(query(collection(db,"volunteerApplications"),where("uid","==",data.uid),where("status","==","pending"),limit(1)));
@@ -5387,7 +5432,7 @@ function prefillVolunteerApply(){
    await addDoc(collection(db,"volunteerApplications"),{...data,createdAt:serverTimestamp()});
    /* Sheet backup: doc number omitted (staff Firestore only) */
    sheetBackup("VolunteerApplications",[data.name,data.nameEn,data.phone,data.email,data.group,data.gender,data.division,data.district,data.upazila,data.area,data.lastDonation,data.willing,data.platelet?"yes":"no",data.emergencyPhone,data.backupPhone,departments.join(", "),data.weeklyHours,data.education,data.experience,data.docType,data.facebook,data.why,data.status]);
-   msg.textContent=t("vaDone");toast(t("vaDone"));f.reset();window._vaPhotoData="";const _im=$("vaPhotoPreview");if(_im)_im.style.display="none";prefillVolunteerApply();
+   msg.textContent=t("vaDone");toast(t("vaDone"));resetCaptcha("va");f.reset();window._vaPhotoData="";const _im=$("vaPhotoPreview");if(_im)_im.style.display="none";prefillVolunteerApply();
   }catch(e){console.error("volunteer application failed",e);fail(t("vaFail"))}
   btn.disabled=false;btn.textContent=t("vaSubmit");
  };
@@ -6194,7 +6239,7 @@ $("chatFab").onclick=()=>{const m=$("msgMenu");m.hidden=!m.hidden;$("chatFab").s
 document.addEventListener("click",e=>{const m=$("msgMenu");if(!m.hidden&&!e.target.closest(".fab")){m.hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("msgMenu").hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
 /* ================= Init ================= */
-applyLang();
+applyLang();wireVaShare();route();
 (async()=>{await loadSettings();loadStats();loadDonors();loadRequests();loadTeam();loadEvents();loadBloodBanks();loadMonthlyReports()})();
 </script>
 <script>
