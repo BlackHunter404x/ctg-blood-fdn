@@ -1376,6 +1376,47 @@ header .headProfile .av{background:#fff!important;color:#8c0a20!important;border
  .homeHero .heroBanner{display:block;width:100%;height:auto;aspect-ratio:3/1;max-height:none;object-fit:contain;object-position:center;background:linear-gradient(128deg,#12061c,#3d0714 55%,#6d081c);filter:brightness(1.08) saturate(1.12) contrast(1.03)}
  #page-home .homeWrap>*:not(.homeHero){filter:brightness(.96) saturate(.97)}
 }
+
+/* Version 22.8.28: drawer affordance + logout/email contrast (user screenshot).
+   Every menu row is now a clear tappable card with a circled right chevron,
+   so it is obvious a page opens inside; logout is a solid red/maroon button
+   with exit icon + white text; profile email readable in every theme. */
+.mobileNav{padding:14px}
+.mobileNav.open{gap:8px}
+.mobileNav a:not(.mobileProfile){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:10px 12px 10px 16px;border:1.5px solid rgba(255,255,255,.38);border-radius:16px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.14);transition:background .2s,transform .15s,border-color .2s}
+.mobileNav a:not(.mobileProfile)::after{content:"›";flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#a30d27;font-size:24px;font-weight:900;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.mobileNav a:not(.mobileProfile):hover,.mobileNav a:not(.mobileProfile):focus-visible{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.75);outline:none;transform:translateX(2px)}
+.mobileNav a:not(.mobileProfile):active{transform:scale(.985)}
+.mobileNav a:not(.mobileProfile).active{background:linear-gradient(135deg,#e01136,#8c0a20);border-color:rgba(255,255,255,.85);color:#fff;box-shadow:0 8px 20px rgba(140,10,32,.38)}
+.mobileNav a:not(.mobileProfile).active::after{background:#fff;color:#a30d27}
+.mobileProfile{border:1.5px solid rgba(255,255,255,.38);border-radius:16px;background:rgba(255,255,255,.16);color:#fff;margin-bottom:0}
+.mobileProfile .who b{color:#fff}
+.mobileProfile .who small{color:rgba(255,255,255,.92);font-weight:700}
+.mobileLogoutBtn{background:linear-gradient(135deg,#d81f36,#7d0a20)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.75)!important;border-radius:16px;padding:13px 16px;font-weight:900;box-shadow:0 8px 20px rgba(125,10,32,.42);margin-bottom:0}
+.mobileLogoutBtn span,.mobileLogoutBtn .exitIc{color:#fff!important}
+.mobileLogoutBtn .exitIc{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:9px;border-radius:50%;background:rgba(255,255,255,.20);border:1.5px solid rgba(255,255,255,.8);font-size:18px;font-weight:900;vertical-align:-9px}
+.mobileLogoutBtn:hover,.mobileLogoutBtn:focus-visible{background:linear-gradient(135deg,#f02a44,#8c0a20)!important;outline:3px solid rgba(255,255,255,.65);outline-offset:2px}
+.mobileLogoutBtn:active{transform:scale(.985)}
+.mobileLoginBtn{border-radius:16px;font-weight:900}
+/* White theme drawer is light pink: dark text on white cards, red chevron circle */
+html[data-theme="white"] .mobileNav a:not(.mobileProfile){background:rgba(255,255,255,.88);border-color:rgba(163,13,39,.30);color:#33101c;box-shadow:0 4px 14px rgba(163,13,39,.12)}
+html[data-theme="white"] .mobileNav a:not(.mobileProfile)::after{background:#c8102e;color:#fff}
+html[data-theme="white"] .mobileNav a:not(.mobileProfile):hover,html[data-theme="white"] .mobileNav a:not(.mobileProfile):focus-visible{background:#fff;border-color:rgba(163,13,39,.65)}
+html[data-theme="white"] .mobileNav a:not(.mobileProfile).active{background:linear-gradient(135deg,#e01136,#8c0a20);color:#fff}
+html[data-theme="white"] .mobileNav a:not(.mobileProfile).active::after{background:#fff;color:#a30d27}
+html[data-theme="white"] .mobileProfile{background:rgba(255,255,255,.88);border-color:rgba(163,13,39,.30);color:#33101c}
+html[data-theme="white"] .mobileProfile .who b{color:#33101c}
+html[data-theme="white"] .mobileProfile .who small{color:#6e3a47}
+/* Sunset drawer is dark orange: keep light cards, orange-red active row */
+html[data-theme="sunset"] .mobileNav a:not(.mobileProfile).active{background:linear-gradient(135deg,#f06414,#a83a08)}
+html[data-theme="sunset"] .mobileNav a:not(.mobileProfile)::after{color:#a83a08}
+/* Midnight drawer is dark navy/gold: gold chevron circle, gold active row */
+html[data-theme="midnight"] .mobileNav a:not(.mobileProfile){border-color:rgba(232,199,102,.45);color:#f7f3e6}
+html[data-theme="midnight"] .mobileNav a:not(.mobileProfile)::after{background:#e8c766;color:#241a08}
+html[data-theme="midnight"] .mobileNav a:not(.mobileProfile).active{background:linear-gradient(135deg,#e8c766,#b8912f);color:#241a08}
+html[data-theme="midnight"] .mobileNav a:not(.mobileProfile).active::after{background:#241a08;color:#f0d27a}
+html[data-theme="midnight"] .mobileProfile{border-color:rgba(232,199,102,.45)}
+html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 </style>
 </head>
 <body class="maintenance authChecking">
@@ -1414,7 +1455,7 @@ header .headProfile .av{background:#fff!important;color:#8c0a20!important;border
 <nav class="mobileNav" id="mobileNav">
 <button class="mobileLoginBtn" id="mobileLoginBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 20c1.2-3.4 4.2-5 8-5s6.8 1.6 8 5" fill="currentColor"/></svg><span data-i18n="memberLogin">সদস্য লগইন</span></button>
 <a class="mobileProfile" id="mobileProfile" href="#/me"><span class="av" id="mobileAvatar">👤</span><span class="who"><b id="mobileName"></b><small id="mobileSub"></small></span></a>
-<button class="mobileLogoutBtn" id="mobileLogoutBtn" type="button">🚪 <span data-i18n="logout">লগআউট</span></button>
+<button class="mobileLogoutBtn" id="mobileLogoutBtn" type="button"><span class="exitIc" aria-hidden="true">⎋</span><span data-i18n="logout">লগআউট</span></button>
 <a href="#/home" data-route="home" data-i18n="navHome">হোম</a>
 <a href="#/myrequests" data-route="myrequests" id="myReqNav" data-i18n="navMyRequests">আমার অনুরোধ</a>
 <a href="#/about" data-route="about" data-i18n="navAbout">সংগঠন</a>
