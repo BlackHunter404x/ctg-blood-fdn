@@ -2815,6 +2815,9 @@ Object.assign(T.en,{tabPassword:"Password",tabEmailCode:"Email code",passwordLbl
 Object.assign(T.en,{forgotBtn:"Forgot password?",forgotNeedGmail:"Enter your registered Gmail address to get a new-password link.",forgotSent:"✅ A new-password link was sent to that Gmail (check spam too). If your account was opened with Google and has no password, log in with Google or email OTP instead.",forgotFail:"Could not send the link. Check the Gmail address and try again, or use Google login / email OTP.",gmailOnly:"Registration is only with a real, verified Gmail (@gmail.com). Temp/disposable or other email is not allowed — please try again with your own Gmail.",dupPhoneForgot:"An account already exists with this mobile number — one number, one account. Do not open a new account; log in to the existing one, or use 'Forgot password?' if you forgot the password.",tabAlerts:"🚨 Alerts",alertsNone:"No alerts.",alertSameIp:"Multiple accounts from the same IP",alertSameDevice:"Multiple accounts from the same device",alertImeiNote:"A website cannot read a phone IMEI (browsers do not allow it) — matching uses IP + device fingerprint instead.",alertResolve:"Mark resolved",alertResolved:"Resolved",changeFrom:"Current",changeTo:"Requested",peMajorNote:"You can update all your own profile details yourself — no approval needed; saving updates it for everyone immediately.",peEmail:"Email",peDob:"Date of birth",peNid:"NID / ID number (optional)",peSavedOwn:"✅ Profile updated.",joinPrefillNote:"The details you gave when opening the account are filled in automatically — edit if needed, no need to type again."});
 Object.assign(T.bn,{peNameBn:"নাম (বাংলা)",peNameEn:"নাম (English)",pcLockedVerified:"🔒 Verified হওয়ার পর ফটোকার্ড বানাতে পারবেন। কমিটি সদস্যরা অটো verified।",peVerifyNote:"প্রোফাইলের তথ্য সেভ করলেই অটো আপডেট হবে — অনুমোদন লাগবে না। তবে verified badge ও ফটোকার্ড স্টাফ যাচাই অনুমোদনের পরই পাবেন; কমিটি সদস্যরা অটো verified।",peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। শুধু রক্তদাতার প্রয়োজনীয় তথ্য রাখা হয়েছে; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)",fbIntro:"পরিচিতি",fbAddBio:"নিজের সম্পর্কে কিছু লিখুন (Bio)",peClose:"বন্ধ করুন",peCancel:"বাতিল",peCommitteeNote:"কমিটির মূল তথ্য (নাম, পদবী, রক্তের গ্রুপ, মোবাইল, ইমেইল, ঠিকানা) কমিটি পেজের মতোই থাকবে — এখানে বদলানো যাবে না। শুধু ছবি, Bio আর ফটোকার্ড বদলাতে পারবেন।",peCommitteeCore:"🔒 কমিটির মূল তথ্য (শুধু দেখার জন্য)"});
 Object.assign(T.en,{peNameBn:"Name (Bengali)",peNameEn:"Name (English)",pcLockedVerified:"🔒 You can make a photo card after you are verified. Committee members are auto-verified.",peVerifyNote:"Profile information updates automatically when saved — no approval needed. The verified badge and photo card are available only after staff verification approval; committee members are auto-verified.",peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Only donor-necessary details are kept here; saving updates automatically, no approval needed.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)",fbIntro:"Intro",fbAddBio:"Write something about yourself (Bio)",peClose:"Close",peCancel:"Cancel",peCommitteeNote:"Committee core information (name, designation, blood group, mobile, email, address) stays exactly as on the committee page and cannot be changed here. You can change only your photo, bio and photo card.",peCommitteeCore:"🔒 Committee core information (read-only)"});
+/* Version 22.8.37: general-member login entry + fast email code */
+Object.assign(T.bn,{gateRetry:"আবার চেষ্টা করুন",gateProfileSlow:"প্রোফাইল লোড হতে দেরি হচ্ছে — আবার চেষ্টা করা হচ্ছে…",gateProfileFail:"লগইন হয়েছে, কিন্তু প্রোফাইল লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।",googlePopupClosed:"Google লগইন বাতিল হয়েছে। আবার Google বাটনে চাপ দিন।",googleDomain:"এই ওয়েবসাইটের ঠিকানা Google লগইনের জন্য অনুমোদিত নয়। সঠিক লিংক থেকে খুলুন।",otpSendingFast:"কোড পাঠানো হচ্ছে… Gmail ইনবক্স ও Spam/Promotions ফোল্ডার দেখুন।",otpSpamNote:"কোড না এলে Spam/Promotions ফোল্ডার দেখুন; ৩০ সেকেন্ড পর আবার পাঠাতে পারবেন।"});
+Object.assign(T.en,{gateRetry:"Try again",gateProfileSlow:"Profile is taking long to load — retrying…",gateProfileFail:"You are logged in, but your profile could not be loaded. Check your internet and try again.",googlePopupClosed:"Google login was cancelled. Please tap the Google button again.",googleDomain:"This website address is not authorised for Google login. Please open the correct link.",otpSendingFast:"Sending the code… Check your Gmail inbox and Spam/Promotions folders.",otpSpamNote:"If the code does not arrive, check Spam/Promotions; you can resend after 30 seconds."});
 const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","profile","events","contact","bloodbanks","bloodcard","thalassemia","volunteers","volunteer-apply","partners","blog","developer","privacy","verify","admin","maintenance"];
 /* v41+v55 MAINTENANCE / PRIVATE MODE: public visitors only see Coming Soon.
    Admin/mod (role) bypass after login so corrections can continue.
@@ -2855,12 +2858,12 @@ function route(){
  const legacy={search:"donors",tools:"donors",dashboard:"donors",member:"donors"}; /* v60: Member + Find Donor merged into one public page */
  if(legacy[r])r=legacy[r];
  if(!ROUTES.includes(r))r="home";
- if(MAINTENANCE&&!isStaffRole())r="maintenance";
+ if(MAINTENANCE&&!isStaffRole()&&authGateState!=="in")r="maintenance"; /* 22.8.37: logged-in registered members enter; private mode only blocks non-members */
  else if(r==="maintenance")r="home";
  if(r==="admin"&&!isStaffRole())r="home";
  if(r==="shop"||(r==="blog"&&!pageVisible("showBlog")))r="home"; /* v79: shop removed */
  applyPageVisibility();
- document.body.classList.toggle("maintenance",MAINTENANCE&&!isStaffRole());
+ document.body.classList.toggle("maintenance",MAINTENANCE&&!isStaffRole()&&authGateState!=="in");
  try{renderNoticeBanner()}catch(e){}
  const _prevRoute=currentRoute;currentRoute=r;document.body.classList.toggle("vaPink",r==="volunteer-apply");
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+r));
@@ -5433,10 +5436,15 @@ $("tabGoogleBtn").onclick=()=>loginTab(false);
 $("tabEmailBtn").onclick=()=>loginTab(true);const _tpb=$("tabPasswordBtn");if(_tpb)_tpb.onclick=()=>loginTab("password");
 $("tabPhoneBtn").onclick=()=>loginTab("phone");
 const errCode=e=>(e&&e.code)?" ("+e.code+")":"";
-const loginErrText=e=>t("loginFail")+errCode(e);
+const loginErrText=e=>{const c=(e&&e.code)||"";
+ if(["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(c))return t("googlePopupClosed");
+ if(c==="auth/unauthorized-domain")return t("googleDomain");
+ if(c==="auth/network-request-failed")return t("netFail");
+ return t("loginFail")+errCode(e)};
+const gateMsgSet=m=>{const gm=$("gateMsg");if(gm){gm.textContent=m||"";gm.hidden=!m}};
 if(sessionStorage.getItem("cbfRedirectLogin")){sessionStorage.removeItem("cbfRedirectLogin")}
 getRedirectResult(auth).then(r=>{if(r&&r.user){closeLogin();toast(t("loginOk"));if(isStaffRole()){location.hash="#/admin";route()}else justLoggedIn=true}})
- .catch(e=>{justLoggedIn=false;console.error("Google redirect login failed",e);loginMsg(loginErrText(e));toast(loginErrText(e),true)});
+ .catch(e=>{justLoggedIn=false;console.error("Google redirect login failed",e);loginMsg(loginErrText(e));gateMsgSet(loginErrText(e));toast(loginErrText(e),true)});
 async function doGoogleLogin(){
  justLoggedIn=true;const gb=$("googleLoginBtn"),gg=$("gateGoogleBtn"),gl=$("gateLoginGoogleBtn");if(gb)gb.disabled=true;if(gg)gg.disabled=true;if(gl)gl.disabled=true;
  try{await signInWithPopup(auth,new GoogleAuthProvider());closeLogin()}
@@ -5446,7 +5454,7 @@ async function doGoogleLogin(){
    try{sessionStorage.setItem("cbfRedirectLogin","1");await signInWithRedirect(auth,new GoogleAuthProvider());return}
    catch(e2){sessionStorage.removeItem("cbfRedirectLogin");e=e2;console.error("Google redirect login failed",e)}
   }
-  justLoggedIn=false;loginMsg(loginErrText(e));toast(loginErrText(e),true);
+  justLoggedIn=false;loginMsg(loginErrText(e));gateMsgSet(loginErrText(e));toast(loginErrText(e),true);
  }
  if(gb)gb.disabled=false;if(gg)gg.disabled=false;if(gl)gl.disabled=false;
 }
@@ -5481,7 +5489,7 @@ function otpStep(code){
  if(code)setTimeout(()=>$("otpCode").focus(),60);else setTimeout(()=>$("loginEmail").focus(),60);
 }
 function startResendCountdown(){
- otpResendLeft=60;const btn=$("resendOtpBtn");
+ otpResendLeft=30; /* 22.8.37: shorter resend wait */const btn=$("resendOtpBtn");
  clearInterval(otpResendTimer);
  const tick=()=>{btn.disabled=otpResendLeft>0;
   btn.textContent=otpResendLeft>0?t("resendWait",{n:num(otpResendLeft)}):t("resendOtp");
@@ -5490,32 +5498,43 @@ function startResendCountdown(){
 }
 async function sendEmailOtp(){
  const email=(otpEmail||val("loginEmail")).toLowerCase();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){loginMsg(t("emailBad"));toast(t("emailBad"),true);$("loginEmail").focus();return}
- /* 22.8.23: real verified Gmail only — temp/other email blocked */
- if(!isRealGmail(email)){loginMsg(t("gmailOnly"));toast(t("gmailOnly"),true);$("loginEmail").focus();return}
- if(($("hp-otp")&&$("hp-otp").value)||isObviousBot()){loginMsg(t("waitTry"));toast(t("waitTry"),true);return}
- if(!captchaOk("otp")){loginMsg(t("captchaNeed"));toast(t("captchaNeed"),true);return}
- if(!rateOk("otp")){loginMsg(t("tooMany"));toast(t("tooMany"),true);return}
- /* 22.8.5: per-email daily OTP cap (5/day) on this device; server cap in Apps Script */
+ const btn=$("sendOtpBtn");
+ /* 22.8.37: immediate feedback — button/message change on tap,
+    before any network check, so it never feels stuck. */
+ if(btn){btn.disabled=true;btn.textContent=t("sendingOtp")}
+ loginMsg(t("otpSendingFast"));
+ const fail=m=>{loginMsg(m);toast(m,true);if(btn){btn.disabled=false;btn.textContent=t("sendEmailOtp")}};
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){fail(t("emailBad"));$("loginEmail").focus();return}
+ if(!isRealGmail(email)){fail(t("gmailOnly"));$("loginEmail").focus();return}
+ if(($("hp-otp")&&$("hp-otp").value)||isObviousBot()){fail(t("waitTry"));return}
+ if(!captchaOk("otp")){fail(t("captchaNeed"));return}
+ if(!rateOk("otp")){fail(t("tooMany"));return}
  try{const k="cbf-otp-day",today=new Date().toISOString().slice(0,10);const rec=JSON.parse(localStorage.getItem(k)||"{}");
-  if(rec.date===today&&(rec.map||{})[email]>=5){loginMsg(t("otpDaily"));toast(t("otpDaily"),true);return}
+  if(rec.date===today&&(rec.map||{})[email]>=5){fail(t("otpDaily"));return}
   rec.date=today;rec.map=rec.map||{};rec.map[email]=(rec.map[email]||0)+1;localStorage.setItem(k,JSON.stringify(rec))}catch(e){}
- if(await isBanned("email",email)||await ipBanned()){loginMsg(t("banBlocked"));toast(t("banBlocked"),true);return}
- const btn=$("sendOtpBtn");btn.disabled=true;btn.textContent=t("sendingOtp");loginMsg("");
  try{
+  /* ban checks in parallel with a hard cap — a slow check must
+     not delay the code (rules still enforce bans server-side) */
+  const banned=await authTimeout(Promise.all([isBanned("email",email),ipBanned()]).then(x=>x.some(Boolean)),3500,false);
+  if(banned){fail(t("banBlocked"));return}
   const code=String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000));
   const now=Date.now();
-  await setDoc(await otpDocRef(email),{hash:await otpHash(email,code),exp:now+10*60*1000,attempts:0,at:now});
-  /* Apps Script webhook sends the email (MailApp); no-cors = fire-and-forget */
-  fetch(SHEET_WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
+  const ref=await otpDocRef(email);
+  const hash=await otpHash(email,code);
+  /* store + email in parallel: the mail takes longer to arrive
+     than the Firestore write, so the code is ready in time */
+  const store=setDoc(ref,{hash,exp:now+10*60*1000,attempts:0,at:now});
+  const send=fetch(SHEET_WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},
    body:JSON.stringify({action:"otp",email,code,lang,recaptchaToken:(()=>{try{return _capWidgets.otp!==undefined?grecaptcha.getResponse(_capWidgets.otp):""}catch(e){}return ""})()})}).catch(()=>{});
+  await store; /* must be stored before the user can verify */
+  send.catch(()=>{});
   resetCaptcha("otp");otpEmail=email;$("otpCode").value="";otpStep(true);startResendCountdown();
-  loginMsg(t("otpSent",{email}));toast(t("otpSent",{email}));
+  loginMsg(t("otpSent",{email})+" "+t("otpSpamNote"));toast(t("otpSent",{email}));
  }catch(e){
   console.error("Email OTP send failed",e);
-  loginMsg(loginErrText(e));toast(loginErrText(e),true);
+  fail(loginErrText(e));return;
  }
- btn.disabled=false;btn.textContent=t("sendEmailOtp");
+ if(btn){btn.disabled=false;btn.textContent=t("sendEmailOtp")}
 }
 async function verifyEmailOtp(){
  const email=otpEmail||val("loginEmail").toLowerCase();
@@ -5748,25 +5767,41 @@ async function findOwnProfile(u){
  if(isStaffRole())return{kind:"staff"};
  const cm=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
  if(cm)return{kind:"committee",profile:cm};
- if(em){try{const sn=await getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)));
-   if(!sn.empty)return{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){}}
+ let firstErr=null;
+ /* 22.8.37: own donor doc FIRST (pending members included) —
+    previously committee + verified-email queries ran first and a
+    slow/denied query could stall or misroute a general member. */
  if(u&&!u.isAnonymous&&u.uid){try{const sn=await getDoc(doc(db,"donors",u.uid));
-   if(sn.exists())return{kind:"donor",profile:{id:sn.id,...sn.data()}}}catch(e){}}
+   if(sn.exists())return{kind:"donor",profile:{id:sn.id,...sn.data()}}}catch(e){firstErr=e;console.error("Own profile load failed",e)}}
+ if(em){try{const sn=await getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)));
+   if(!sn.empty)return{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){firstErr=firstErr||e}}
  if(em){try{const sn=await getDocs(query(collection(db,"donors"),where("email","==",em),where("verified","==",true),limit(1)));
-   if(!sn.empty)return{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){}
+   if(!sn.empty)return{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){firstErr=firstErr||e}
   const vd=allDonors.find(x=>String(x.email||"").trim().toLowerCase()===em);
   if(vd)return{kind:"donor",profile:vd}}
+ if(firstErr)return{kind:"error",error:firstErr};
  return null;
 }
 async function checkProfileGate(u){
  const seq=++profileCheckSeq;
  if(!u){ownProfile=null;setAuthGate("gate");return}
  setAuthGate("checking");
- const found=await authTimeout(findOwnProfile(u),8000,{kind:"timeout"});
+ /* 22.8.37: retry profile lookup (slow phone/network) instead of
+    bouncing a logged-in general member back to the login gate */
+ let found=await authTimeout(findOwnProfile(u),7000,{kind:"timeout"});
  if(seq!==profileCheckSeq)return;
- if(found&&found.kind==="timeout"){ownProfile=null;setAuthGate("gate");
-  const gm=$("gateMsg");if(gm)gm.textContent=t("gateTimeout");toast(t("gateTimeout"),true);return}
- if(found){ownProfile=found.profile||null;setAuthGate("in");return}
+ for(let attempt=0;found&&(found.kind==="timeout"||found.kind==="error")&&attempt<2;attempt++){
+  gateMsgSet(t("gateProfileSlow"));
+  await new Promise(r=>setTimeout(r,700*(attempt+1)));
+  if(seq!==profileCheckSeq)return;
+  found=await authTimeout(findOwnProfile(u),7000,{kind:"timeout"});
+  if(seq!==profileCheckSeq)return;
+ }
+ if(found&&(found.kind==="timeout"||found.kind==="error")){ownProfile=null;setAuthGate("gate");
+  gateMsgSet(t("gateProfileFail"));toast(t("gateProfileFail"),true);return}
+ if(found){ownProfile=found.profile||null;gateMsgSet("");setAuthGate("in");
+  if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";
+  route();return}
  const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"||x.providerId==="password"));
  if(!google||!u.email){ownProfile=null;setAuthGate("gate");
   const gm=$("gateMsg");if(gm)gm.textContent=t("gateNeedGoogle");toast(t("gateNeedGoogle"),true);return}
@@ -5810,7 +5845,7 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
  if(!isBdMobile(phone)){msg.textContent=t("phoneBad");toast(t("phoneBad"),true);return}
  if(!$("gConsent").checked){msg.textContent=t("regNeedConsent");toast(t("regNeedConsent"),true);return}
  if(!$("gTerms").checked){msg.textContent=t("needTerms");toast(t("needTerms"),true);return}
- if(await isBanned("phone",phone)||await isBanned("email",u.email.toLowerCase())||await ipBanned()){
+ if(await authTimeout(Promise.all([isBanned("phone",phone),isBanned("email",u.email.toLowerCase()),ipBanned()]).then(x=>x.some(Boolean)),5000,false)){
   msg.textContent=t("banBlocked");toast(t("banBlocked"),true);return}
  /* 22.8.23: one mobile number = one account. Check before creating;
     the transaction + phoneIndex rules are the hard backstop. */
@@ -5818,7 +5853,7 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
   if(dupIdx.exists()&&dupIdx.data().donorId!==u.uid){
    msg.textContent=t("dupPhoneForgot");toast(t("dupPhoneForgot"),true);return}}catch(e){}
  const btn=$("gSubmit");btn.disabled=true;msg.textContent="";
- const regIp=await myIp().catch(()=>""),regFp=await deviceFingerprint().catch(()=>"");
+ const regIp=await authTimeout(myIp().catch(()=>""),3000,""),regFp=await authTimeout(deviceFingerprint().catch(()=>""),3000,"");
  try{
   const id=u.uid,em=u.email.toLowerCase();
   const photo=u.photoURL&&/^https:\/\//.test(u.photoURL)?u.photoURL:"";
@@ -5855,7 +5890,7 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
    area:val("gArea"),last:val("gLast"),hide:$("gHide").checked}))}catch(e){}
   recordAccountSignals(id,em,phone,id);
   toast(t("gateCreated",{id:num(vid)}));
-  setAuthGate("in");location.hash="#/me";route();
+  setAuthGate("in");location.hash="#/home";route();
  }catch(e){const dup=e&&String(e.message||"").includes("dup-phone");
   console.error("Auto profile create failed",e);
   if(dup){msg.textContent=t("dupPhone");toast(t("dupPhone"),true)}
@@ -5870,7 +5905,7 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
     last:val("gLast"),verified:false,status:"pending-fallback",email:em,uid:u.uid,volunteerId:""};
    try{localStorage.setItem("cbf-fallback-profile",JSON.stringify(ownProfile))}catch(_){}
    msg.textContent=t("gateFallback");toast(t("gateFallback"),true);
-   setTimeout(()=>{setAuthGate("in");location.hash="#/me";route()},2600);
+   setTimeout(()=>{setAuthGate("in");location.hash="#/home";route()},1200);
   }}
  }finally{busyEnd("gSubmit")}
 };
@@ -5882,8 +5917,9 @@ onAuthStateChanged(auth,async u=>{
  setTimeout(()=>{if(seq===authSeq&&authGateState==="checking"){
    if(!u){ownProfile=null;setAuthGate("gate")}
    else if(role&&currentUser===u)setAuthGate("in");
+   else if(currentUser===u){checkProfileGate(u)} /* retry, never bounce logged-in user to login */
    else{ownProfile=null;setAuthGate("gate");
-    const gm=$("gateMsg");if(gm)gm.textContent=t("gateTimeout")}}},12000);
+    gateMsgSet(t("gateTimeout"))}}},15000);
  if(u&&!u.isAnonymous&&u.email&&(u.email||"").toLowerCase()!==ADMIN&&await authTimeout(isBanned("email",(u.email||"").toLowerCase()),5000,false)){
   /* banned staff check: mods are exempt so a ban can never lock out the team */
   let staff=false;try{staff=await authTimeout(getDoc(doc(db,"mods",(u.email||"").toLowerCase())).then(x=>x.exists()),5000,false)}catch(e){}
@@ -5913,13 +5949,19 @@ onAuthStateChanged(auth,async u=>{
  if(role){startCounterListeners();buildAdminTabs()}else stopCounterListeners();
  if(u)logLoginToSheet(u.email||storedMemberEmail()||(u.phoneNumber?normPhone(u.phoneNumber):""),u.isAnonymous?"email-otp":(u.phoneNumber&&!u.email?"phone":"google"));
  try{refreshSocial()}catch(e){}try{renderMemberPostForms();refreshDonorRequestBadge()}catch(e){}
- if(u){try{await authTimeout(Promise.allSettled([loadSettings(),loadStats(),loadTeam(),loadBloodBanks(),loadDonors(true),loadEvents()]),8000,null)}catch(e){}loadRequests();loadMonthlyReports()}else stopReqLive();
+ /* 22.8.37 ROOT FIX: profile gate runs BEFORE heavy data loads.
+    Previously settings/stats/team/donors/events (up to 8s) had to
+    finish first, so a general member on a slow phone sat on
+    checking/login and never reached the main interface. Settings
+    gets a short cap (theme/maintenance), the rest loads after. */
+ if(u){await authTimeout(loadSettings(),2500,null)}else stopReqLive();
  const wasJustLoggedIn=justLoggedIn;justLoggedIn=false;
  await checkProfileGate(u);
  if(seq!==authSeq)return;
+ if(u&&authGateState==="in"){Promise.allSettled([loadStats(),loadTeam(),loadBloodBanks(),loadDonors(true),loadEvents()]).catch(()=>{});loadRequests();loadMonthlyReports()}
  if(wasJustLoggedIn&&u&&authGateState==="in"){
   if(isStaffRole()){toast(t("welcomeBack"));location.hash="#/admin"}
-  else if(MAINTENANCE)toast(t((u.isAnonymous||(u.phoneNumber&&!u.email))?"maintStaffGoogle":"notStaff"),true)}
+  /* 22.8.37: registered general members enter even in private mode */}
  route();
 });
 
