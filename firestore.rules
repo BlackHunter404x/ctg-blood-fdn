@@ -46,7 +46,10 @@ service cloud.firestore {
     }
     // ব্যান তালিকা: bans/phone_01... / bans/email_... / bans/ip_...
     function phoneBanned(phone) {
-      return exists(/databases/$(database)/documents/bans/$('phone_' + phone));
+      return exists(/databases/$(database)/documents/bans/$('phone_' + phone))
+        && !(get(/databases/$(database)/documents/bans/$('phone_' + phone)).data.get('until', 0) is int
+             && get(/databases/$(database)/documents/bans/$('phone_' + phone)).data.get('until', 0) > 0
+             && get(/databases/$(database)/documents/bans/$('phone_' + phone)).data.get('until', 0) <= request.time.toMillis());
     }
     // 22.8.23: registration only with a real verified Gmail
     function isGmail(email) {
@@ -55,7 +58,10 @@ service cloud.firestore {
     }
     function emailBanned(email) {
       return email is string && email.size() > 0
-        && exists(/databases/$(database)/documents/bans/$('email_' + email));
+        && exists(/databases/$(database)/documents/bans/$('email_' + email))
+        && !(get(/databases/$(database)/documents/bans/$('email_' + email)).data.get('until', 0) is int
+             && get(/databases/$(database)/documents/bans/$('email_' + email)).data.get('until', 0) > 0
+             && get(/databases/$(database)/documents/bans/$('email_' + email)).data.get('until', 0) <= request.time.toMillis());
     }
 
     // রক্তদাতা: শুধু অনুমোদিত দাতা সবার জন্য; নিবন্ধন সবার জন্য (verified:false বাধ্যতামূলক)
@@ -132,7 +138,14 @@ service cloud.firestore {
                     && request.resource.data.volunteerId.matches('CBF-[0-9]{4,}')
                     && getAfter(/databases/$(database)/documents/counters/volunteer).data.next
                          == request.resource.data.volunteerSerial + 1;
-      allow update, delete: if isStaff();
+      // 22.8.39 admin full; moderator may only approve/unapprove
+      // a member (verified/status/badge/ID), never delete/restrict.
+      allow update, delete: if isAdmin();
+      allow update: if isMod()
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['verified', 'status', 'badge', 'phone',
+                                   'volunteerId', 'volunteerIdAt']);
       // 22.8.32: bio owner-editable again (Facebook-style profile).
       // 22.8.30: owner updates own donor-necessary profile fields
       // directly, NO admin approval (name BN/EN, group, phone,
@@ -233,7 +246,7 @@ service cloud.firestore {
                     && okStr('regIp', 64) && okStr('deviceHash', 80)
                     && okStr('deviceInfo', 220)
                     && request.resource.data.get('consent', false) is bool;
-      allow delete: if isStaff();
+      allow delete: if isAdmin();
       // 22.8.30: owner may read own private doc (needed for the
       // atomic phoneIndex swap) and update own phone/email/
       // occupation/present place directly, no approval. Stored
@@ -242,7 +255,7 @@ service cloud.firestore {
       allow read: if isStaff()
                   || (signedIn()
                       && resource.data.get('uid', '') == request.auth.uid);
-      allow update: if isStaff()
+      allow update: if isAdmin()
                     || (signedIn()
                         && resource.data.get('uid', '') == request.auth.uid
                         && request.resource.data.get('uid', '')
@@ -282,7 +295,7 @@ service cloud.firestore {
                           'photo','status','at','createdAt']);
       allow read: if isStaff()
                     || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isStaff();
+      allow update, delete: if isAdmin();
     }
     // আবেদনের গোপন কোড: তৈরি সবার জন্য, পড়া শুধু স্টাফ
     match /secrets/{id} {
@@ -410,7 +423,7 @@ service cloud.firestore {
                     || (request.auth != null
                         && request.auth.token.get('email', '') != ''
                         && resource.data.email == request.auth.token.email);
-      allow update, delete: if isStaff();
+      allow update, delete: if isAdmin();
     }
 
     // জরুরি আবেদন
@@ -595,8 +608,8 @@ service cloud.firestore {
     // ভলান্টিয়ার আইডি এই পাবলিক ডকে কখনো বসানো যাবে না (ওটা committeePrivate-এ)।
     match /committee/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
-      allow create: if isStaff() && !('volunteerId' in request.resource.data);
-      allow update: if isStaff()
+      allow create: if isAdmin() && !('volunteerId' in request.resource.data);
+      allow update: if isAdmin()
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '');
       // 22.8.35: committee owner Edit Profile may change ONLY
@@ -622,16 +635,16 @@ service cloud.firestore {
                     && request.resource.data.get('bio', '').size() <= 300
                     && request.resource.data.get('bioEn', '') is string
                     && request.resource.data.get('bioEn', '').size() <= 300;
-      allow delete: if isStaff();
+      allow delete: if isAdmin();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়
     match /committeePrivate/{id} {
-      allow delete: if isStaff();
+      allow delete: if isAdmin();
       // 22.8.30: committeePrivate is staff-only. Profile edit no
       // longer writes DOB/NID/backup/emergency (stored data kept);
       // volunteerId was and stays staff-only, never owner.
       allow read: if isStaff();
-      allow create, update: if isStaff()
+      allow create, update: if isAdmin()
                     && request.resource.data.keys()
                          .hasOnly(['volunteerId', 'dob', 'nid', 'backupPhone',
                                    'emergencyName', 'emergencyPhone'])
@@ -665,7 +678,7 @@ service cloud.firestore {
                          ['title', 'titleEn', 'date', 'place', 'type', 'category',
                           'image', 'images', 'desc', 'descEn', 'announce',
                           'authorName', 'authorEmail', 'authorBadge', 'status',
-                          'publishAt', 'createdAt'])
+                          'publishAt', 'createdAt', 'pinned', 'pinnedAt'])
                     && request.resource.data.title is string
                     && request.resource.data.title.size() >= 1
                     && request.resource.data.title.size() <= 200
@@ -701,12 +714,15 @@ service cloud.firestore {
                     && request.resource.data.get('status', 'approved')
                        in ['approved', 'pending', 'rejected']
                     && request.resource.data.get('publishAt', 0) is int
-                    && request.resource.data.get('publishAt', 0) >= 0;
+                    && request.resource.data.get('publishAt', 0) >= 0
+                    && (!('pinned' in request.resource.data)
+                        || request.resource.data.pinned is bool)
+                    && request.resource.data.get('pinnedAt', 0) is int;
     }
     // ব্লাড ব্যাংক ডিরেক্টরি: পড়া সবার জন্য, লেখা শুধু স্টাফ
     match /bloodbanks/{id} {
       allow read: if request.auth != null; /* 22.8.5: login-gated site, no public read */
-      allow write: if isStaff();
+      allow write: if isAdmin();
     }
     // শপ পণ্য (v74): পড়া সবার জন্য, আপলোড/মোছা শুধু স্টাফ।
     // শপ পেজ সাধারণ মানুষের কাছে লুকানো থাকে settings.showShop
@@ -882,7 +898,12 @@ service cloud.firestore {
       allow list: if isStaff();
       allow create, update: if isAdmin()
                     && request.resource.data.keys().hasOnly(
-                         ['type', 'value', 'reason', 'at', 'by'])
+                         ['type', 'value', 'reason', 'at', 'by',
+                          'days', 'until', 'permanent'])
+                    && request.resource.data.get('days', 0) is int
+                    && request.resource.data.get('days', 0) >= 0
+                    && request.resource.data.get('until', 0) is int
+                    && request.resource.data.get('permanent', true) is bool
                     && request.resource.data.type in ['email', 'phone', 'ip']
                     && request.resource.data.value is string
                     && request.resource.data.value.size() >= 3

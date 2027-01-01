@@ -936,7 +936,7 @@ html[data-theme="dark"]{--glass:#12203e;--glassStrong:#16264a;--glassSoft:#0f1c3
 .urgCritical{background:#8c0a20!important;color:#fff!important}.urgToday{background:#e67e22!important;color:#fff!important}.urgPlanned{background:#1d5fa8!important;color:#fff!important}
 .reqDoneCard{opacity:.78}.reqDoneCard .badge.green{background:#12805c;color:#fff}
 .progressBar{height:12px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:8px 0}.progressBar i{display:block;height:100%;background:linear-gradient(90deg,#12805c,#2fbf8f);border-radius:99px}
-.reportBtn{opacity:.75}.reportBtn:hover{opacity:1}
+.waIco{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#25d366;color:#fff;vertical-align:middle}.waIco svg{width:19px;height:19px;fill:#fff}.pinnedBox{border:2px solid #f5b301}.permModal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(20,8,12,.55);padding:16px}.permCard{background:#fff;color:#241016;border-radius:22px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}.locBtnRow{margin:8px 0}.reportBtn{opacity:.75}.reportBtn:hover{opacity:1}
 .logFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .memberCardPreview{max-width:560px;margin:14px auto;border-radius:22px;overflow:hidden;box-shadow:0 18px 45px rgba(10,36,80,.22);background:linear-gradient(135deg,#0a2450,#123a7d 55%,#8c0a20);color:#fff;padding:22px}
 .memberCardPreview img.qr{width:118px;height:118px;background:#fff;border-radius:12px;padding:6px}
@@ -1587,7 +1587,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <h1 class="srOnly" data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</h1>
 </div>
 <div class="card volNotice"><span class="kicker" data-i18n="vaNoticeK">নোটিশ</span><img src="volunteer-poster-2027.jpg" alt="চট্টগ্রাম ব্লাড ফাউন্ডেশনে স্বেচ্ছাসেবী সংগ্রহ কার্যক্রম ২০২৭ — আবেদনের সময়সীমা ১ জানুয়ারি থেকে ৩১ জানুয়ারি ২০২৭ / CBF Volunteer Recruitment 2027" width="1200" height="1200" loading="lazy" decoding="async"><a class="btn" href="#/volunteer-apply" data-i18n="vaApplyBtn">আবেদন করুন</a><button class="btn ghost vaShareBtn" id="vaShareBtn" type="button" data-i18n="vaShareBtn">🔗 আবেদনের লিংক শেয়ার করুন</button><a class="vaDirectLink muted small" href="https://ctg-blood-fdn.pages.dev/#/volunteer-apply">https://ctg-blood-fdn.pages.dev/#/volunteer-apply</a></div>
-<div class="card homeMonthly" id="homeMonthly" aria-live="polite"><div class="skel"></div></div>
+<div id="pinnedPostBox"></div><div class="card homeMonthly" id="homeMonthly" aria-live="polite"><div class="skel"></div></div>
 <div class="homeServices">
 <a class="card svcCard" href="#/donors"><span class="svcIc" aria-hidden="true">🩸</span><h3 data-i18n="svcFindT">রক্তদাতা ও সদস্য খুঁজুন</h3><p data-i18n="svcFindD">গ্রুপ ও এলাকা দিয়ে প্রস্তুত দাতা খুঁজুন।</p><span class="btn sm" data-i18n="svcFindBtn">খুঁজুন</span></a>
 <a class="card svcCard" href="#/urgent"><span class="svcIc" aria-hidden="true">🚨</span><h3 data-i18n="svcReqT">রক্তের অনুরোধ পাঠান</h3><p data-i18n="svcReqD">রোগীর জন্য জরুরি বা নির্ধারিত রক্তের আবেদন দিন।</p><span class="btn sm" data-i18n="svcReqBtn">অনুরোধ দিন</span></a>
@@ -1689,7 +1689,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <div class="field"><label for="rocc" data-i18n="fOccupation">পেশা (ঐচ্ছিক)</label><input id="rocc"></div>
 <div class="field"><label for="rni"><span data-i18n="fNid">NID / জন্মনিবন্ধন নম্বর</span> *</label><input id="rni" inputmode="numeric"></div>
 </div>
-<div class="addrBlock"><h4 data-i18n="presentAddr">বর্তমান ঠিকানা</h4>
+<div class="addrBlock"><h4 data-i18n="presentAddr">বর্তমান ঠিকানা</h4><p class="locBtnRow"><button type="button" class="btn ghost sm locFillBtn" data-loc="pv,pd,pu,pa">📍 <span data-i18n="locBtn">আমার লোকেশন দিয়ে ঠিকানা বসান</span></button></p>
 <div class="row">
 <div class="field"><label for="pv"><span data-i18n="fDivision">বিভাগ</span> *</label><select id="pv"></select></div>
 <div class="field"><label for="pd"><span data-i18n="fDistrict">জেলা</span> *</label><select id="pd"></select></div>
@@ -1848,7 +1848,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <figure><a href="event-idcard-4.jpg" target="_blank" rel="noopener"><img src="event-idcard-4.jpg" alt="আইডি কার্ড বিতরণ" loading="lazy" decoding="async"></a><figcaption data-i18n="capIdCard">আইডি কার্ড বিতরণ ও ভবিষ্যৎ পরিকল্পনা নিয়ে সভা</figcaption></figure>
 <figure><a href="event-idcard-5.jpg" target="_blank" rel="noopener"><img src="event-idcard-5.jpg" alt="আইডি কার্ড বিতরণ" loading="lazy" decoding="async"></a><figcaption data-i18n="capIdCard">আইডি কার্ড বিতরণ ও ভবিষ্যৎ পরিকল্পনা নিয়ে সভা</figcaption></figure>
 </div>
-<div id="memberPostBoxEvents"></div>
+
 <div class="tabs" id="eventTabs">
 <button type="button" data-ev="all" class="on" data-i18n="evAll">সব</button>
 <button type="button" data-ev="upcoming" data-i18n="evUpcoming">আসন্ন</button>
@@ -2150,7 +2150,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <div class="field"><label for="gGroup"><span data-i18n="fGroup">রক্তের গ্রুপ</span> *</label><select id="gGroup"></select></div>
 <div class="field"><label for="gGender"><span data-i18n="fGender">লিঙ্গ</span> *</label><select id="gGender"><option value="m" data-i18n="male">পুরুষ</option><option value="f" data-i18n="female">নারী</option></select></div>
 </div>
-<div class="row">
+<p class="locBtnRow"><button type="button" class="btn ghost sm locFillBtn" data-loc="gDivision,gDistrict,gUpazila,gArea">📍 <span data-i18n="locBtn">আমার লোকেশন দিয়ে ঠিকানা বসান</span></button></p><div class="row">
 <div class="field"><label for="gDivision"><span data-i18n="fDivision">বিভাগ</span> *</label><select id="gDivision"></select></div>
 <div class="field"><label for="gDistrict"><span data-i18n="fDistrict">জেলা</span> *</label><select id="gDistrict"></select></div>
 <div class="field"><label for="gUpazila"><span data-i18n="fUpazila">উপজেলা / থানা</span> *</label><input id="gUpazila" maxlength="80" autocomplete="off" name="x-gUpazila-field" data-lpignore="true"></div>
@@ -2735,10 +2735,7 @@ const isBdMobile=v=>/^01[3-9]\d{8}$/.test(enDigits(String(v||"")).replace(/[\s\-
    browser-checked only (ipify) — VPN/mobile data changes it, so email +
    phone bans are the reliable ones. Staff/super-admin are never blocked. */
 const banDocId=(type,value)=>type+"_"+String(value||"").trim().toLowerCase();
-async function isBanned(type,value){
- if(!value)return false;
- try{const sn=await getDoc(doc(db,"bans",banDocId(type,value)));return sn.exists()}catch(e){return false}
-}
+async function isBanned(type,value){try{const sn=await getDoc(doc(db,"bans",banDocId(type,value)));if(!sn.exists())return false;const b=sn.data()||{};return !(b.until&&Number(b.until)<=Date.now())}catch(e){return false}} /* 22.8.39 ban duration/permanent */
 let _myIp=null;
 async function myIp(){
  if(_myIp!==null)return _myIp;
@@ -2832,6 +2829,8 @@ Object.assign(T.en,{tabPassword:"Password",tabEmailCode:"Email code",passwordLbl
 Object.assign(T.en,{forgotBtn:"Forgot password?",forgotNeedGmail:"Enter your registered Gmail address to get a new-password link.",forgotSent:"✅ A new-password link was sent to that Gmail (check spam too). If your account was opened with Google and has no password, log in with Google or email OTP instead.",forgotFail:"Could not send the link. Check the Gmail address and try again, or use Google login / email OTP.",gmailOnly:"Registration is only with a real, verified Gmail (@gmail.com). Temp/disposable or other email is not allowed — please try again with your own Gmail.",dupPhoneForgot:"An account already exists with this mobile number — one number, one account. Do not open a new account; log in to the existing one, or use 'Forgot password?' if you forgot the password.",tabAlerts:"🚨 Alerts",alertsNone:"No alerts.",alertSameIp:"Multiple accounts from the same IP",alertSameDevice:"Multiple accounts from the same device",alertImeiNote:"A website cannot read a phone IMEI (browsers do not allow it) — matching uses IP + device fingerprint instead.",alertResolve:"Mark resolved",alertResolved:"Resolved",changeFrom:"Current",changeTo:"Requested",peMajorNote:"You can update all your own profile details yourself — no approval needed; saving updates it for everyone immediately.",peEmail:"Email",peDob:"Date of birth",peNid:"NID / ID number (optional)",peSavedOwn:"✅ Profile updated.",joinPrefillNote:"The details you gave when opening the account are filled in automatically — edit if needed, no need to type again."});
 Object.assign(T.bn,{peNameBn:"নাম (বাংলা)",peNameEn:"নাম (English)",pcLockedVerified:"🔒 Verified হওয়ার পর ফটোকার্ড বানাতে পারবেন। কমিটি সদস্যরা অটো verified।",peVerifyNote:"প্রোফাইলের তথ্য সেভ করলেই অটো আপডেট হবে — অনুমোদন লাগবে না। তবে verified badge ও ফটোকার্ড স্টাফ যাচাই অনুমোদনের পরই পাবেন; কমিটি সদস্যরা অটো verified।",peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। শুধু রক্তদাতার প্রয়োজনীয় তথ্য রাখা হয়েছে; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)",fbIntro:"পরিচিতি",fbAddBio:"নিজের সম্পর্কে কিছু লিখুন (Bio)",peClose:"বন্ধ করুন",peCancel:"বাতিল",peCommitteeNote:"কমিটির মূল তথ্য (নাম, পদবী, রক্তের গ্রুপ, মোবাইল, ইমেইল, ঠিকানা) কমিটি পেজের মতোই থাকবে — এখানে বদলানো যাবে না। শুধু ছবি, Bio আর ফটোকার্ড বদলাতে পারবেন।",peCommitteeCore:"🔒 কমিটির মূল তথ্য (শুধু দেখার জন্য)"});
 Object.assign(T.en,{peNameBn:"Name (Bengali)",peNameEn:"Name (English)",pcLockedVerified:"🔒 You can make a photo card after you are verified. Committee members are auto-verified.",peVerifyNote:"Profile information updates automatically when saved — no approval needed. The verified badge and photo card are available only after staff verification approval; committee members are auto-verified.",peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Only donor-necessary details are kept here; saving updates automatically, no approval needed.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)",fbIntro:"Intro",fbAddBio:"Write something about yourself (Bio)",peClose:"Close",peCancel:"Cancel",peCommitteeNote:"Committee core information (name, designation, blood group, mobile, email, address) stays exactly as on the committee page and cannot be changed here. You can change only your photo, bio and photo card.",peCommitteeCore:"🔒 Committee core information (read-only)"});
+Object.assign(T.bn,{locBtn:"📍 আমার লোকেশন দিয়ে ঠিকানা বসান",locAsking:"লোকেশন নেওয়া হচ্ছে… অনুমতি দিন",locDone:"✅ লোকেশন থেকে বিভাগ/জেলা/উপজেলা/এলাকা বসানো হয়েছে — দরকার হলে বদলে নিন",locFail:"লোকেশন পাওয়া যায়নি — অনুমতি দিন অথবা নিজে লিখুন",permTitle:"অনুমতি দিন",permSub:"ভালো সেবার জন্য লোকেশন ও নোটিফিকেশনের অনুমতি দিন। লোকেশন দিয়ে আপনার এলাকার দাতা সহজে মিলবে, নোটিফিকেশনে জরুরি নোটিশ পাবেন।",permAllow:"✅ অনুমতি দিন",permLater:"পরে",pinnedT:"📌 পিন করা পোস্ট",pinBtn:"📌 পিন করুন",unpinBtn:"পিন তুলুন",pinnedBadge:"📌 পিন করা",banDuration:"মেয়াদ",banPermanent:"স্থায়ী (Permanent)",banDays:"{n} দিন",banUntil:"{date} পর্যন্ত",suspendBtn:"⏸️ সাসপেন্ড",restrictBtn:"🔒 রেস্ট্রিক্ট",adminOnly:"এটা শুধু অ্যাডমিন করতে পারবেন",modPowerNote:"মডারেটর: পোস্ট/ফিডব্যাক অনুমোদন ও মোছা। অ্যাডমিন: সবকিছু, সাসপেন্ড/ব্যান/IP ব্যানসহ।",noticeBroadcast:"📢 নোটিশ পাঠান (সবার নোটিফিকেশন)",waIconLbl:"WhatsApp"});
+Object.assign(T.en,{locBtn:"📍 Fill address from my location",locAsking:"Getting location… please allow",locDone:"✅ Division/district/upazila/area filled from location — edit if needed",locFail:"Location not found — allow permission or type it yourself",permTitle:"Allow permissions",permSub:"Allow location and notifications for better service. Location helps match nearby donors, notifications bring urgent notices.",permAllow:"✅ Allow",permLater:"Later",pinnedT:"📌 Pinned Post",pinBtn:"📌 Pin",unpinBtn:"Unpin",pinnedBadge:"📌 Pinned",banDuration:"Duration",banPermanent:"Permanent",banDays:"{n} days",banUntil:"until {date}",suspendBtn:"⏸️ Suspend",restrictBtn:"🔒 Restrict",adminOnly:"Only an admin can do this",modPowerNote:"Moderator: approve/remove posts & feedback. Admin: everything, including suspend/ban/IP ban.",noticeBroadcast:"📢 Send notice (notify everyone)",waIconLbl:"WhatsApp"});
 /* Version 22.8.37: general-member login entry + fast email code */
 Object.assign(T.bn,{gateRetry:"আবার চেষ্টা করুন",gateProfileSlow:"প্রোফাইল লোড হতে দেরি হচ্ছে — আবার চেষ্টা করা হচ্ছে…",gateProfileFail:"লগইন হয়েছে, কিন্তু প্রোফাইল লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।",googlePopupClosed:"Google লগইন বাতিল হয়েছে। আবার Google বাটনে চাপ দিন।",googleDomain:"এই ওয়েবসাইটের ঠিকানা Google লগইনের জন্য অনুমোদিত নয়। সঠিক লিংক থেকে খুলুন।",otpSendingFast:"কোড পাঠানো হচ্ছে… Gmail ইনবক্স ও Spam/Promotions ফোল্ডার দেখুন।",otpSpamNote:"কোড না এলে Spam/Promotions ফোল্ডার দেখুন; ৩০ সেকেন্ড পর আবার পাঠাতে পারবেন।"});
 Object.assign(T.en,{gateRetry:"Try again",gateProfileSlow:"Profile is taking long to load — retrying…",gateProfileFail:"You are logged in, but your profile could not be loaded. Check your internet and try again.",googlePopupClosed:"Google login was cancelled. Please tap the Google button again.",googleDomain:"This website address is not authorised for Google login. Please open the correct link.",otpSendingFast:"Sending the code… Check your Gmail inbox and Spam/Promotions folders.",otpSpamNote:"If the code does not arrive, check Spam/Promotions; you can resend after 30 seconds."});
@@ -2843,7 +2842,7 @@ const ROUTES=["home","me","donors","myrequests","urgent","join","about","team","
    last-known value only prevents a brief flash before settings load. */
 let MAINTENANCE=(()=>{try{return localStorage.getItem("cbf-maintenance")==="1"}catch(e){return false}})();
 /* v52: maintenance bypass is for BOTH staff roles — admin and moderator */
-const isStaffRole=()=>role==="admin"||role==="mod";
+const isStaffRole=()=>role==="admin"||role==="mod";const isAdminRole=()=>role==="admin"; /* 22.8.39 admin full, moderator limited */
 /* v74: Shop & Blog hidden from public by default (settings/site
    showShop/showBlog absent or false = hidden). Staff always preview.
    Admin turns them on from Admin Panel > Settings. */
@@ -3337,7 +3336,7 @@ function renderDonors(){
   <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${committeeBadge(m,17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
   <p style="margin:2px 0"><span class="badge red">${t("committeeLbl")}</span> <span class="badge">${esc(loc(m,"role"))}</span></p>
   ${profilePlace(m)?`<p class="dMeta">📍 ${esc(profilePlace(m))}</p>`:""}
-  <div class="dActions">${contact}<a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div></div>`};
+  <div class="dActions">${contact}${waIconBtn(ph)}<a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm reportBtn" data-report="committee:${esc(m.id)}:${esc(loc(m,"name"))}">🚩 ${t("reportT")}</button></div></div>`};
  const total=donors.length+team.length;
  $("donorCount").textContent=t("donorCount",{n:num(total)});
  $("donorList").innerHTML=total?team.map(teamCard).join("")+donors.map(donorCard).join("")
@@ -3858,7 +3857,7 @@ function renderTeam(){
   <p class="muted small">${esc(loc(m,"cat"))}${m.tenure?" · "+t("tenure")+": "+esc(num(m.tenure)):""}</p>
   ${profilePlace(m)?`<p class="muted small">📍 ${esc(profilePlace(m))}</p>`:""}
   ${women&&S.womenContact?`<p class="small">${t("womenContactLbl")}: ${esc(S.womenContact)}</p>`:""}
-  <div class="bbActions" style="justify-content:center"><a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a>${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">🟢 ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}${fb?`<a class="btn navy sm" target="_blank" rel="noopener" href="${esc(fb)}">f ${t("fbViewProfile")}</a>`:""}</div></div>`;
+  <div class="bbActions" style="justify-content:center"><a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a>${phOk?`<a class="btn green sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">${WA_SVG} ${t("waConnect")}</a><a class="btn sm" href="tel:${esc(ph)}">📞 ${t("bbCall")}</a>`:""}${fb?`<a class="btn navy sm" target="_blank" rel="noopener" href="${esc(fb)}">f ${t("fbViewProfile")}</a>`:""}</div></div>`;
  };
  /* Top row: President | Advisor | Advisor | Vice President (sides).
     Picked by role when recognisable, else by saved order positions
@@ -4453,7 +4452,7 @@ function profilePostsHtml(names,email){
   .filter(e=>(em&&String(e.authorEmail||"").trim().toLowerCase()===em)||ns.includes(String(e.authorName||"").trim()))
   .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0)))
   .slice(0,20);
- const canPost=!!currentUser&&(isStaffRole()||(em&&myEmail()===em));
+ const canPost=!!currentUser&&!!em&&myEmail()===em; /* 22.8.39 visitor: rating/feedback/report only, no post */
  return (canPost?'<div id="memberPostBoxProfile"></div>':"")
   +`<h3 class="secTitle">${t("profPostsT")}</h3><div class="eventFeed">`
   +(mine.length?mine.map(blogPostCard).join("")
@@ -4901,6 +4900,47 @@ function startNotifyPoll(){
  _notifyPoll=setInterval(()=>{if(document.hidden)return;loadSettings();loadEvents()},300000)}
 document.addEventListener("visibilitychange",()=>{
  if(!document.hidden&&notifyOptedIn()){loadSettings();loadEvents()}});
+/* 22.8.39 location autofill (free reverse geocode, editable) */
+const _normPlace=x=>String(x||"").toLowerCase().replace(/ division| district| upazila| thana/g,"").replace(/chittagong/g,"chattogram").replace(/barisal/g,"barishal").replace(/comilla/g,"cumilla").replace(/jessore/g,"jashore").replace(/bogra/g,"bogura").replace(/[^a-z]/g,"");
+function _matchPlace(name,keys){const n=_normPlace(name);if(!n)return "";
+ for(const k of keys){if(_normPlace(PLACE_EN[k]||k)===n||_normPlace(k)===n)return k}
+ for(const k of keys){const e=_normPlace(PLACE_EN[k]||"");if(e&&(n.includes(e)||e.includes(n)))return k}return ""}
+async function fillFromLocation(divId,distId,upaId,areaId,btn){
+ if(!navigator.geolocation){toast(t("locFail"),true);return}
+ if(btn)btn.disabled=true;toast(t("locAsking"));
+ try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:12000,maximumAge:60000}));
+  const {latitude:la,longitude:lo}=pos.coords;
+  const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);
+  const j=await r.json();
+  const adm=(j.localityInfo&&j.localityInfo.administrative)||[];
+  const names=[j.city,j.locality,j.principalSubdivision,...adm.map(a=>a.name)].filter(Boolean);
+  let dist="";for(const n of names){dist=_matchPlace(n,Object.values(DIVISIONS).flat());if(dist)break}
+  let div=dist?divisionForDistrict(dist):"";
+  if(!div)for(const n of names){div=_matchPlace(n,Object.keys(DIVISIONS));if(div)break}
+  if(div&&$(divId)){$(divId).value=div;fillDistricts(divId,distId,false)}
+  if(dist&&$(distId))$(distId).value=dist;
+  const upa=names.find(n=>n&&_normPlace(n)!==_normPlace(dist)&&_normPlace(n)!==_normPlace(div))||"";
+  if(upa&&$(upaId)&&!$(upaId).value)$(upaId).value=upa;
+  if(j.locality&&$(areaId)&&!$(areaId).value)$(areaId).value=j.locality;
+  toast(div||dist?t("locDone"):t("locFail"),!(div||dist));
+ }catch(e){toast(t("locFail"),true)}
+ if(btn)btn.disabled=false}
+document.querySelectorAll(".locFillBtn").forEach(b=>b.onclick=()=>{const [a,c,d,e]=b.dataset.loc.split(",");fillFromLocation(a,c,d,e,b)});
+/* 22.8.39 permission prompt on entry (once, after login) */
+function maybePermissionPrompt(){
+ try{if(localStorage.getItem("cbf-perm-asked")==="1")return}catch(e){}
+ if(authGateState!=="in")return;
+ const needN=notifySupported()&&Notification.permission==="default";
+ if(!needN&&!navigator.geolocation)return;
+ const m=document.createElement("div");m.className="permModal";m.id="permModal";
+ m.innerHTML=`<div class="permCard" role="dialog" aria-modal="true"><div style="font-size:2.4rem">📍🔔</div><h3>${t("permTitle")}</h3><p class="muted">${t("permSub")}</p><p><button type="button" class="btn" id="permAllow">${t("permAllow")}</button> <button type="button" class="btn ghost" id="permLater">${t("permLater")}</button></p></div>`;
+ document.body.appendChild(m);
+ const done=()=>{try{localStorage.setItem("cbf-perm-asked","1")}catch(e){}m.remove()};
+ m.querySelector("#permLater").onclick=done;
+ m.querySelector("#permAllow").onclick=async()=>{done();
+  if(needN&&!notifyOptedIn())await toggleNotify();
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>{},()=>{},{timeout:8000});};}
+setInterval(()=>{if(authGateState==="in")maybePermissionPrompt()},4000);
 $("nbNotify").onclick=toggleNotify;
 $("notifyBtnFoot").onclick=toggleNotify;
 $("nbClose").onclick=()=>{try{localStorage.setItem("cbf-banner-dismissed",_bannerKey)}catch(e){}$("noticeBanner").hidden=true};
@@ -5197,7 +5237,7 @@ async function renderMyMemberPosts(prefix){
  }catch(e){box.innerHTML=""}
 }
 function renderMemberPostForms(){
- [["memberPostBoxEvents","mpE"],["memberPostBoxBlog","mpB"],["memberPostBoxProfile","mpP"]].forEach(([boxId,prefix])=>{
+ [["memberPostBoxBlog","mpB"],["memberPostBoxProfile","mpP"]] /* 22.8.39 post only blog + own profile */.forEach(([boxId,prefix])=>{
   const box=$(boxId);if(!box)return;
   box.innerHTML=memberPostFormHtml(prefix);
   box.querySelectorAll("[data-mp-login]").forEach(b=>b.onclick=openLogin);
@@ -5239,7 +5279,7 @@ function renderMemberPostForms(){
 /* ================= Events (Facebook-style posts) ================= */
 async function loadEvents(){
  try{const sn=await getDocs(query(collection(db,"events"),limit(500)));allEvents=sn.docs.map(d=>({id:d.id,...d.data()})).filter(e=>!e.status||e.status==="approved");_eventsLoaded=true}catch(e){allEvents=[]}
- renderEvents();renderBlog();loadPostSocial();
+ renderEvents();renderBlog();renderPinned();loadPostSocial();
  if(currentRoute==="profile")renderProfile();
 }
 function eventImages(e){
@@ -5292,6 +5332,8 @@ $("eventTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{eventFilter=
    women's/hidden numbers never shown). Blog recent posts = events.
    Partners read from settings.partners text (one per line:
    Name | Area | Phone) when admin fills it; otherwise coming soon. */
+const WA_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>';
+const waIconBtn=ph=>{const p=normPhone(ph||"");return isBdMobile(p)?`<a class="waIco" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/880${esc(p.slice(1))}">${WA_SVG}</a>`:""};
 function renderVolunteers(){const box=$("volList");if(!box)return;
  const team=teamDisplayList(typeof allTeam!=="undefined"?allTeam:[]);
  const donors=(typeof allDonors!=="undefined"?allDonors:[]).slice()
@@ -5301,7 +5343,7 @@ function renderVolunteers(){const box=$("volList");if(!box)return;
   <h3><a class="profLink" href="${esc(prof)}">${esc(loc(m,"name"))}</a>${committeeBadge(m,17)}</h3>${bloodCardBadge(m.bloodGroup)}</div>
   <p style="margin:2px 0"><span class="badge red">${t("committeeLbl")}</span> <span class="badge">${esc(loc(m,"role"))}</span></p>
   ${profilePlace(m)?`<p class="dMeta">📍 ${esc(profilePlace(m))}</p>`:""}
-  <div class="dActions"><a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a><button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button></div></div>`};
+  <div class="dActions"><a class="btn ghost sm" href="${esc(prof)}">👤 ${t("profView")}</a>${waIconBtn(m.phone)}<button type="button" class="btn sm" data-donor-request="committee:${esc(m.id)}">${t("drBtn")}</button></div></div>`};
  const donorCard=x=>{const area=profilePlace(x);
   const initial=esc(String(x.name||"🩸").trim().charAt(0));
   return `<div class="card hover donorCard"><div class="donorTop"><span class="dAvatar" aria-hidden="true">${initial}</span>
@@ -5324,12 +5366,17 @@ function blogPostCard(e){
  const imgs=eventImages(e);
  return `<article class="card fbPost"><div class="fbHead"><img class="fbAvatar" src="logo.jpg" alt="" loading="lazy" decoding="async">
   <div class="fbWho">${authorLineHtml(e)}<small>${esc(fmtDate(e.date))}</small></div>
-  ${e.announce===true?`<span class="badge red">📢 ${t("evAnnounced")}</span>`:""}</div>
+  ${e.pinned===true?`<span class="badge amber">${t("pinnedBadge")}</span>`:""}${e.announce===true?`<span class="badge red">📢 ${t("evAnnounced")}</span>`:""}</div>
   ${loc(e,"title")?`<h3 class="fbTitle">${esc(loc(e,"title"))}</h3>`:""}
   ${loc(e,"desc")?`<p class="fbCaption">${captionHtml(loc(e,"desc"))}</p>`:""}
   ${imgs.length?`<div class="fbGallery n1"><a href="${esc(imgs[0])}" target="_blank" rel="noopener"><img src="${esc(imgs[0])}" alt="" loading="lazy" decoding="async"></a></div>`:""}
   ${postSocialHtml(e.id,`<button type="button" data-share-event="${esc(e.id)}">↗ ${t("share")}</button>`)}
   </article>`}
+function renderPinned(){const box=$("pinnedPostBox");if(!box)return;
+ const pin=visibleEvents().filter(e=>e.pinned===true&&!isScheduled(e))
+  .sort((a,b)=>((b.pinnedAt||0)-(a.pinnedAt||0)))[0];
+ box.innerHTML=pin?`<div class="card pinnedBox"><h3>${t("pinnedT")}</h3>${blogPostCard(pin)}</div>`:"";
+ if(pin)refreshSocial()}
 function renderBlog(){
  const box=$("blogList");if(!box)return;
  const sorted=visibleEvents().slice()
@@ -5946,10 +5993,15 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
  try{
   const id=u.uid,em=u.email.toLowerCase();
   const photo=u.photoURL&&/^https:\/\//.test(u.photoURL)?u.photoURL:"";
-  const vid=await runTransaction(db,async tx=>{
+  let vid="";for(let _try=0;_try<3&&!vid;_try++){try{
+  vid=await runTransaction(db,async tx=>{
    const dRef=doc(db,"donors",id),cRef=doc(db,"counters","volunteer"),pRef=doc(db,"phoneIndex",phone);
    const ds=await tx.get(dRef);
-   if(ds.exists())return ds.data().volunteerId||"";
+   if(ds.exists()&&ds.data().volunteerId)return ds.data().volunteerId;
+   if(ds.exists()){const cs0=await tx.get(cRef);let n0=(cs0.exists()&&Number.isInteger(cs0.data().next))?cs0.data().next:2001;if(n0<2001)n0=2001;
+    const v0="CBF-"+String(n0).padStart(4,"0");
+    tx.set(cRef,{next:n0+1,updatedAt:serverTimestamp()},{merge:true});
+    tx.update(dRef,{volunteerId:v0,volunteerIdAt:serverTimestamp()});return v0}
    const idx=await tx.get(pRef);if(idx.exists())throw new Error("dup-phone");
    const cs=await tx.get(cRef);
    let next=(cs.exists()&&Number.isInteger(cs.data().next))?cs.data().next:2001;
@@ -5966,7 +6018,8 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
     presentDivision:val("gDivision"),presentDistrict:val("gDistrict"),presentUpazila:val("gUpazila").slice(0,80),
     presentArea:val("gArea").slice(0,120),presentLine:"",regIp:String(regIp||"").slice(0,64),deviceHash:String(regFp||"").slice(0,80),deviceInfo:deviceInfoStr().slice(0,220)});
    return v;
-  });
+  });}catch(e){if(String(e&&e.message||"").includes("dup-phone")||_try===2)throw e;
+   await new Promise(r=>setTimeout(r,600*(_try+1)))}}
   sheetBackup("Donors",[val("gName"),phone,em,group,val("gGender"),val("gDistrict"),val("gUpazila"),vid,"pending"]);
   ownProfile={id,name:val("gName"),phone,group,gender:val("gGender"),hide:$("gHide").checked,
    division:val("gDivision"),district:val("gDistrict"),upazila:val("gUpazila"),area:val("gArea"),
@@ -5994,7 +6047,7 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
     last:val("gLast"),verified:false,status:"pending-fallback",email:em,uid:u.uid,volunteerId:""};
    try{localStorage.setItem("cbf-fallback-profile",JSON.stringify(ownProfile))}catch(_){}
    msg.textContent=t("gateFallback");toast(t("gateFallback"),true);
-   setTimeout(()=>{setAuthGate("in");location.hash="#/home";route()},1200);
+   setAuthGate("in");location.hash="#/home";route(); /* 22.8.39 enter home immediately */
   }}
  }finally{busyEnd("gSubmit")}
 };
@@ -6244,8 +6297,10 @@ function prefillVolunteerApply(clearFirst){
 }
 function buildAdminTabs(){
  $("who").textContent=(currentUser.email||storedMemberEmail())+" ("+(isSuper?t("superAdmin"):role==="admin"?t("adminRole"):t("moderator"))+")";
- const tabs=[["donors","tabDonors"],["alerts","tabAlerts"],["volApps","tabVolApps"],["reqs","tabReqs"],["donorReqs","tabDonorReqs"],["bloodbanks","tabBloodBanks"],["team","tabTeam"],["report","tabReport"],["events","tabEvents"],["complaints","tabComplaints"],["ratings","tabRatings"],["visits","tabVisits"],["logs","tabLogs"]];
- if(role==="admin"){tabs.splice(5,0,["set","tabSet"]);tabs.splice(6,0,["mods","tabMods"]);tabs.splice(7,0,["bans","tabBans"])}
+ const tabs=role==="admin"
+  ?[["donors","tabDonors"],["alerts","tabAlerts"],["volApps","tabVolApps"],["reqs","tabReqs"],["donorReqs","tabDonorReqs"],["bloodbanks","tabBloodBanks"],["set","tabSet"],["mods","tabMods"],["bans","tabBans"],["team","tabTeam"],["report","tabReport"],["events","tabEvents"],["complaints","tabComplaints"],["ratings","tabRatings"],["visits","tabVisits"],["logs","tabLogs"]]
+  :[["events","tabEvents"],["complaints","tabComplaints"],["ratings","tabRatings"],["reqs","tabReqs"],["donorReqs","tabDonorReqs"],["report","tabReport"]]; /* 22.8.39 moderator limited */
+ if(!tabs.some(x=>x[0]===adminCurrentTab))adminCurrentTab=tabs[0][0];
  $("adminTabs").innerHTML=tabs.map(x=>`<button type="button" data-tab="${x[0]}" class="${x[0]===adminCurrentTab?"on":""}">${t(x[1])}</button>`).join("");
  $("adminTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{adminCurrentTab=b.dataset.tab;
   $("adminTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));adminTab(adminCurrentTab)});
@@ -6412,7 +6467,7 @@ function wireManualDonor(){
 }
 function sheetCardHtml(){return `<div class="card" style="margin-bottom:16px"><h3>${t("sheetTitle")}</h3><p class="muted small">${t("sheetSub")}</p><p><a class="btn green sm" target="_blank" rel="noopener" href="${SHEET_URL}">📊 ${t("sheetOpen")}</a></p></div>`}
 async function adminTab(k){
- if(!role)return;if((k==="set"||k==="mods"||k==="bans")&&role!=="admin"){k="donors";adminCurrentTab="donors"}
+ if(!role)return;if(role!=="admin"&&!["events","complaints","ratings","reqs","donorReqs","report"].includes(k)){k="events";adminCurrentTab="events"}
  body(`<div class="skel"></div>`);
  try{
 
@@ -6463,7 +6518,7 @@ async function adminTab(k){
    <br><b>${t("permanentAddr")}:</b> ${esc([d.priv.permanentLine,d.priv.permanentArea,d.priv.permanentUpazila,d.priv.permanentDistrict?place(d.priv.permanentDistrict):"",d.priv.permanentDivision?place(d.priv.permanentDivision):""].filter(Boolean).join(", ")||"—")}
    ${(d.priv.emergencyName||d.priv.emergencyPhone)?`<br>${t("emergencyLbl")}: ${esc(d.priv.emergencyName||"")} ${esc(num(d.priv.emergencyPhone||""))}`:""}</div>
    <p class="row" style="margin-top:12px"><button type="button" class="btn green sm" data-ok="${esc(d.id)}">${t("approve")}</button>
-   <button type="button" class="btn ghost sm" data-no="${esc(d.id)}">${t("reject")}</button></p></div>`).join("")
+   <button type="button" class="btn ghost sm" data-no="${esc(d.id)}">${t("reject")}</button><button type="button" class="btn ghost sm" data-suspend="${esc(d.id)}">${t("suspendBtn")}</button></p></div>`).join("")
    :`<div class="empty">${t("noPendingDonors")}</div>`));
   wireManualDonor();
   $("adminBody").querySelectorAll("[data-vok]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{
@@ -6485,6 +6540,15 @@ async function adminTab(k){
    try{const vid=await assignVolunteerId(d.id,{verified:true,phone:(d.gender==="m"&&!d.hide)?d.phone:""});
     toast(t("approvedId",{id:num(vid)}));logAdmin("donor-approve",d.name+" "+(d.phone||""),vid);adminTab("donors");loadDonors();loadStats()}
    catch(e){toast(t("mdFail"),true);b.disabled=false}});
+  $("adminBody").querySelectorAll("[data-suspend]").forEach(b=>b.onclick=async()=>{
+   if(!isAdminRole()){toast(t("adminOnly"),true);return}
+   const d=rows.find(x=>x.id===b.dataset.suspend);if(!d)return;
+   const days=Number(prompt(t("banDuration")+" (1/7/30/90/365, 0="+t("banPermanent")+")","30"));
+   if(isNaN(days)||days<0)return;const until=days?Date.now()+days*86400000:0;
+   try{await updateDoc(doc(db,"donors",d.id),{verified:false,status:"suspended",suspendedUntil:until});
+    if(d.email)await setDoc(doc(db,"bans",banDocId("email",String(d.email).toLowerCase())),{type:"email",value:String(d.email).toLowerCase(),reason:"suspend",at:Date.now(),by:myEmail(),days,until,permanent:!days});
+    if(d.phone)await setDoc(doc(db,"bans",banDocId("phone",normPhone(d.phone))),{type:"phone",value:normPhone(d.phone),reason:"suspend",at:Date.now(),by:myEmail(),days,until,permanent:!days});
+    logAdmin("member-suspend",d.name||d.id,days?days+"d":"permanent");toast(t("banAdded"));adminTab("donors")}catch(e){toast(t("mdFail"),true)}});
   $("adminBody").querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>{if(!confirm(t("confirmReject")))return;
    const rej=rows.find(x=>x.id===b.dataset.no);const rejPhone=normPhone((rej&&rej.phone)||"");
    await deleteDoc(doc(db,"donors",b.dataset.no));await deleteDoc(doc(db,"donorPrivate",b.dataset.no)).catch(()=>{});
@@ -6655,10 +6719,10 @@ async function adminTab(k){
   body(sheetCardHtml()+`<div class="card"><h3>${t("banTitle")}</h3><p class="muted small">${t("banSub")}</p>
    <div class="row"><div class="field"><label>${t("banType")}</label><select id="banType"><option value="email">${t("banEmail")}</option><option value="phone">${t("banPhone")}</option><option value="ip">${t("banIp")}</option></select></div>
    <div class="field"><label>${t("banValue")}</label><input id="banValue" placeholder="example@gmail.com / 01XXXXXXXXX / 1.2.3.4"></div>
-   <div class="field"><label>${t("banReason")}</label><input id="banReason" maxlength="200"></div>
+   <div class="field"><label>${t("banReason")}</label><input id="banReason" maxlength="200"></div><div class="field"><label>${t("banDuration")}</label><select id="banDays"><option value="1">${t("banDays",{n:num(1)})}</option><option value="7">${t("banDays",{n:num(7)})}</option><option value="30">${t("banDays",{n:num(30)})}</option><option value="90">${t("banDays",{n:num(90)})}</option><option value="365">${t("banDays",{n:num(365)})}</option><option value="0" selected>${t("banPermanent")}</option></select></div>
    <button type="button" class="btn sm" id="banAdd">${t("banAdd")}</button></div>
    <p class="muted small">${t("banNote")}</p></div>`
-   +(sn.docs.length?sn.docs.map(d=>{const b=d.data();return `<div class="card" style="margin-top:12px">🚫 <b>${esc(b.value||d.id)}</b> <span class="badge red">${esc(typeLbl(b.type))}</span>${b.reason?` <span class="muted">${esc(b.reason)}</span>`:""}${b.at?` <span class="muted small">${esc(fmtDateTime(b.at))}</span>`:""} <button type="button" class="btn ghost sm" data-bandel="${esc(d.id)}" style="float:right">${t("banRemove")}</button></div>`}).join("")
+   +(sn.docs.length?sn.docs.map(d=>{const b=d.data();return `<div class="card" style="margin-top:12px">🚫 <b>${esc(b.value||d.id)}</b> <span class="badge red">${esc(typeLbl(b.type))}</span>${b.reason?` <span class="muted">${esc(b.reason)}</span>`:""}${b.at?` <span class="muted small">${esc(fmtDateTime(b.at))}</span>`:""} <span class="badge amber">${b.until?t("banUntil",{date:esc(fmtDate(b.until))}):t("banPermanent")}</span> <button type="button" class="btn ghost sm" data-bandel="${esc(d.id)}" style="float:right">${t("banRemove")}</button></div>`}).join("")
     :`<div class="empty" style="margin-top:12px">${t("banNone")}</div>`));
   $("banAdd").onclick=async()=>{
    const type=val("banType");let value=val("banValue").toLowerCase();
@@ -6667,7 +6731,7 @@ async function adminTab(k){
     :type==="phone"?isBdMobile(value)
     :/^[0-9a-f.:]{3,64}$/i.test(value);
    if(!ok||value===ADMIN){toast(t("banBad"),true);return}
-   await setDoc(doc(db,"bans",banDocId(type,value)),{type,value,reason:val("banReason").slice(0,200),at:Date.now(),by:(currentUser&&currentUser.email)||""});
+   const _bd=Number(val("banDays"))||0;await setDoc(doc(db,"bans",banDocId(type,value)),{type,value,reason:val("banReason").slice(0,200),at:Date.now(),by:(currentUser&&currentUser.email)||"",days:_bd,until:_bd?Date.now()+_bd*86400000:0,permanent:!_bd});
    toast(t("banAdded"));logAdmin("ban-add",type+":"+value,val("banReason"));adminTab("bans")};
   $("adminBody").querySelectorAll("[data-bandel]").forEach(b=>b.onclick=async()=>{if(confirm(t("confirmDelete"))){await deleteDoc(doc(db,"bans",b.dataset.bandel));toast(t("banRemoved"));logAdmin("ban-remove",b.dataset.bandel,"");adminTab("bans")}});
  }
@@ -6724,7 +6788,7 @@ async function adminTab(k){
      <p class="row" style="margin-top:10px"><button type="button" class="btn green sm" data-mp-approve="${esc(x.id)}">${t("mpApprove")}</button>
      <button type="button" class="btn ghost sm" data-mp-reject="${esc(x.id)}">${t("mpReject")}</button></p></div>`}).join("")
     :`<div class="empty" style="margin-top:12px">${t("mpNone")}</div>`)+"</div>";
-  body(pendHtml+(`<div class="card"><h3>📢 ${t("noticeT")}</h3><label for="noticeEdit">${t("noticeLbl")}</label>
+  body(pendHtml+(isAdminRole()?(`<div class="card"><h3>📢 ${t("noticeT")}</h3><label for="noticeEdit">${t("noticeLbl")}</label>
    <textarea id="noticeEdit">${esc(S.notice||"")}</textarea>
    <label for="noticeEditEn">${t("noticeEnLbl")}</label>
    <textarea id="noticeEditEn">${esc(S.noticeEn||"")}</textarea>
@@ -6735,7 +6799,7 @@ async function adminTab(k){
    <div class="field"><label for="noticeLink">${t("noticeLinkLbl")}</label>
    <input id="noticeLink" value="${esc(S.noticeLink||"")}" placeholder="#/events"></div></div>
    <p class="muted small">${t("notifyAdminHint")}</p>
-   <p style="margin-top:14px"><button type="button" class="btn sm" id="noticeSave">${t("noticeSave")}</button></p></div>`)
+   <p style="margin-top:14px"><button type="button" class="btn sm" id="noticeSave">${t("noticeBroadcast")}</button></p></div>`):"")
    +`<div class="card" style="margin-top:16px"><h3>${t("newEvent")}</h3><div class="row">
    <div class="field"><label>${t("evTitle")}</label><input id="et"></div>
    <div class="field"><label>${t("evTitleEn")}</label><input id="ete"></div>
@@ -6751,7 +6815,7 @@ async function adminTab(k){
      ${imgs.length?`<img src="${esc(imgs[0])}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:14px;vertical-align:middle;margin-right:10px">`:""}
      <b>${esc(loc(e,"title"))}</b> ${e.announce===true?`<span class="badge red">📢 ${t("evAnnounced")}</span>`:""}
      <span class="muted small">${esc(fmtDate(e.date))}${isScheduled(e)?" · "+t("evScheduled")+" "+esc(fmtDateTime(e.publishAt)):""}${imgs.length?" · "+t("evPhotoCount",{n:num(imgs.length)}):""}</span>
-     <button type="button" class="btn ghost sm" data-edel="${esc(d.id)}" style="float:right">${t("del")}</button></div>`}).join(""));
+     <button type="button" class="btn ghost sm" data-epin="${esc(d.id)}" data-pinned="${e.pinned===true?1:0}" style="float:right">${e.pinned===true?t("unpinBtn"):t("pinBtn")}</button><button type="button" class="btn ghost sm" data-edel="${esc(d.id)}" style="float:right">${t("del")}</button></div>`}).join(""));
   bindPhotoUpload("admPhoto","admThumbs","adm");
   $("noticeSave")&&($("noticeSave").onclick=async()=>{
    await setDoc(doc(db,"settings","site"),{notice:val("noticeEdit").slice(0,500),noticeEn:val("noticeEditEn").slice(0,500),
@@ -6768,6 +6832,10 @@ async function adminTab(k){
     authorBadge:"committee",status:"approved",createdAt:serverTimestamp()});
    _postPhotos.adm=[];logAdmin("event-add",val("et"),"");adminTab("events");loadEvents()};
   $("adminBody").querySelectorAll("[data-edel]").forEach(b=>b.onclick=async()=>{if(confirm(t("confirmDelete"))){await deleteDoc(doc(db,"events",b.dataset.edel));logAdmin("event-delete",b.dataset.edel,"");adminTab("events");loadEvents()}});
+  $("adminBody").querySelectorAll("[data-epin]").forEach(b=>b.onclick=async()=>{const on=b.dataset.pinned!=="1";
+   try{if(on){const all=await getDocs(collection(db,"events"));for(const d of all.docs)if(d.data().pinned===true&&d.id!==b.dataset.epin)await updateDoc(doc(db,"events",d.id),{pinned:false})}
+    await updateDoc(doc(db,"events",b.dataset.epin),{pinned:on,pinnedAt:on?Date.now():0});
+    logAdmin(on?"post-pin":"post-unpin",b.dataset.epin,"");adminTab("events");loadEvents()}catch(e){toast(t("mpFail"),true)}});
   $("adminBody").querySelectorAll("[data-mp-approve]").forEach(b=>b.onclick=async()=>{
    const x=pendPosts.find(y=>y.id===b.dataset.mpApprove);if(!x)return;b.disabled=true;
    const ann=document.querySelector(`[data-mp-announce="${CSS.escape(x.id)}"]`);
