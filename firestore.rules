@@ -120,18 +120,31 @@ service cloud.firestore {
                     && getAfter(/databases/$(database)/documents/counters/volunteer).data.next
                          == request.resource.data.volunteerSerial + 1;
       allow update, delete: if isStaff();
-      // 22.8.23: owner minor edit direct (photo/profession/place/
-      // last donation/hide/platelet). Major fields (name, group,
-      // phone, email, verified, volunteerId) are NOT in this list,
-      // so they can only change via staff-approved
-      // profileChangeRequests.
+      // 22.8.24: owner updates ALL own profile fields directly,
+      // NO admin approval (name, group, phone, email, photo,
+      // profession, place, last donation, hide, platelet).
+      // verified/status/volunteerId/volunteerSerial/uid/gender/
+      // createdAt are NOT in this list, so the owner can never
+      // change verification, badge or ID. Email must stay a real
+      // Gmail; phone must stay a valid BD mobile (or empty).
       allow update: if signedIn()
                     && resource.data.get('uid', '') == request.auth.uid
                     && request.resource.data.diff(resource.data)
                          .affectedKeys()
-                         .hasOnly(['photo', 'profession', 'division',
+                         .hasOnly(['name', 'group', 'phone', 'email',
+                                   'photo', 'profession', 'division',
                                    'district', 'upazila', 'area', 'last',
                                    'hide', 'platelet', 'lastPlatelet'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 1
+                    && request.resource.data.name.size() <= 80
+                    && request.resource.data.group in
+                         ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+                    && (request.resource.data.get('phone', '') == ''
+                        || request.resource.data.get('phone', '')
+                             .matches('01[3-9][0-9]{8}'))
+                    && (request.resource.data.get('email', '') == ''
+                        || isGmail(request.resource.data.email))
                     && request.resource.data.get('photo', '') is string
                     && request.resource.data.get('photo', '').size() <= 260000
                     && request.resource.data.get('profession', '') is string
@@ -147,7 +160,9 @@ service cloud.firestore {
                     && request.resource.data.get('last', '') is string
                     && (request.resource.data.get('last', '') == ''
                         || request.resource.data.get('last', '')
-                             .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
+                             .matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+                    && request.resource.data.get('hide', false) is bool
+                    && request.resource.data.get('platelet', false) is bool;
     }
     // দাতার ব্যক্তিগত তথ্য (ফোন, বর্তমান ও স্থায়ী ঠিকানা, NID/জন্মনিবন্ধন, জন্মতারিখ,
     // পেশা, জরুরি যোগাযোগ): জমা সবার জন্য, পড়া/মোছা শুধু স্টাফ — কখনো প্রকাশ নয়
@@ -185,16 +200,31 @@ service cloud.firestore {
                     && okStr('regIp', 64) && okStr('deviceHash', 80)
                     && okStr('deviceInfo', 220)
                     && request.resource.data.get('consent', false) is bool;
-      allow read, delete: if isStaff();
+      allow delete: if isStaff();
+      // 22.8.24: owner may read own private doc (needed for the
+      // atomic phoneIndex swap) and update own phone/email/DOB/NID
+      // directly, no approval. uid itself can never change.
+      allow read: if isStaff()
+                  || (signedIn()
+                      && resource.data.get('uid', '') == request.auth.uid);
       allow update: if isStaff()
                     || (signedIn()
                         && resource.data.get('uid', '') == request.auth.uid
+                        && request.resource.data.get('uid', '')
+                           == resource.data.get('uid', '')
                         && request.resource.data.diff(resource.data)
                              .affectedKeys()
-                             .hasOnly(['occupation', 'emergencyName',
+                             .hasOnly(['phone', 'email', 'dob', 'nid',
+                                       'occupation', 'emergencyName',
                                        'emergencyPhone', 'presentDivision',
                                        'presentDistrict', 'presentUpazila',
-                                       'presentArea', 'presentLine']));
+                                       'presentArea', 'presentLine'])
+                        && request.resource.data.phone is string
+                        && request.resource.data.phone
+                             .matches('01[3-9][0-9]{8}')
+                        && (request.resource.data.get('email', '') == ''
+                            || isGmail(request.resource.data.email))
+                        && okStr('dob', 10) && okStr('nid', 30));
     }
 
     // Version 22.8.4 verification applications: document data staff-only,
@@ -528,25 +558,68 @@ service cloud.firestore {
       allow update: if isStaff()
                     && request.resource.data.get('volunteerId', '')
                        == resource.data.get('volunteerId', '');
-      // 22.8.23: committee owner minor edit direct (photo/profession/
-      // place/last donation/bio/facebook). Name, bloodGroup, phone,
-      // email, role need staff-approved profileChangeRequests.
+      // 22.8.24: committee owner updates own profile directly,
+      // NO admin approval (name, bloodGroup, phone, email, photo,
+      // profession, place, last donation, bio, facebook).
+      // role/roleEn/category/order/verified/badge/volunteerId are
+      // NOT in this list, so the owner can never change them.
+      // Email must stay a real Gmail; phone a valid BD mobile.
       allow update: if signedIn()
                     && resource.data.get('email', '') == request.auth.token.email
                     && isGmail(request.auth.token.email)
                     && request.resource.data.diff(resource.data)
                          .affectedKeys()
-                         .hasOnly(['photo', 'profession', 'professionEn',
+                         .hasOnly(['name', 'nameEn', 'bloodGroup',
+                                   'phone', 'email', 'photo',
+                                   'profession', 'professionEn',
                                    'division', 'district', 'upazila',
                                    'area', 'areaEn', 'lastDonation',
                                    'bio', 'bioEn', 'facebook'])
+                    && request.resource.data.get('name', '') is string
+                    && request.resource.data.get('name', '').size() <= 80
+                    && request.resource.data.get('nameEn', '') is string
+                    && request.resource.data.get('nameEn', '').size() <= 80
+                    && (request.resource.data.get('bloodGroup', '') == ''
+                        || request.resource.data.get('bloodGroup', '') in
+                           ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])
+                    && (request.resource.data.get('phone', '') == ''
+                        || request.resource.data.get('phone', '')
+                             .matches('01[3-9][0-9]{8}'))
+                    && (request.resource.data.get('email', '') == ''
+                        || isGmail(request.resource.data.email))
                     && request.resource.data.get('photo', '') is string
                     && request.resource.data.get('photo', '').size() <= 260000;
       allow delete: if isStaff();
     }
     // কমিটির প্রাইভেট তথ্য (ভলান্টিয়ার আইডি): শুধু স্টাফ — কখনো প্রকাশ নয়
     match /committeePrivate/{id} {
-      allow read, delete: if isStaff();
+      allow delete: if isStaff();
+      // 22.8.24: committee owner may set own DOB/NID directly
+      // (no approval); volunteerId stays staff-only, never owner.
+      allow read: if isStaff();
+      allow create: if signedIn()
+                    && isGmail(request.auth.token.email)
+                    && exists(/databases/$(database)/documents/committee/$(id))
+                    && get(/databases/$(database)/documents/committee/$(id))
+                         .data.get('email', '') == request.auth.token.email
+                    && request.resource.data.keys().hasOnly(['dob', 'nid'])
+                    && request.resource.data.get('dob', '') is string
+                    && request.resource.data.get('dob', '').size() <= 10
+                    && request.resource.data.get('nid', '') is string
+                    && request.resource.data.get('nid', '').size() <= 30;
+      allow update: if signedIn()
+                    && isGmail(request.auth.token.email)
+                    && exists(/databases/$(database)/documents/committee/$(id))
+                    && get(/databases/$(database)/documents/committee/$(id))
+                         .data.get('email', '') == request.auth.token.email
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys().hasOnly(['dob', 'nid'])
+                    && request.resource.data.get('volunteerId', '')
+                       == resource.data.get('volunteerId', '')
+                    && request.resource.data.get('dob', '') is string
+                    && request.resource.data.get('dob', '').size() <= 10
+                    && request.resource.data.get('nid', '') is string
+                    && request.resource.data.get('nid', '').size() <= 30;
       allow create, update: if isStaff()
                     && request.resource.data.keys()
                          .hasOnly(['volunteerId', 'dob', 'nid'])
@@ -1044,7 +1117,11 @@ service cloud.firestore {
     // get সবার জন্য (নিবন্ধনের আগে যাচাই), list/update/delete শুধু স্টাফ।
     match /phoneIndex/{phone} {
       allow get: if request.auth != null && phone.matches('01[3-9][0-9]{8}');
-      allow list, update, delete: if isStaff();
+      allow list, update: if isStaff();
+      allow delete: if isStaff()
+                    || (signedIn()
+                        && resource.data.get('donorId', '')
+                           == request.auth.uid);
       allow create: if request.auth != null
                     && phone.matches('01[3-9][0-9]{8}')
                     && request.resource.data.keys().hasOnly(
@@ -1105,42 +1182,9 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // 22.8.23: major profile change requests (name/blood/mobile/
-    // email/DOB/NID/role). Owner creates pending; only staff can
-    // approve/reject, and the profile itself is updated by staff
-    // on approval — never directly by the owner.
-    match /profileChangeRequests/{id} {
-      allow create: if signedIn() && isGmail(request.auth.token.email)
-                    && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.email == request.auth.token.email
-                    && request.resource.data.status == 'pending'
-                    && request.resource.data.targetType in ['volunteer', 'committee']
-                    && request.resource.data.targetId is string
-                    && request.resource.data.targetId.size() >= 1
-                    && request.resource.data.targetId.size() <= 80
-                    && request.resource.data.current is map
-                    && request.resource.data.requested is map
-                    && request.resource.data.requested.keys()
-                         .hasOnly(['name', 'blood', 'phone', 'email',
-                                   'dob', 'nid', 'role'])
-                    && request.resource.data.requested.size() >= 1
-                    && request.resource.data.get('nameLang', 'bn') in ['bn', 'en']
-                    && request.resource.data.at is int
-                    && request.resource.data.createdAt == request.time
-                    && request.resource.data.keys().hasOnly(
-                         ['uid', 'email', 'targetType', 'targetId',
-                          'nameLang', 'current', 'requested', 'status',
-                          'at', 'createdAt']);
-      allow read: if isStaff()
-                  || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update: if isStaff()
-                    && request.resource.data.diff(resource.data)
-                         .affectedKeys()
-                         .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
-                    && request.resource.data.status
-                       in ['approved', 'rejected'];
-      allow delete: if isStaff();
-    }
+    // 22.8.24: profileChangeRequests removed — profile updates
+    // need NO admin approval; owners update directly (see donors/
+    // committee owner update rules). No match = deny by default.
     // 22.8.23: first account seen for an IP/device hash. Signed-in
     // users may get/create their own signal doc only; listing is
     // staff-only so hashes cannot be enumerated.
