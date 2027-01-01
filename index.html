@@ -1421,6 +1421,16 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 </head>
 <body class="maintenance authChecking">
 <style>
+/* Version 22.8.34: digital photocard = official ID card front only
+   (portrait canvas, blue header, purple role pill, bridge footer),
+   auto-filled from profile/committee, editable before PNG download;
+   committee + verified general only. */
+#pcPreview,#bcPreview,#idcPreview{width:100%;max-width:360px;height:auto;aspect-ratio:900/1400;border-radius:28px;border:4px solid rgba(255,255,255,.9);box-shadow:0 26px 58px rgba(0,0,0,.42);background:#fff;display:block;margin:0 auto}
+.idcFields{display:grid;gap:10px;text-align:left;margin:14px 0}
+.idcFields .field{margin:0}.idcFields label{font-weight:800}
+.idcFields input,.idcFields select{width:100%;border-radius:12px;padding:11px 13px;border:1.5px solid var(--glassBorder,var(--line));background:var(--glassStrong,#fff);color:inherit;font:inherit;box-sizing:border-box}
+.pcPreviewWrap .idcFields input,.pcPreviewWrap .idcFields select{color:#17233b}
+@media(max-width:640px){#pcPreview,#bcPreview,#idcPreview{max-width:320px}}
 /* Version 22.8.33: executive-committee profile = committee-page info
    exactly, NO profile edit for committee (incl. owner); committee
    verified badge always; general verified = green text/chip below
@@ -1876,7 +1886,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <p class="sub" data-i18n="bloodCardSub">আপনার পরিচয়, রক্তের গ্রুপ ও ভলান্টিয়ার আইডি এক কার্ডে — জরুরি মুহূর্তে দ্রুত পরিচয় ও যোগাযোগের জন্য।</p></div>
 <div class="card" style="margin-bottom:20px"><h3>🪪 <span data-i18n="bcMakerT">নিজের ব্লাড কার্ড বানান</span></h3>
 <p class="muted" data-i18n="bcMakerSub">প্রোফাইলের তথ্য উপরে বসান, তারপর পছন্দের থিম বেছে নিন — লাইভ প্রিভিউ দেখে PNG ডাউনলোড করুন। লগইন করা সদস্যরা বানাতে পারবেন।</p>
-<p class="promoNote" data-i18n="bcPromoNote">প্রচার কার্ড — এটি অফিসিয়াল যাচাইকৃত সদস্য কার্ড নয়। অফিসিয়াল কার্ড শুধু যাচাই ও অনুমোদনের পর প্রোফাইল থেকে পাওয়া যায়।</p>
+<p class="promoNote" data-i18n="idcSub">প্রোফাইলের তথ্য অটো বসেছে — ডাউনলোডের আগে চাইলে বদলে নিন। শুধু কার্ডের সামনের দিক।</p>
 <div class="bcMaker"><div>
 <div class="row"><div class="field"><label for="bcName" data-i18n="peName">নাম</label><input id="bcName" maxlength="80"></div>
 <div class="field"><label for="bcRole" data-i18n="peRole">পদবী</label><input id="bcRole" maxlength="80"></div>
@@ -1886,13 +1896,15 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <div class="field"><label for="bcDistrict" data-i18n="fDistrict">জেলা</label><select id="bcDistrict"></select></div>
 <div class="field"><label for="bcUpazila" data-i18n="fUpazila">উপজেলা / থানা</label><input id="bcUpazila" list="bcUpazilaList" maxlength="80"><datalist id="bcUpazilaList"></datalist></div>
 <div class="field"><label for="bcArea" data-i18n="peArea">এলাকা</label><input id="bcArea" maxlength="120"></div>
-<div class="field"><label for="bcLast" data-i18n="peLast">শেষ রক্তদানের তারিখ ও সাল</label><input id="bcLast" type="date"></div></div>
+<div class="field"><label for="bcLast" data-i18n="peLast">শেষ রক্তদানের তারিখ ও সাল</label><input id="bcLast" type="date"></div>
+<div class="field"><label for="bcVolId" data-i18n="idcVolId">Volunteer ID</label><input id="bcVolId" maxlength="30"></div>
+<div class="field"><label for="bcAddress" data-i18n="idcAddress">Address</label><input id="bcAddress" maxlength="160"></div>
+<div class="field"><label for="bcDob" data-i18n="idcDob">Date of Birth</label><input id="bcDob" type="date"></div>
+<div class="field"><label for="bcValidity" data-i18n="idcValidity">Validity</label><input id="bcValidity" maxlength="30" value="2026 - 2028"></div></div>
 <label for="bcPhotoFile" data-i18n="pePhoto">ছবি (পাসপোর্ট সাইজ)</label>
 <p class="row"><input type="file" id="bcPhotoFile" accept="image/*"></p>
 <div class="field"><label for="bcZoom" data-i18n="pcZoom">ছবি জুম</label><input type="range" id="bcZoom" min="100" max="220" step="5" value="100"></div>
-</div><div class="pcPreviewWrap"><p style="margin:0;font-weight:900" data-i18n="pcLayout">কার্ডের ধরন বেছে নিন</p><div class="pcLayoutToggle"><button type="button" class="pcLayoutBtn sel" data-bc-layout="id" data-i18n="pcLayoutId">🪪 আইডি স্টাইল</button><button type="button" class="pcLayoutBtn" data-bc-layout="premium" data-i18n="pcLayoutPremium">✨ প্রিমিয়াম শেয়ার</button></div><p style="margin:8px 0 0;font-weight:900" data-i18n="pcDesign">🎨 ফটোকার্ডের ডিজাইন বেছে নিন</p>
-<div class="pcDesigns" id="bcDesigns"></div>
-<canvas id="bcPreview" width="600" height="375"></canvas>
+</div><div class="pcPreviewWrap"><p style="margin:0;font-weight:900" data-i18n="idcTitle">ডিজিটাল ফটোকার্ড (অফিসিয়াল আইডি কার্ড)</p><canvas id="bcPreview" width="450" height="700"></canvas>
 <p class="muted small" data-i18n="pcLive">লাইভ প্রিভিউ — তথ্য বদলালেই কার্ড বদলে যাবে</p><p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="bcDownload" data-i18n="pcDownload">⬇️ ফটোকার্ড ডাউনলোড (PNG)</button></p></div></div></div>
 <div class="bloodCardMock" hidden><div class="bcTop"><img src="logo.jpg" alt=""><div><b data-i18n="orgName">চট্টগ্রাম ব্লাড ফাউন্ডেশন</b><div class="small">CHATTOGRAM BLOOD FOUNDATION · CBF</div></div><div class="bcGroup" style="margin-left:auto">🩸</div></div>
 <p style="margin:18px 0 4px" data-i18n="bloodCardMockName">আপনার নাম</p>
@@ -2595,8 +2607,8 @@ Object.assign(T.bn,{profIpT:"🔒 লগইন IP (শুধু অ্যাড�
 Object.assign(T.en,{helpDeskT:"Help Desk",helpDeskSub:"Call or WhatsApp the responsible people directly for help",setHelpDesk:"Help desk (one per line: Name | Role | Mobile number)",helpDeskSoon:"Help desk contacts will be added soon.",profVisits:"👀 Profile Visits",profVisitsNone:"Nobody has viewed this profile yet.",profGuest:"Guest",tabVisits:"👀 Profile Visits",visitsTitle:"Who viewed whose profile",profRating:"⭐ Ratings & Feedback",profRateNone:"No ratings yet.",profRateStars:"Your rating (1-5 stars)",profRateFeedback:"Feedback (how was it during donation)",profRateSubmit:"Send Rating",profRateLogin:"Please log in as a member to rate.",profRateDone:"✅ Thank you! Your rating was added to the profile.",profRateNeed:"Please give stars and feedback.",sheetTitle:"📊 Google Sheet (Member Details)",sheetSub:"Name, address, phone and ID details are kept in this Sheet. Login IP is in this Sheet's LoginIP tab — one row per user, IP in separate date columns. IP is not shown on profiles. Admins/moderators with Sheet access can open it directly.",sheetOpen:"Open Google Sheet"});
 Object.assign(T.en,{adminFindT:"🔍 Find Member (Admin)",adminFindSub:"Select a member type (admin/committee/general member) to list everyone of that type. You can also search by blood group, volunteer ID or phone number — any one is enough. Searches committee and all members/donors (including pending).",adminFindGroup:"🩸 Blood Group",adminFindGroupAny:"All groups",adminFindId:"🪪 Volunteer ID",adminFindIdPh:"e.g. CBF-2001 or 2001",adminFindPhone:"📱 Phone Number",adminFindPhonePh:"e.g. 01XXXXXXXXX",adminFindBtn:"🔍 Find",adminFindClear:"Clear",adminFindNeed:"Enter any one: blood group, ID or phone number.",adminFindNone:"Nobody found with this information.",adminFindCount:"{n} found",adminFindSearching:"Searching…",adminFindFail:"Search failed — please try again.",adminFindCommittee:"Committee",adminFindMember:"Member/Donor",adminFindPending:"Pending verification",adminFindVerified:"Verified",adminIpOnly:"🔒 Login IP is in the Google Sheet LoginIP tab — one row per user, IP in date columns. No IP on profiles.",adminIpSheet:"Open Sheet to see IP",adminFindType:"👥 Member type",adminFindTypeAll:"Everyone",adminFindTypeAdmin:"Admin / Moderator",adminFindTypeMember:"General member",adminFindAdmin:"Admin/Moderator"});
 Object.assign(T.en,{profIpT:"🔒 Login IP (admin/moderator only)",profIpNone:"No IP yet — this person has not logged in yet, or the profile email/phone did not match. The IP will appear here after their next login.",profIpLast:"Last login",profIpMethod:"Login method",profIpBan:"🚫 Ban this IP",profIpBanConfirm:"Ban this IP? Registration/requests from this IP will be blocked.",profIpBanned:"✅ IP banned."});
-Object.assign(T.bn,{profEditBtn:"✏️ প্রোফাইল এডিট",photoCardBtn:"🖼️ ফটোকার্ড বানান",profEditT:"✏️ প্রোফাইল এডিট ও ফটোকার্ড",profEditSub:"নাম, ছবি, রক্তের গ্রুপ, বিভাগ, জেলা, উপজেলা, এলাকা, মোবাইল নম্বর ও শেষ রক্তদানের তারিখ ঠিক করুন — ফটোকার্ডের লাইভ প্রিভিউ পাশেই বদলাতে থাকবে।",peName:"নাম",pePhoto:"ছবি (পাসপোর্ট সাইজ)",pePhotoUpload:"ছবি আপলোড করুন",peBlood:"রক্তের গ্রুপ",peAddress:"বর্তমান ঠিকানা",pePhone:"মোবাইল নম্বর",peLast:"শেষ রক্তদানের তারিখ ও সাল",peSave:"💾 সংরক্ষণ করুন",peSavedLocal:"✅ এই ডিভাইসে সংরক্ষণ হয়েছে। ফটোকার্ডে এই তথ্যই যাবে।",peSavedStaff:"✅ প্রোফাইল আপডেট হয়েছে।",pePhotoLocal:"আপলোড করা ছবি শুধু ফটোকার্ডে যাবে, ওয়েবসাইটে আপলোড হবে না।",pcDownload:"⬇️ ফটোকার্ড ডাউনলোড (PNG)",pcFail:"ফটোকার্ড বানানো যায়নি — আবার চেষ্টা করুন।",pcBlood:"রক্তের গ্রুপ",pcDesign:"🎨 ফটোকার্ডের ডিজাইন বেছে নিন",pcZoom:"ছবি জুম",pcPosY:"ছবি ওপর-নিচে",peRole:"পদবী",pePhotoRemove:"ছবি সরান",mLast:"শেষ রক্তদানের তারিখ (পাবলিক প্রোফাইলে দেখাবে, ঐচ্ছিক)"});
-Object.assign(T.en,{profEditBtn:"✏️ Edit Profile",photoCardBtn:"🖼️ Make Photo Card",profEditT:"✏️ Edit Profile & Photo Card",profEditSub:"Fix your name, photo, blood group, division, district, upazila, area, mobile number and last donation date — the photo-card live preview updates beside the form.",peName:"Name",pePhoto:"Photo (passport size)",pePhotoUpload:"Upload photo",peBlood:"Blood Group",peAddress:"Present Address",pePhone:"Mobile Number",peLast:"Last donation date & year",peSave:"💾 Save",peSavedLocal:"✅ Saved on this device. The photo card will use this information.",peSavedStaff:"✅ Profile updated.",pePhotoLocal:"An uploaded photo goes only into the photo card; it is not uploaded to the website.",pcDownload:"⬇️ Download Photo Card (PNG)",pcFail:"Could not make the photo card — please try again.",pcBlood:"Blood Group",pcDesign:"🎨 Choose a photo-card design",pcZoom:"Photo zoom",pcPosY:"Photo up / down",peRole:"Designation",pePhotoRemove:"Remove photo",mLast:"Last donation date (shown on public profile, optional)"});
+Object.assign(T.bn,{profEditBtn:"✏️ প্রোফাইল এডিট",photoCardBtn:"🖼️ ফটোকার্ড বানান",profEditT:"✏️ প্রোফাইল এডিট ও ফটোকার্ড",profEditSub:"নাম, ছবি, রক্তের গ্রুপ, বিভাগ, জেলা, উপজেলা, এলাকা, মোবাইল নম্বর ও শেষ রক্তদানের তারিখ ঠিক করুন — ফটোকার্ডের লাইভ প্রিভিউ পাশেই বদলাতে থাকবে।",peName:"নাম",pePhoto:"ছবি (পাসপোর্ট সাইজ)",pePhotoUpload:"ছবি আপলোড করুন",peBlood:"রক্তের গ্রুপ",peAddress:"বর্তমান ঠিকানা",pePhone:"মোবাইল নম্বর",peLast:"শেষ রক্তদানের তারিখ ও সাল",peSave:"💾 সংরক্ষণ করুন",peSavedLocal:"✅ এই ডিভাইসে সংরক্ষণ হয়েছে। ফটোকার্ডে এই তথ্যই যাবে।",peSavedStaff:"✅ প্রোফাইল আপডেট হয়েছে।",pePhotoLocal:"আপলোড করা ছবি শুধু ফটোকার্ডে যাবে, ওয়েবসাইটে আপলোড হবে না।",pcDownload:"⬇️ ফটোকার্ড ডাউনলোড (PNG)",pcFail:"ফটোকার্ড বানানো যায়নি — আবার চেষ্টা করুন।",pcBlood:"রক্তের গ্রুপ",pcDesign:"🎨 ফটোকার্ডের ডিজাইন বেছে নিন",pcZoom:"ছবি জুম",pcPosY:"ছবি ওপর-নিচে",peRole:"পদবী",pePhotoRemove:"ছবি সরান",mLast:"শেষ রক্তদানের তারিখ (পাবলিক প্রোফাইলে দেখাবে, ঐচ্ছিক)",idcTitle:"ডিজিটাল ফটোকার্ড (অফিসিয়াল আইডি কার্ড)",idcSub:"প্রোফাইলের তথ্য অটো বসেছে — ডাউনলোডের আগে চাইলে বদলে নিন। শুধু কার্ডের সামনের দিক।",idcName:"নাম (কার্ডে)",idcRole:"পদবী (কার্ডে)",idcVolId:"Volunteer ID",idcBlood:"Blood Group",idcAddress:"Address",idcContact:"Contact",idcDob:"Date of Birth",idcValidity:"Validity",idcPhoto:"ছবি বদলান"});
+Object.assign(T.en,{profEditBtn:"✏️ Edit Profile",photoCardBtn:"🖼️ Make Photo Card",profEditT:"✏️ Edit Profile & Photo Card",profEditSub:"Fix your name, photo, blood group, division, district, upazila, area, mobile number and last donation date — the photo-card live preview updates beside the form.",peName:"Name",pePhoto:"Photo (passport size)",pePhotoUpload:"Upload photo",peBlood:"Blood Group",peAddress:"Present Address",pePhone:"Mobile Number",peLast:"Last donation date & year",peSave:"💾 Save",peSavedLocal:"✅ Saved on this device. The photo card will use this information.",peSavedStaff:"✅ Profile updated.",pePhotoLocal:"An uploaded photo goes only into the photo card; it is not uploaded to the website.",pcDownload:"⬇️ Download Photo Card (PNG)",pcFail:"Could not make the photo card — please try again.",pcBlood:"Blood Group",pcDesign:"🎨 Choose a photo-card design",pcZoom:"Photo zoom",pcPosY:"Photo up / down",peRole:"Designation",pePhotoRemove:"Remove photo",mLast:"Last donation date (shown on public profile, optional)",idcTitle:"Digital Photo Card (Official ID Card)",idcSub:"Profile details are filled in automatically — edit anything before downloading. Front side only.",idcName:"Name (on card)",idcRole:"Designation (on card)",idcVolId:"Volunteer ID",idcBlood:"Blood Group",idcAddress:"Address",idcContact:"Contact",idcDob:"Date of Birth",idcValidity:"Validity",idcPhoto:"Change photo"});
 Object.assign(T.bn,{navBloodCard:"ব্লাড কার্ড",navThalassemia:"থ্যালাসেমিয়া",navVolunteers:"ভলান্টিয়ার",navPartners:"সহযোগী সংগঠন",navBlog:"ব্লগ",navShop:"শপ",homeSearchT:"এখান থেকেই রক্তদাতা খুঁজুন",homeSearchSub:"রক্তের গ্রুপ, বিভাগ, জেলা বা উপজেলা — যেকোনো একটা বেছে খুঁজলেই মিলে যাওয়া সবাইকে দেখাবে।",qaBloodCard:"নিজের ডিজিটাল ব্লাড কার্ড ও ফটোকার্ড বানিয়ে শেয়ার করুন",qaThalassemia:"থ্যালাসেমিয়া রোগীর নিয়মিত রক্তের প্রয়োজনে পাশে দাঁড়ান",qaVolunteers:"কমিটি ও যাচাইকৃত ভলান্টিয়ারদের প্রোফাইল দেখুন",qaPartners:"আমাদের সহযোগী সংগঠনগুলোর তালিকা",qaBlog:"রক্তদান ও স্বাস্থ্য সচেতনতামূলক লেখা",qaShop:"CBF-এর স্মারক পণ্য — প্রচারণা ও সহায়তায়",bloodCardH:"CBF ব্লাড কার্ড",bloodCardSub:"আপনার পরিচয়, রক্তের গ্রুপ ও ভলান্টিয়ার আইডি এক কার্ডে — জরুরি মুহূর্তে দ্রুত পরিচয় ও যোগাযোগের জন্য।",bloodCardMockName:"আপনার নাম",bloodCardHowT:"কীভাবে পাবেন?",bloodCardHow:"রক্তদাতা হিসেবে নিবন্ধন করুন। যাচাই ও অনুমোদনের পর আপনার অটো ভলান্টিয়ার আইডি (CBF-২০০১ থেকে) তৈরি হবে এবং প্রোফাইল থেকে ফটোকার্ড/ব্লাড কার্ড বানিয়ে ডাউনলোড ও শেয়ার করতে পারবেন।",bloodCardWhyT:"কেন রাখবেন?",bloodCardWhy1:"জরুরি মুহূর্তে নিজের রক্তের গ্রুপ দ্রুত জানানো যায়",bloodCardWhy2:"ভলান্টিয়ার আইডি দিয়ে সহজে খুঁজে পাওয়া যায়",bloodCardWhy3:"ফটোকার্ড শেয়ার করলে রক্তদানে অন্যরাও উৎসাহিত হন",thalH:"থ্যালাসেমিয়া ও নিয়মিত রক্তদান",thalSub:"থ্যালাসেমিয়া রোগীদের নিয়মিত বিরতিতে রক্ত লাগে — একজন নিয়মিত দাতাই হতে পারেন তাঁদের জীবনের ভরসা।",thalWhatT:"থ্যালাসেমিয়া কী?",thalWhat:"থ্যালাসেমিয়া একটি বংশগত রক্তের রোগ, যেখানে শরীরে স্বাভাবিক হিমোগ্লোবিন ঠিকমতো তৈরি হয় না। গুরুতর ক্ষেত্রে রোগীকে নিয়মিত বিরতিতে রক্ত নিতে হয়। বিয়ের আগে থ্যালাসেমিয়া পরীক্ষা (ক্যারিয়ার স্ক্রিনিং) করলে ঝুঁকি আগেই জানা যায়।",thalHelpT:"আপনি কীভাবে সাহায্য করবেন?",thalHelp1:"নিয়মিত রক্তদাতা হিসেবে নিবন্ধন করুন",thalHelp2:"নিয়মিত বিরতিতে (পুরুষ ৯০ / নারী ১২০ দিন) রক্ত দিয়ে একজন রোগীর পাশে থাকুন",thalHelp3:"পরিবার ও বন্ধুদের থ্যালাসেমিয়া পরীক্ষায় উৎসাহিত করুন",thalNote:"এটি সচেতনতামূলক তথ্য মাত্র, চিকিৎসা পরামর্শ নয়। রোগীর চিকিৎসা ও রক্ত দেওয়ার সিদ্ধান্ত অবশ্যই চিকিৎসকের পরামর্শ অনুযায়ী নিন।",volH:"আমাদের ভলান্টিয়ার",volSub:"কমিটি ও যাচাইকৃত সদস্য/রক্তদাতারা — প্রোফাইলে চাপ দিলেই বিস্তারিত দেখা যাবে। নারী দাতার নম্বর প্রকাশ করা হয় না।",volEmpty:"ভলান্টিয়ার তালিকা শীঘ্রই আসছে।",partnersH:"সহযোগী সংগঠন",partnersSub:"রক্তদান ও মানবিক সেবায় যেসব সংগঠন আমাদের পাশে আছে",partnersEmpty:"সহযোগী সংগঠনের তালিকা শীঘ্রই যোগ হবে।",partnersJoinT:"সহযোগী হতে চান?",partnersJoin:"আপনার সংগঠন CBF-এর সঙ্গে যুক্ত হয়ে রক্তদান কার্যক্রমে সহযোগিতা করতে চাইলে সাহায্য পেজ থেকে যোগাযোগ করুন।",blogH:"ব্লগ ও সচেতনতা",blogSub:"রক্তদান, প্লেটলেট, থ্যালাসেমিয়া ও স্বাস্থ্য সচেতনতামূলক লেখা",blog1T:"নিয়মিত রক্তদান কেন জরুরি?",blog1:"এক ব্যাগ রক্ত একাধিক রোগীর কাজে লাগতে পারে। সুস্থ পুরুষ ৯০ দিন ও নারী ১২০ দিন পরপর নিরাপদে রক্ত দিতে পারেন — নিয়মিত দাতা থাকলেই জরুরি মুহূর্তে রক্ত পাওয়া সহজ হয়।",blog2T:"বিয়ের আগে থ্যালাসেমিয়া পরীক্ষা",blog2:"দুজন ক্যারিয়ারের সন্তানের থ্যালাসেমিয়া হওয়ার ঝুঁকি থাকে। বিয়ের আগে সহজ রক্ত পরীক্ষায় ক্যারিয়ার কিনা জানা যায় — সচেতনতাই প্রতিরোধ।",blog3T:"প্লেটলেট দান সম্পর্কে জানুন",blog3:"ডেঙ্গু ও ক্যান্সার চিকিৎসায় প্লেটলেট লাগতে পারে। বয়স ১৮+, ওজন ৬০ কেজি+ ও স্পষ্ট ভেইন থাকলে নিবন্ধনের সময় প্লেটলেট দাতা হিসেবেও নাম দিতে পারবেন।",blog4T:"রক্তের জন্য টাকা দেবেন না",blog4:"রক্ত কেনাবেচা অপরাধ। কেউ রক্তের বিনিময়ে টাকা চাইলে দেবেন না — সংগঠনের হেল্পলাইন বা সাহায্য পেজে জানান।",readMore:"আরও পড়ুন",blogPostsT:"সাম্প্রতিক পোস্ট",blogEmpty:"এখনো কোনো পোস্ট নেই — ইভেন্ট পেজে নতুন পোস্ট এলে এখানেও দেখাবে।",shopH:"CBF শপ",shopSub:"স্মারক পণ্য কিনলে সংগঠনের প্রচারণা ও মানবিক কার্যক্রমে সহায়তা হয়",shop1T:"সিলিকন রিস্টব্যান্ড",shop1:"CBF লোগোসহ রিস্টব্যান্ড — রক্তদানের বার্তা ছড়িয়ে দিন।",shop2T:"ক্যাপ",shop2:"CBF লোগোসহ ক্যাপ — ক্যাম্পেইন ও ইভেন্টের জন্য।",shop3T:"মগ",shop3:"CBF স্লোগানসহ মগ — নিজের জন্য বা উপহার হিসেবে।",shopSoon:"দাম শীঘ্রই জানানো হবে",shopOrder:"অর্ডারের জন্য যোগাযোগ",setPartners:"সহযোগী সংগঠন (প্রতি লাইনে: সংগঠনের নাম | এলাকা | মোবাইল নম্বর)",shopNote:"রক্ত কখনো বিক্রি হয় না — শপে শুধু স্মারক পণ্য। অর্ডার ও পেমেন্টের বিস্তারিত সাহায্য পেজ থেকে জানুন।"});
 Object.assign(T.en,{navBloodCard:"Blood Card",navThalassemia:"Thalassemia",navVolunteers:"Volunteers",navPartners:"Partner Organisations",navBlog:"Blog",navShop:"Shop",homeSearchT:"Find a donor right here",homeSearchSub:"Pick any one — blood group, division, district or upazila — and everyone matching will show.",qaBloodCard:"Make and share your digital blood card and photo card",qaThalassemia:"Stand beside thalassemia patients who need regular blood",qaVolunteers:"See committee and verified volunteer profiles",qaPartners:"Our partner organisations",qaBlog:"Blood donation and health awareness writing",qaShop:"CBF souvenir products — for promotion and support",bloodCardH:"CBF Blood Card",bloodCardSub:"Your identity, blood group and volunteer ID on one card — for quick identification and contact in an emergency.",bloodCardMockName:"Your Name",bloodCardHowT:"How do you get it?",bloodCardHow:"Register as a blood donor. After verification and approval your automatic volunteer ID (from CBF-2001) is created, and from your profile you can make, download and share your photo card / blood card.",bloodCardWhyT:"Why keep it?",bloodCardWhy1:"Your blood group can be shared quickly in an emergency",bloodCardWhy2:"You can be found easily by volunteer ID",bloodCardWhy3:"Sharing your photo card encourages others to donate",thalH:"Thalassemia & Regular Donation",thalSub:"Thalassemia patients need blood at regular intervals — one regular donor can be their lifeline.",thalWhatT:"What is thalassemia?",thalWhat:"Thalassemia is an inherited blood disorder where normal haemoglobin is not made properly. In severe cases the patient needs regular blood transfusions. A thalassemia carrier screening test before marriage reveals the risk early.",thalHelpT:"How can you help?",thalHelp1:"Register as a regular blood donor",thalHelp2:"Donate regularly (90 days men / 120 days women) and stand beside one patient",thalHelp3:"Encourage family and friends to take the thalassemia test",thalNote:"This is awareness information only, not medical advice. Treatment and transfusion decisions must follow a doctor's advice.",volH:"Our Volunteers",volSub:"Committee and verified members/donors — tap a profile for details. Women's numbers are never published.",volEmpty:"The volunteer list is coming soon.",partnersH:"Partner Organisations",partnersSub:"Organisations standing with us in blood donation and humanitarian service",partnersEmpty:"The partner list will be added soon.",partnersJoinT:"Want to partner with us?",partnersJoin:"If your organisation wants to work with CBF on blood donation, contact us from the Help page.",blogH:"Blog & Awareness",blogSub:"Writing on blood donation, platelets, thalassemia and health awareness",blog1T:"Why regular donation matters",blog1:"One bag of blood can help more than one patient. A healthy man can safely donate every 90 days, a woman every 120 days — with regular donors ready, blood is easier to find in an emergency.",blog2T:"Thalassemia test before marriage",blog2:"If both parents are carriers, their child may have thalassemia. A simple blood test before marriage shows carrier status — awareness is prevention.",blog3T:"About platelet donation",blog3:"Platelets may be needed in dengue and cancer treatment. If you are 18+, weigh 60 kg+ and have visible veins, you can also register as a platelet donor.",blog4T:"Never pay for blood",blog4:"Buying and selling blood is a crime. If anyone asks for money for blood, do not pay — inform the organisation helpline or the Help page.",readMore:"Read more",blogPostsT:"Recent Posts",blogEmpty:"No posts yet — new posts on the Events page will also appear here.",shopH:"CBF Shop",shopSub:"Buying souvenir products supports the organisation's promotion and humanitarian work",shop1T:"Silicone Wristband",shop1:"Wristband with the CBF logo — spread the donation message.",shop2T:"Cap",shop2:"Cap with the CBF logo — for campaigns and events.",shop3T:"Mug",shop3:"Mug with the CBF slogan — for yourself or as a gift.",shopSoon:"Price to be announced soon",shopOrder:"Contact to order",setPartners:"Partner organisations (one per line: Organisation name | Area | Mobile number)",shopNote:"Blood is never sold — the shop only has souvenir products. Ask on the Help page for order and payment details."});
 Object.assign(T.bn,{myProfileT:"আমার প্রোফাইল",myIdentityT:"আমার পরিচয়",myRoleStaff:"স্টাফ",myNotLinked:"আপনার লগইন ইমেইলের সঙ্গে এখনো কোনো সদস্য/কমিটি প্রোফাইল যুক্ত নেই। রক্তদাতা হিসেবে নিবন্ধন করলে যাচাইয়ের পর পরিচয় এখানে দেখাবে।",myLoginFirst:"নিজের প্রোফাইল দেখতে আগে লগইন করুন।",profPostsT:"📝 আমার পোস্ট",profPostsEmpty:"এখনো কোনো পোস্ট নেই।",blogCampaignT:"রক্তদান ক্যাম্পেইন",blogCampaign:"আমাদের রক্তদান ক্যাম্পেইন, সভা ও মানবিক কার্যক্রমের খবর ইভেন্ট পেজে পোস্ট আকারে দেওয়া হয় — ছবি, ক্যাপশনসহ।",blogNewsT:"সংগঠনের খবর ও নোটিশ",blogNews:"জরুরি নোটিশ ও ঘোষণা Announce করা হলে উপরে ব্যানারে দেখাবে এবং নোটিফিকেশন চালু থাকলে জানানো হবে।",blogDonorFindT:"দ্রুত রক্তদাতা খুঁজুন",blogDonorFind:"রক্তের গ্রুপ, বিভাগ, জেলা বা উপজেলা — যেকোনো একটা বেছে খুঁজলেই মিলে যাওয়া সদস্য ও রক্তদাতাদের প্রোফাইল দেখাবে।",blogBloodCardT:"নিজের ব্লাড কার্ড বানান",blogBloodCard:"নিবন্ধন ও যাচাইয়ের পর অটো ভলান্টিয়ার আইডিসহ প্রোফাইল থেকে ফটোকার্ড/ব্লাড কার্ড ডাউনলোড করে শেয়ার করুন।",blogStoryShareT:"আপনার গল্প শেয়ার করুন",blogStoryShare:"রক্ত দিয়ে বা রক্ত পেয়ে আপনার অভিজ্ঞতা সংগঠনকে জানান — যাচাইয়ের পর গল্প ও অভিজ্ঞতা অংশে প্রকাশ করা হবে।",blogExpT:"প্রথম রক্তদানের অভিজ্ঞতা",blogExp:"প্রথমবার রক্ত দেওয়ার আগে পানি খান, হালকা খাবার খান ও বিশ্রাম নিন। ভয় পাওয়ার কিছু নেই — কয়েক মিনিটেই শেষ, আর আপনার এক ব্যাগ রক্ত বাঁচাতে পারে একটি জীবন।",likeLbl:"লাইক",likedLbl:"লাইক দিয়েছেন",commentLbl:"কমেন্ট",commentsT:"কমেন্ট",commentPh:"কমেন্ট লিখুন…",commentSend:"পাঠান",commentNone:"এখনো কোনো কমেন্ট নেই। প্রথম কমেন্টটি করুন।",commentLogin:"লাইক ও কমেন্ট করতে লগইন করুন।",commentNeed:"কমেন্ট লিখুন।",commentDone:"কমেন্ট প্রকাশ হয়েছে।",commentFail:"কমেন্ট পাঠানো যায়নি। আবার চেষ্টা করুন।",likeFail:"লাইক দেওয়া যায়নি। আবার চেষ্টা করুন।",memberLbl:"সদস্য"});
@@ -3117,12 +3129,69 @@ function committeeForLogin(em){
  try{phone=normPhone((ownProfile&&ownProfile.phone)||JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||"")}catch(e){}
  if(phone)m=team.find(x=>normPhone(x.phone||"")===phone);
  return m||null}
+
+/* 22.8.34 editable ID-card fields (shared markup) */
+function idcFieldsHtml(pre,d){
+ const f=(id,label,val,max)=>`<div class="field"><label for="${pre}${id}">${t(label)}</label><input id="${pre}${id}" maxlength="${max||120}" value="${esc(val||"")}"></div>`;
+ return `<div class="idcFields">
+ ${f("Name","idcName",d.name,80)}${f("Role","idcRole",d.role,80)}
+ ${f("VolId","idcVolId",d.volunteerId,30)}
+ <div class="field"><label for="${pre}Blood">${t("idcBlood")}</label><select id="${pre}Blood"><option value="">—</option>${GROUPS.map(g=>`<option ${g===d.blood?"selected":""}>${g}</option>`).join("")}</select></div>
+ ${f("Address","idcAddress",d.address,160)}${f("Contact","idcContact",d.contact,20)}
+ <div class="field"><label for="${pre}Dob">${t("idcDob")}</label><input id="${pre}Dob" type="date" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(d.dob||"")?d.dob:"")}"></div>
+ ${f("Validity","idcValidity",d.validity||"2026 - 2028",30)}
+ <div class="field"><label for="${pre}PhotoFile">${t("idcPhoto")}</label><input id="${pre}PhotoFile" type="file" accept="image/*"></div>
+ <div class="field"><label for="${pre}Zoom">${t("pcZoom")}</label><input id="${pre}Zoom" type="range" min="100" max="220" step="5" value="100"></div>
+ </div>`}
+function idcRead(pre,base){
+ return{...base,name:val(pre+"Name").slice(0,80),role:val(pre+"Role").slice(0,80),
+  volunteerId:val(pre+"VolId").slice(0,30),
+  blood:GROUPS.includes(val(pre+"Blood"))?val(pre+"Blood"):"",
+  address:val(pre+"Address").slice(0,160),contact:val(pre+"Contact").slice(0,20),
+  phone:val(pre+"Contact").slice(0,20),dob:val(pre+"Dob"),
+  validity:val(pre+"Validity").slice(0,30)||"2026 - 2028",zoom:+val(pre+"Zoom")||100}}
+function idcAddressOf(o){
+ const parts=[o.areaEn||o.area,o.upazila,o.district].filter(Boolean);
+ return parts.join(", ")||profilePlace(o)||""}
 function bindCommitteePhotocard(m){
  document.querySelectorAll(".pcMakeTop").forEach(b=>b.onclick=async()=>{
-  try{await makePhotoCard({name:loc(m,"name"),role:loc(m,"role"),blood:m.bloodGroup||"",
-   phone:normPhone(m.phone||""),photo:m.photo||"",division:m.division||"",district:m.district||"",
-   upazila:m.upazila||"",area:loc(m,"area"),last:m.lastDonation||"",design:_pcDesign,layout:_pcLayout,zoom:100,posY:0})}
-  catch(e){toast(t("pcFail"),true)}})}
+  const base={name:m.nameEn||m.name||"",role:m.roleEn||m.role||"",blood:m.bloodGroup||"",
+   volunteerId:"",address:idcAddressOf(m),contact:normPhone(m.phone||""),
+   dob:m.dob||"",validity:m.tenure||"2026 - 2028",photo:m.photo||"",zoom:100,posY:0,posX:50};
+  if(isStaffRole()){try{const sn=await getDoc(doc(db,"committeePrivate",m.id));
+   if(sn.exists()){base.volunteerId=sn.data().volunteerId||"";base.dob=base.dob||sn.data().dob||""}}catch(e){}}
+  let photoData="";
+  const old=document.getElementById("idcModal");if(old)old.remove();
+  const wrap=document.createElement("div");wrap.className="peModal";wrap.id="idcModal";
+  wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
+  wrap.innerHTML=`<div class="peModalCard"><div class="peModalHead"><h3>🪪 ${t("idcTitle")}</h3><button type="button" class="peClose" id="idcClose" aria-label="${t("peClose")}">✕</button></div>
+  <p class="muted small">${t("idcSub")}</p>
+  <div class="peGrid"><div>${idcFieldsHtml("idc",base)}
+  <p class="row"><button type="button" class="btn sm" id="idcDownload">${t("pcDownload")}</button><button type="button" class="btn ghost sm" id="idcCancel">${t("peCancel")}</button></p></div>
+  <div class="pcPreviewWrap"><canvas id="idcPreview" width="450" height="700" aria-label="${t("pcLive")}"></canvas>
+  <p class="muted small">${t("pcLive")}</p></div></div></div>`;
+  document.body.appendChild(wrap);document.body.style.overflow="hidden";
+  const close=()=>{wrap.remove();document.body.style.overflow=""};
+  $("idcClose").onclick=close;$("idcCancel").onclick=close;
+  wrap.addEventListener("click",e=>{if(e.target===wrap)close()});
+  wrap.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  let timer=null;
+  const preview=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
+    const cv=$("idcPreview");if(!cv)return;
+    const d=idcRead("idc",base);d.photo=photoData||base.photo;
+    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(d.photo||"")]);
+    if($("idcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},80)};
+  ["idcName","idcRole","idcVolId","idcBlood","idcAddress","idcContact","idcDob","idcValidity","idcZoom"].forEach(id=>{
+   const el=$(id);if(el){el.addEventListener("input",preview);el.addEventListener("change",preview)}});
+  const file=$("idcPhotoFile");
+  if(file)file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;
+   try{photoData=await compressPhoto(f)}catch(e){photoData=await fileToDataUrl(f).catch(()=>"")}
+   preview()};
+  $("idcDownload").onclick=async()=>{
+   const d=idcRead("idc",base);d.photo=photoData||base.photo;
+   try{await makePhotoCard(d)}catch(e){toast(t("pcFail"),true)}};
+  preview();
+ })}
 function myPhotocardAllowed(){
  const em=myEmail();if(!em)return false;
  if((typeof allTeam!=="undefined"?allTeam:[]).some(x=>String(x.email||"").trim().toLowerCase()===em))return true;
@@ -3868,9 +3937,8 @@ function profileEditHtml(p){
   <p class="muted small">${t("pePhotoLocal")}</p>
   <p class="row"><button type="button" class="btn sm" id="peSave">${t("peSave")}</button><button type="button" class="btn ghost sm" id="peCancel">${t("peCancel")}</button>${canPc?`<button type="button" class="btn ghost sm" id="pcMake">${t("photoCardBtn")}</button>`:`<span class="muted small">${t("pcLockedVerified")}</span>`}</p>
  </div>
- ${canPc?`<div class="pcPreviewWrap"><p style="margin:0;font-weight:900">${t("pcLayout")}</p><div class="pcLayoutToggle"><button type="button" class="pcLayoutBtn" data-pc-layout="id">${t("pcLayoutId")}</button><button type="button" class="pcLayoutBtn" data-pc-layout="premium">${t("pcLayoutPremium")}</button></div><p style="margin:8px 0 0;font-weight:900">${t("pcDesign")}</p>
- <div class="pcDesigns" id="pcDesigns">${PC_DESIGNS.map(d=>`<button type="button" class="pcDesign" data-pc-design="${d.id}" aria-pressed="false"><span class="sw" style="background:linear-gradient(135deg,${d.bg1} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("")}</div>
- <canvas id="pcPreview" width="600" height="375" aria-label="${t("pcLive")}"></canvas>
+ ${canPc?`<div class="pcPreviewWrap"><p style="margin:0;font-weight:900">🪪 ${t("idcTitle")}</p><p class="muted small">${t("idcSub")}</p>${idcFieldsHtml("pc",{name:p.nameEn||p.nameBn||p.name||"",role:p.role||"",volunteerId:p.volunteerId||"",blood:p.blood||"",address:p.address||profilePlace(p),contact:p.phone||"",dob:p.dob||"",validity:p.validity||"2026 - 2028"})}
+ <canvas id="pcPreview" width="450" height="700" aria-label="${t("pcLive")}"></canvas>
  <p class="muted small">${t("pcLive")}</p>
  <p class="row" style="justify-content:center"><button type="button" class="btn navy sm" id="pcDownload">${t("pcDownload")}</button></p></div>`:`<div class="pcPreviewWrap"><p class="muted">${t("pcLockedVerified")}</p></div>`}
  </div></div></div></div>`;
@@ -3882,149 +3950,140 @@ function pcLoadImg(src){if(!src)return Promise.resolve(null);
   if(/^https?:/i.test(src))im.crossOrigin="anonymous";
   im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
  return _pcImgCache[src]}
+function idcDobText(v){
+ if(!v)return"—";
+ const d=new Date(v);if(isNaN(d))return String(v).slice(0,40);
+ return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}
 function drawPhotoCard(cv,d,logo,photo){
- /* Version 2.1: original CBF landscape photocard, 2 layouts x 10
-    canvas-drawn backgrounds. Coordinate space 1200x750. */
- const x=cv.getContext("2d"),W=cv.width,k=W/1200;
- const D=pcDesignById(d.design),premium=d.layout==="premium";
- const F="'Noto Sans Bengali','Hind Siliguri',sans-serif";
+ /* Version 22.8.34: official ID card FRONT only, portrait 900x1400,
+    modelled on the printed committee card: blue header with logo +
+    org BN/EN + slogan, red/green swoosh, portrait in rounded blue
+    frame, name, purple role pill, Volunteer ID / Blood Group (red) /
+    Address / Contact / Date of Birth / Validity, mountain+bridge
+    footer with OFFICIAL IDENTITY CARD. No back side. */
+ const x=cv.getContext("2d"),W=cv.width,H=cv.height,k=W/900;
+ const F="'Noto Sans Bengali','Hind Siliguri',Arial,sans-serif";
  x.save();x.scale(k,k);
  const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
- const g=x.createLinearGradient(0,0,1200,750);g.addColorStop(0,D.bg1);g.addColorStop(1,D.bg2);
- x.fillStyle=g;x.fillRect(0,0,1200,750);
- /* --- original background patterns --- */
- x.save();
- if(D.pattern==="silk"||D.pattern==="wave"){
-  for(let i=0;i<5;i++){x.globalAlpha=.16-i*.02;x.fillStyle=i%2?D.accent2:D.accent;
-   x.beginPath();x.moveTo(0,560+i*42);
-   x.bezierCurveTo(320,470+i*42,760,650+i*30,1200,520+i*46);
-   x.lineTo(1200,750);x.lineTo(0,750);x.closePath();x.fill()}
-  x.globalAlpha=.20;x.fillStyle=D.accent;x.beginPath();x.arc(1120,60,190,0,Math.PI*2);x.fill();
- }else if(D.pattern==="gold"){
-  x.globalAlpha=.16;x.strokeStyle=D.accent;x.lineWidth=3;
-  for(let i=0;i<7;i++){x.beginPath();x.arc(1080,700,90+i*62,Math.PI,Math.PI*1.55);x.stroke()}
-  x.globalAlpha=.5;x.fillStyle=D.accent;
-  for(let i=0;i<26;i++){const px=(i*173)%1200,py=(i*97)%700;x.beginPath();x.arc(px,py,2.4,0,Math.PI*2);x.fill()}
- }else if(D.pattern==="medical"){
-  x.globalAlpha=.13;x.fillStyle=D.accent;
-  for(let i=0;i<8;i++){const px=90+i*150,py=i%2?640:70;
-   x.fillRect(px-11,py-34,22,68);x.fillRect(px-34,py-11,68,22)}
-  x.globalAlpha=.18;x.beginPath();x.arc(1140,690,200,0,Math.PI*2);x.fill();
-  x.globalAlpha=.35;x.strokeStyle=D.accent2;x.lineWidth=5;x.beginPath();
-  x.moveTo(0,700);x.lineTo(430,700);x.lineTo(480,650);x.lineTo(540,735);x.lineTo(590,700);x.lineTo(1200,700);x.stroke();
- }else if(D.pattern==="marble"){
-  x.globalAlpha=.35;x.strokeStyle=D.accent2;x.lineWidth=2;
-  for(let i=0;i<9;i++){x.beginPath();x.moveTo(-40,60+i*82);
-   x.bezierCurveTo(340,10+i*82,700,130+i*76,1240,40+i*84);x.stroke()}
-  x.globalAlpha=.14;x.fillStyle=D.accent;x.beginPath();x.arc(60,720,210,0,Math.PI*2);x.fill();
- }else if(D.pattern==="bridge"){
-  /* original bridge silhouette: deck, two pylons, cable lines, sun */
-  x.globalAlpha=.9;const sg=x.createRadialGradient(950,215,10,950,215,150);
-  sg.addColorStop(0,"rgba(255,183,3,.95)");sg.addColorStop(1,"rgba(255,183,3,0)");
-  x.fillStyle=sg;x.beginPath();x.arc(950,215,150,0,Math.PI*2);x.fill();
-  x.globalAlpha=.55;x.fillStyle="#0d0820";
-  x.fillRect(0,612,1200,14);x.fillRect(250,330,20,296);x.fillRect(880,300,20,326);
-  x.strokeStyle="#0d0820";x.lineWidth=4;
-  for(let i=0;i<7;i++){x.beginPath();x.moveTo(260,345);x.lineTo(40+i*34,612);x.stroke();
-   x.beginPath();x.moveTo(260,345);x.lineTo(300+i*36,612);x.stroke();
-   x.beginPath();x.moveTo(890,315);x.lineTo(640+i*36,612);x.stroke();
-   x.beginPath();x.moveTo(890,315);x.lineTo(930+i*38,612);x.stroke()}
-  x.globalAlpha=.30;x.fillRect(0,626,1200,124);
- }else{ /* network */
-  const pts=[];for(let i=0;i<22;i++)pts.push([(i*211+70)%1160+20,(i*137+50)%650+40]);
-  x.globalAlpha=.30;x.strokeStyle=D.accent2;x.lineWidth=2;
-  pts.forEach((p,i)=>{const q=pts[(i+5)%pts.length];x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()});
-  x.globalAlpha=.75;x.fillStyle=D.accent;
-  pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],4,0,Math.PI*2);x.fill()});
- }
- x.restore();x.globalAlpha=1;
- const addr=d.address||profilePlace(d);
  const fit=(txt,maxW,size,weight)=>{let s=size;x.font=(weight||"bold")+" "+s+"px "+F;
-  while(x.measureText(txt).width>maxW&&s>20){s-=2;x.font=(weight||"bold")+" "+s+"px "+F}return s};
- const drawLogo=(cx,cy,r)=>{if(!logo)return;x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();
-  x.fillStyle="#fff";x.fillRect(cx-r,cy-r,r*2,r*2);x.drawImage(logo,cx-r,cy-r,r*2,r*2);x.restore();
-  x.strokeStyle=D.accent;x.lineWidth=4;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke()};
- const drawPhoto=(cx,cy,r)=>{
-  x.save();x.shadowColor="rgba(0,0,0,.40)";x.shadowBlur=30;x.shadowOffsetY=12;
-  x.fillStyle="#fff";x.beginPath();x.arc(cx,cy,r+9,0,Math.PI*2);x.fill();x.restore();
-  x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();
-  x.fillStyle=D.bg2;x.fillRect(cx-r,cy-r,r*2,r*2);
-  if(photo){const zoom=Math.max(1,Math.min(2.2,(+d.zoom||100)/100));
-   const bsc=Math.max(r*2/photo.width,r*2/photo.height);
-   x.save();x.globalAlpha=.40;try{x.filter="blur(16px) saturate(1.2)"}catch(e){}
-   x.drawImage(photo,cx-photo.width*bsc/2,cy-photo.height*bsc/2,photo.width*bsc,photo.height*bsc);x.restore();
-   const sc=Math.min(r*2/photo.width,r*2/photo.height)*zoom;
-   const w=photo.width*sc,h=photo.height*sc;
-   const posY=Math.max(0,Math.min(100,+d.posY||0))/100;
-   x.drawImage(photo,cx-w/2,cy-r+(r*2-h)*posY,w,h);
-  }else{x.font=(r*0.9)+"px sans-serif";x.textAlign="center";x.fillText("🩸",cx,cy+r*0.32)}
-  x.restore();
-  x.strokeStyle=D.accent;x.lineWidth=6;x.beginPath();x.arc(cx,cy,r+9,0,Math.PI*2);x.stroke()};
- const bloodBadge=(cx,cy,r)=>{if(!d.blood)return;
-  const bg=x.createRadialGradient(cx-r*.3,cy-r*.3,8,cx,cy,r);
-  bg.addColorStop(0,"#ff4d5e");bg.addColorStop(1,"#a80e2e");
-  x.save();x.shadowColor="rgba(168,14,46,.45)";x.shadowBlur=24;x.shadowOffsetY=8;
-  x.fillStyle=bg;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();x.restore();
-  x.strokeStyle="#fff";x.lineWidth=5;x.beginPath();x.arc(cx,cy,r-3,0,Math.PI*2);x.stroke();
-  x.fillStyle="#fff";x.textAlign="center";
-  x.font="bold "+Math.round(r*.52)+"px "+F;x.fillText(d.blood,cx,cy+r*.10);
-  x.font="bold "+Math.round(r*.24)+"px "+F;x.fillText(t("pcBlood"),cx,cy+r*.48)};
- const chip=(cx,cy,txt,maxW)=>{fit(txt,maxW-56,33,"bold");
-  const w=Math.min(maxW,x.measureText(txt).width+56);
-  x.fillStyle=D.light?"rgba(255,255,255,.82)":"rgba(255,255,255,.16)";
-  rr(cx,cy-30,w,60,30);x.fill();
-  x.strokeStyle=D.accent;x.lineWidth=2.5;rr(cx,cy-30,w,60,30);x.stroke();
-  x.fillStyle=D.deep;x.textAlign="left";x.fillText(txt,cx+28,cy+12);return w};
- x.strokeStyle=D.accent;x.lineWidth=10;x.strokeRect(14,14,1172,722);
- if(!premium){
-  /* ===== Layout A: ID style, clean ===== */
-  const hg=x.createLinearGradient(0,0,1200,0);hg.addColorStop(0,D.accent2);hg.addColorStop(1,D.accent);
-  x.fillStyle=hg;x.fillRect(14,14,1172,104);
-  drawLogo(82,66,40);
-  x.textAlign="left";x.fillStyle="#fff";
-  fit(t("orgName"),620,44);x.fillText(t("orgName"),140,62);
-  x.font="30px "+F;x.globalAlpha=.92;fit(t("slogan"),620,30,"normal");x.fillText(t("slogan"),140,100);x.globalAlpha=1;
-  if(d.promo){x.font="bold 25px "+F;const pw=x.measureText(t("bcPromoCard")).width+44;
-   x.fillStyle="rgba(255,255,255,.92)";rr(1160-pw,40,pw,52,26);x.fill();
-   x.fillStyle="#a80e2e";x.textAlign="center";x.fillText(t("bcPromoCard"),1160-pw/2,74)}
-  drawPhoto(215,345,140);
-  bloodBadge(1052,268,82);
-  x.textAlign="left";x.fillStyle=D.deep;
-  fit(d.name||"—",560,56);x.fillText(d.name||"—",405,238);
-  let y=292;
-  if(d.role){x.fillStyle=D.accent;fit(d.role,560,36);x.fillText(d.role,405,y);y+=26}
-  const rows=[[t("pcBlood"),d.blood||"—"],[t("pePhone"),d.phone?num(d.phone):"—"],
-   [t("addressLbl"),addr||"—"]];
-  if(d.last)rows.push([t("lastDonationLbl"),fmtDate(d.last)]);
-  y+=34;
-  rows.forEach(r=>{x.fillStyle=D.light?"rgba(255,255,255,.75)":"rgba(255,255,255,.13)";
-   rr(405,y-40,745,62,16);x.fill();
-   x.fillStyle=D.accent;x.font="bold 30px "+F;x.fillText(r[0]+":",430,y);
-   x.fillStyle=D.text;fit(r[1],745-x.measureText(r[0]+":").width-90,34,"bold");
-   x.fillText(r[1],452+x.measureText(r[0]+":").width,y);y+=76});
-  x.fillStyle=D.accent2;x.fillRect(14,678,1172,58);
-  x.fillStyle="#fff";x.textAlign="center";x.font="bold 30px "+F;
-  x.fillText("ctg-blood-fdn.pages.dev",600,716);
- }else{
-  /* ===== Layout B: Premium share, rich ===== */
-  drawLogo(78,78,46);
-  x.textAlign="left";x.fillStyle=D.deep;
-  fit(t("orgName"),640,42);x.fillText(t("orgName"),140,72);
-  x.font="28px "+F;x.globalAlpha=.9;fit(t("slogan"),640,28,"normal");x.fillText(t("slogan"),140,108);x.globalAlpha=1;
-  drawPhoto(255,400,185);
-  bloodBadge(255,628,58);
-  x.textAlign="left";x.fillStyle=D.deep;
-  fit(d.name||"—",640,62);x.fillText(d.name||"—",500,240);
-  let y=300;
-  if(d.role){x.fillStyle=D.accent;fit(d.role,640,38);x.fillText(d.role,500,y);y+=30}
-  y+=52;
-  if(d.blood){chip(500,y,"🩸 "+t("pcBlood")+": "+d.blood,640);y+=84}
-  if(d.phone){chip(500,y,"📱 "+num(d.phone),640);y+=84}
-  if(addr){chip(500,y,"📍 "+addr,640);y+=84}
-  if(d.last){chip(500,y,"🗓️ "+t("lastDonationLbl")+": "+fmtDate(d.last),640);y+=84}
-  x.fillStyle=D.deep;x.textAlign="center";x.font="bold 27px "+F;
-  x.fillText("ctg-blood-fdn.pages.dev"+(d.promo?"   ·   "+t("bcPromoCard"):""),600,712);
- }
+  while(x.measureText(txt).width>maxW&&s>18){s-=2;x.font=(weight||"bold")+" "+s+"px "+F}return s};
+ /* card body */
+ rr(0,0,900,1400,54);x.clip();
+ x.fillStyle="#ffffff";x.fillRect(0,0,900,1400);
+ /* soft light-blue body curves */
+ x.save();x.globalAlpha=.55;x.fillStyle="#e8f1fb";
+ x.beginPath();x.ellipse(120,760,430,520,-.35,0,Math.PI*2);x.fill();
+ x.globalAlpha=.45;x.fillStyle="#dbeafe";
+ x.beginPath();x.ellipse(880,980,420,480,.3,0,Math.PI*2);x.fill();x.restore();
+ /* header */
+ const hg=x.createLinearGradient(0,0,900,250);
+ hg.addColorStop(0,"#1d4ed8");hg.addColorStop(.55,"#123a9e");hg.addColorStop(1,"#0a2470");
+ x.fillStyle=hg;x.beginPath();x.moveTo(0,0);x.lineTo(900,0);x.lineTo(900,190);
+ x.bezierCurveTo(640,285,300,300,0,225);x.closePath();x.fill();
+ /* red + green swoosh under header */
+ x.fillStyle="#e11d2e";x.beginPath();x.moveTo(0,205);
+ x.bezierCurveTo(190,255,330,258,470,240);x.bezierCurveTo(300,292,120,292,0,262);x.closePath();x.fill();
+ x.fillStyle="#22a35a";x.beginPath();x.moveTo(900,178);
+ x.bezierCurveTo(760,238,620,252,500,242);x.bezierCurveTo(660,288,810,272,900,232);x.closePath();x.fill();
+ /* logo */
+ if(logo){x.save();x.beginPath();x.arc(112,112,78,0,Math.PI*2);x.clip();
+  x.fillStyle="#fff";x.fillRect(34,34,156,156);x.drawImage(logo,34,34,156,156);x.restore();
+  x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=4;
+  x.beginPath();x.arc(112,112,78,0,Math.PI*2);x.stroke()}
+ /* org names + slogan */
+ x.fillStyle="#fff";x.textAlign="left";
+ fit("চট্টগ্রাম ব্লাড ফাউন্ডেশন",640,58);x.fillText("চট্টগ্রাম ব্লাড ফাউন্ডেশন",212,92);
+ fit("CHATTOGRAM BLOOD FOUNDATION",640,37);x.fillText("CHATTOGRAM BLOOD FOUNDATION",214,140);
+ x.globalAlpha=.94;fit("রক্তদানে আমরা গর্বিত – মানবতায় আমরা ঐক্যবদ্ধ",640,27,"normal");
+ x.fillText("রক্তদানে আমরা গর্বিত – মানবতায় আমরা ঐক্যবদ্ধ",214,180);x.globalAlpha=1;
+ /* portrait */
+ const px=275,py=320,pw=350,ph=400;
+ x.save();x.shadowColor="rgba(10,36,112,.35)";x.shadowBlur=26;x.shadowOffsetY=10;
+ x.fillStyle="#eef4ff";rr(px,py,pw,ph,42);x.fill();x.restore();
+ x.save();rr(px,py,pw,ph,42);x.clip();
+ x.fillStyle="#f4f8ff";x.fillRect(px,py,pw,ph);
+ if(photo){const zoom=Math.max(1,Math.min(2.2,(+d.zoom||100)/100));
+  const sc=Math.max(pw/photo.width,ph/photo.height)*zoom,w=photo.width*sc,h=photo.height*sc;
+  const posX=Math.max(0,Math.min(100,d.posX===undefined?50:+d.posX))/100;
+  const posY=Math.max(0,Math.min(100,d.posY===undefined?0:+d.posY))/100;
+  x.drawImage(photo,px+(pw-w)*posX,py+(ph-h)*posY,w,h);
+ }else{x.font="150px sans-serif";x.textAlign="center";x.fillText("🩸",450,py+245)}
+ x.restore();
+ x.strokeStyle="#1d4ed8";x.lineWidth=7;rr(px,py,pw,ph,42);x.stroke();
+ /* name + purple role pill */
+ const name=String(d.name||"—").toUpperCase();
+ x.fillStyle="#111827";x.textAlign="center";
+ fit(name,800,50);x.fillText(name,450,782);
+ const role=String(d.role||"Member");
+ fit(role,700,34,"bold");
+ const rw=Math.min(780,x.measureText(role).width+72);
+ const rg=x.createLinearGradient(450-rw/2,0,450+rw/2,0);
+ rg.addColorStop(0,"#a855f7");rg.addColorStop(1,"#7e22ce");
+ x.fillStyle=rg;rr(450-rw/2,802,rw,56,28);x.fill();
+ x.fillStyle="#fff";x.fillText(role,450,840);
+ /* detail rows */
+ const addr=String(d.address||profilePlace(d)||"—");
+ const rows=[
+  ["Volunteer ID",String(d.volunteerId||d.vid||d.idCard||"—"),"#111827"],
+  ["Blood Group",String(d.blood||"—"),"#e11d2e"],
+  ["Address",addr,"#111827"],
+  ["Contact",String(d.contact||d.phone||"—"),"#111827"],
+  ["Date of Birth",idcDobText(d.dob),"#111827"],
+  ["Validity",String(d.validity||"2026 - 2028"),"#111827"]];
+ let y=922;
+ rows.forEach(r=>{
+  x.textAlign="left";x.fillStyle=r[2];
+  fit(r[0],265,36);x.fillText(r[0],78,y);
+  x.fillStyle="#111827";x.font="bold 36px "+F;x.fillText(":",362,y);
+  x.fillStyle=r[2]==="#e11d2e"?"#e11d2e":"#111827";
+  if(r[0]==="Address"){
+   /* wrap address to max 2 lines, shrink to fit */
+   let size=33;const words=String(r[1]).split(/\s+/);let lines=[];
+   const build=()=>{lines=[];let line="";
+    words.forEach(w=>{const test=line?line+" "+w:w;
+     x.font="bold "+size+"px "+F;
+     if(x.measureText(test).width>405&&line){lines.push(line);line=w}else line=test});
+    if(line)lines.push(line)};
+   build();while(lines.length>2&&size>22){size-=2;build()}
+   x.font="bold "+size+"px "+F;
+   lines.slice(0,2).forEach((ln,i)=>x.fillText(ln,398,y+i*38));
+   y+=lines.length>1?92:58;
+  }else{
+   fit(String(r[1]),430,36);x.fillText(String(r[1]),398,y);y+=58}
+ });
+ /* footer: mountains, water, bridge */
+ const fy=1212;
+ x.save();x.beginPath();x.rect(0,fy,900,1400-fy);x.clip();
+ const sky=x.createLinearGradient(0,fy,0,1400);
+ sky.addColorStop(0,"#dbeafe");sky.addColorStop(.55,"#93c5fd");sky.addColorStop(1,"#1d4ed8");
+ x.fillStyle=sky;x.fillRect(0,fy,900,188);
+ x.fillStyle="#7aa7d9";x.beginPath();x.moveTo(0,fy+78);
+ [[120,26],[250,62],[380,18],[520,58],[650,24],[790,60],[900,30]].forEach(pt=>x.lineTo(pt[0],fy+pt[1]));
+ x.lineTo(900,fy+96);x.lineTo(0,fy+96);x.closePath();x.fill();
+ x.fillStyle="#4f83c2";x.beginPath();x.moveTo(0,fy+96);
+ [[150,52],[320,88],[500,48],[680,86],[900,56]].forEach(pt=>x.lineTo(pt[0],fy+pt[1]));
+ x.lineTo(900,fy+112);x.lineTo(0,fy+112);x.closePath();x.fill();
+ /* bridge */
+ x.strokeStyle="#123a7d";x.fillStyle="#123a7d";x.lineWidth=5;
+ x.fillRect(60,fy+104,780,8);
+ [150,300,450,600,750].forEach(bx=>x.fillRect(bx-5,fy+112,10,34));
+ x.lineWidth=3;
+ [225,525].forEach(tx=>{x.fillRect(tx-4,fy+58,8,52);
+  for(let i=-3;i<=3;i++){if(!i)continue;x.beginPath();x.moveTo(tx,fy+60);x.lineTo(tx+i*42,fy+104);x.stroke()}});
+ /* red swoosh into footer */
+ x.fillStyle="#e11d2e";x.beginPath();x.moveTo(0,fy-6);
+ x.bezierCurveTo(190,fy+58,330,fy+96,520,fy+112);
+ x.bezierCurveTo(320,fy+128,120,fy+96,0,fy+52);x.closePath();x.fill();
+ /* bottom blue band */
+ const bg=x.createLinearGradient(0,1318,0,1400);
+ bg.addColorStop(0,"#123a9e");bg.addColorStop(1,"#0a2470");
+ x.fillStyle=bg;x.fillRect(0,1318,900,82);
+ x.strokeStyle="#fff";x.lineWidth=4;
+ x.beginPath();x.moveTo(70,1359);x.lineTo(165,1359);x.stroke();
+ x.beginPath();x.moveTo(735,1359);x.lineTo(830,1359);x.stroke();
+ x.fillStyle="#fff";x.textAlign="center";
+ fit("OFFICIAL IDENTITY CARD",540,38);x.fillText("OFFICIAL IDENTITY CARD",450,1372);
+ x.restore();
  x.restore();
 }
 
@@ -4095,16 +4154,21 @@ function bindProfileEdit(p){
  let pcTimer=null;
  const preview=()=>{clearTimeout(pcTimer);pcTimer=setTimeout(async()=>{
    const cv=$("pcPreview");if(!cv)return;
-   const d=read();d.address=profilePlace(d);
+   let d=read();d.address=profilePlace(d);
+   if($("pcName"))d=idcRead("pc",d);
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(_pePhotoRemoved?"":(_pePhotoData||p.photo||""))]);
    if($("pcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},90)};
  form.hidden=false;preview();
- ["peNameBn","peNameEn","peBio","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY"].forEach(id=>{
+ ["peNameBn","peNameEn","peBio","peProfession","peBlood","pePhone","peLast","peDivision","peDistrict","peUpazila","peArea","peZoom","pePosX","pePosY","pcName","pcRole","pcVolId","pcBlood","pcAddress","pcContact","pcDob","pcValidity","pcZoom"].forEach(id=>{
   const el=$(id);if(el){el.addEventListener("input",preview);el.addEventListener("change",preview)}});
  const file=$("pePhotoFile");
  if(file)file.onchange=()=>{const f=file.files&&file.files[0];if(!f)return;
   const r=new FileReader();r.onload=()=>{_pePhotoRemoved=false;_pePhotoData=String(r.result||"");
    const im=$("pePreview");if(im){im.src=_pePhotoData;im.style.display=""}_peCropTouched=true;applyCropPreview();preview()};r.readAsDataURL(f)};
+ const pcf=$("pcPhotoFile");
+ if(pcf)pcf.onchange=async()=>{const f=pcf.files&&pcf.files[0];if(!f)return;
+  try{_pePhotoData=await compressPhoto(f)}catch(e){_pePhotoData=await fileToDataUrl(f).catch(()=>"")}
+  _pePhotoRemoved=false;const im=$("pePreview");if(im&&_pePhotoData){im.src=_pePhotoData;im.style.display=""}preview()};
  const rm=$("pePhotoRemove");
  if(rm)rm.onclick=()=>{_pePhotoRemoved=true;_pePhotoData="";
   const im=$("pePreview");if(im)im.style.display="none";
@@ -4203,7 +4267,9 @@ function bindProfileEdit(p){
  const make=async()=>{if(p.canPhotocard!==true){toast(t("pcLockedVerified"),true);return}
   const d=read();
   if(d.phone&&!isBdMobile(d.phone)){toast(t("phoneBad"),true);return}
-  try{await makePhotoCard({...p,...d,address:profilePlace(d),photo:_pePhotoRemoved?"":(_pePhotoData||p.photo||"")})}
+  let cd={...p,...d,address:profilePlace(d)};
+  if($("pcName"))cd=idcRead("pc",cd);
+  try{await makePhotoCard({...cd,photo:_pePhotoRemoved?"":(_pePhotoData||p.photo||"")})}
   catch(e){toast(t("pcFail"),true)}};
  if($("pcMake"))$("pcMake").onclick=make;
  document.querySelectorAll(".pcMakeTop").forEach(b=>b.onclick=make);
@@ -4211,7 +4277,7 @@ function bindProfileEdit(p){
  preview();
 }
 async function makePhotoCard(d){
- const cv=document.createElement("canvas");cv.width=1200;cv.height=750;
+ const cv=document.createElement("canvas");cv.width=900;cv.height=1400;
  const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(d.photo||"")]);
  drawPhotoCard(cv,d,logo,photo);
  let out=await new Promise(res=>{try{cv.toBlob(res,"image/png")}catch(e){res(null)}});
@@ -4240,31 +4306,42 @@ function wrapCanvasText(x,text,cx,y,maxW,lineH,maxLines){
    committee info prefilled (Al Amin: O+, Chattogram, Bandar). ===== */
 let _bcDesign="crimson-silk",_bcLayout="id",_bcPhotoData="";
 function renderBloodCard(){
- const box=$("bcDesigns");if(!box)return;
+ const cv0=$("bcPreview");if(!cv0)return;
  const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-bc")||"{}")}catch(e){return{}}})();
- _bcDesign=pcDesignById(saved.design||_bcDesign).id;_bcLayout=saved.layout==="premium"?"premium":"id";
  const em=myEmail();
- let me=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").toLowerCase()===em);
- if(!me&&isSuper)me=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>x.phone==="01890249777");
- const pre=me?{name:loc(me,"name"),role:loc(me,"role"),blood:me.bloodGroup||"",phone:me.phone||"",
-   area:(lang==="en"?(me.areaEn||me.area):me.area)||"",division:me.division||"",district:me.district||"",upazila:me.upazila||"",last:me.lastDonation||"",photo:me.photo||""}:null;
+ let me=committeeForLogin(em);
+ const dn=!me?(allDonors.find(x=>em&&String(x.email||"").toLowerCase()===em&&x.verified===true)||
+  (ownProfile&&ownProfile.verified===true?ownProfile:null)):null;
+ const pre=me?{name:me.nameEn||me.name||"",role:me.roleEn||me.role||"",blood:me.bloodGroup||"",
+   phone:normPhone(me.phone||""),area:me.areaEn||me.area||"",division:me.division||"",
+   district:me.district||"",upazila:me.upazila||"",last:me.lastDonation||"",photo:me.photo||"",
+   volunteerId:"",address:idcAddressOf(me),dob:me.dob||"",validity:me.tenure||"2026 - 2028"}
+  :dn?{name:dn.nameEn||dn.name||"",role:"Member",blood:dn.group||dn.bloodGroup||"",
+   phone:normPhone(dn.phone||""),area:dn.area||"",division:dn.division||"",
+   district:dn.district||"",upazila:dn.upazila||"",last:dn.last||"",photo:dn.photo||"",
+   volunteerId:dn.volunteerId||"",address:profilePlace(dn),dob:dn.dob||"",validity:"2026 - 2028"}:null;
  const setIf=(id,v)=>{const el=$(id);if(el&&v&&!el.dataset.touched)el.value=v};
- if(pre){setIf("bcName",pre.name);setIf("bcRole",pre.role);setIf("bcBlood",pre.blood);
-  setIf("bcPhone",pre.phone);setIf("bcArea",pre.area);setIf("bcLast",pre.last)}
- else{setIf("bcName",saved.name);setIf("bcRole",saved.role);setIf("bcBlood",saved.blood);
-  setIf("bcPhone",saved.phone);setIf("bcArea",saved.area);setIf("bcLast",saved.last)}
- fillPlaceFields("bcDivision","bcDistrict","bcUpazilaList",(pre&&pre.division)||saved.division||"",(pre&&pre.district)||saved.district||"");
- setIf("bcUpazila",(pre&&pre.upazila)||saved.upazila);
- document.querySelectorAll("[data-bc-layout]").forEach(b=>{const on=b.dataset.bcLayout===_bcLayout;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on));
-  if(!b.dataset.bcBound){b.dataset.bcBound="1";b.onclick=()=>{_bcLayout=b.dataset.bcLayout;
-   document.querySelectorAll("[data-bc-layout]").forEach(o=>{const oo=o.dataset.bcLayout===_bcLayout;o.classList.toggle("sel",oo);o.setAttribute("aria-pressed",String(oo))});preview()}}});
- box.innerHTML=PC_DESIGNS.map(d=>`<button type="button" class="pcDesign${d.id===_bcDesign?" sel":""}" data-bc-design="${d.id}" aria-pressed="${d.id===_bcDesign}"><span class="sw" style="background:linear-gradient(135deg,${d.bg1} 0 45%,${d.accent} 45% 60%,${d.bg2} 60%)"></span>${lang==="en"?d.en:d.bn}</button>`).join("");
+ const src=pre||saved;
+ setIf("bcName",src.name);setIf("bcRole",src.role);setIf("bcBlood",src.blood);
+ setIf("bcPhone",src.phone);setIf("bcArea",src.area);setIf("bcLast",src.last);
+ setIf("bcVolId",src.volunteerId);setIf("bcAddress",src.address);
+ setIf("bcDob",src.dob);setIf("bcValidity",src.validity||"2026 - 2028");
+ fillPlaceFields("bcDivision","bcDistrict","bcUpazilaList",src.division||"",src.district||"");
+ setIf("bcUpazila",src.upazila);
+ if(me&&isStaffRole()&&!$("bcVolId").dataset.touched&&!$("bcVolId").value){
+  getDoc(doc(db,"committeePrivate",me.id)).then(sn=>{
+   if(sn.exists()){setIf("bcVolId",sn.data().volunteerId||"");
+    setIf("bcDob",sn.data().dob||"");preview()}}).catch(()=>{})}
  const read=()=>{const d={name:val("bcName").slice(0,80),role:val("bcRole").slice(0,80),
   blood:GROUPS.includes(val("bcBlood"))?val("bcBlood"):"",phone:normPhone(val("bcPhone")),
+  contact:val("bcPhone").slice(0,20),
   division:val("bcDivision"),district:val("bcDistrict"),upazila:val("bcUpazila").slice(0,80),
   area:val("bcArea").slice(0,120),last:val("bcLast"),
-  design:_bcDesign,layout:_bcLayout,zoom:+val("bcZoom")||100,posY:0,promo:true,photo:_bcPhotoData||(pre?pre.photo:"")};
-  d.address=profilePlace(d);return d};
+  volunteerId:val("bcVolId").slice(0,30),
+  address:val("bcAddress").slice(0,160)||profilePlace({area:val("bcArea"),upazila:val("bcUpazila"),district:val("bcDistrict")}),
+  dob:val("bcDob"),validity:val("bcValidity").slice(0,30)||"2026 - 2028",
+  zoom:+val("bcZoom")||100,posY:0,posX:50,photo:_bcPhotoData||(pre?pre.photo:"")};
+  return d};
  let timer=null;
  const preview=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
    const cv=$("bcPreview");if(!cv)return;
@@ -4275,12 +4352,7 @@ function renderBloodCard(){
    try{localStorage.setItem("cbf-bc",JSON.stringify({...d,photo:""}))}catch(e){}
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(d.photo||"")]);
    if($("bcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},80)};
- box.querySelectorAll("[data-bc-design]").forEach(b=>b.onclick=()=>{
-  _bcDesign=b.dataset.bcDesign;
-  box.querySelectorAll("[data-bc-design]").forEach(o=>{const on=o.dataset.bcDesign===_bcDesign;
-   o.classList.toggle("sel",on);o.setAttribute("aria-pressed",String(on))});
-  preview()});
- ["bcName","bcRole","bcBlood","bcPhone","bcArea","bcLast","bcDivision","bcDistrict","bcUpazila","bcZoom"].forEach(id=>{
+ ["bcName","bcRole","bcBlood","bcPhone","bcArea","bcLast","bcDivision","bcDistrict","bcUpazila","bcZoom","bcVolId","bcAddress","bcDob","bcValidity"].forEach(id=>{
   const el=$(id);if(el&&!el.dataset.bcBound){el.dataset.bcBound="1";
    el.addEventListener("input",()=>{el.dataset.touched="1";preview()});
    el.addEventListener("change",()=>{el.dataset.touched="1";preview()})}});
@@ -4391,7 +4463,7 @@ function renderMyProfile(){
  ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}${d?restHtml(d):""}</div>`:""}
  ${d&&!d.verified?`<div class="card" id="verifyCard"><h3>🪪 ${t("verifyApply")}</h3><p class="muted">${t("nonVerified")}</p><p id="verifyStatus" class="msg"></p><button type="button" class="btn sm" id="verifyOpenBtn">${t("verifyApply")}</button><div id="verifyForm" hidden><div class="field"><label>${t("verifyDocType")}</label><select id="vDocType"><option value="nid">${t("docNid")}</option><option value="birth">${t("docBirth")}</option><option value="passport">${t("docPassport")}</option><option value="driving">${t("docDriving")}</option></select></div><div class="field"><label>${t("verifyDocNum")} *</label><input id="vDocNum" maxlength="40"></div><div class="field"><label>${t("verifyDocPhoto")} *</label><input id="vDocPhoto" type="file" accept="image/*"></div><p class="msg" id="vMsg"></p><button type="button" class="btn green sm" id="verifySubmitBtn">${t("verifySubmit")}</button></div></div>`:""}
  <div id="meExtra"></div>
- ${d?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em,bio:d.bio||""}):""}
+ ${d?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||(()=>{try{return JSON.parse(localStorage.getItem("cbf-signup-info")||"{}").phone||""}catch(e){return ""}})()),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||em,bio:d.bio||"",volunteerId:d.volunteerId||"",address:profilePlace(d),dob:d.dob||"",validity:"2026 - 2028"}):""}
  ${profilePostsHtml([name,m&&m.name,m&&m.nameEn].filter(Boolean),em)}</div></div>`;
  if(m)bindCommitteePhotocard(m);
  if(d)bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||(ownProfile&&ownProfile.phone)||""),email:d.email||em});
@@ -4442,7 +4514,7 @@ function renderProfile(){
    <div class="fbActions">${(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))?`<button type="button" class="btn fbEditBtn peOpenBtn">✏️ ${t("profEditShort")}</button>${d.verified===true?`<button type="button" class="btn ghost pcMakeTop">🎴 ${t("photoCardShort")}</button>`:""}`:""}<button type="button" class="btn sm" data-donor-request="volunteer:${esc(d.id)}">${t("drBtn")}</button><button type="button" class="btn ghost sm" id="profShare">🔗 ${t("profShare")}</button><button type="button" class="btn ghost sm reportBtn" data-report="donor:${esc(d.id)}:${esc(d.name)}">🚩 ${t("reportT")}</button></div>
   </div></div><div class="profColR">
   ${rows.length?`<div class="card profDetails fbDetails"><h3>ℹ️ ${t("fbIntro")}</h3>${rows.join("")}${restHtml(d)}</div>`:""}
-  ${(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||""),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||"",bio:d.bio||""}):""}
+  ${(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))?profileEditHtml({type:"volunteer",canPhotocard:d.verified===true,id:d.id,name:d.name,nameBn:d.name||"",nameEn:d.nameEn||"",blood:d.group||"",division:d.division||divisionForDistrict(d.district),district:d.district||"",upazila:d.upazila||"",area:d.area||"",phone:normPhone(d.phone||""),last:d.last||"",photo:d.photo||"",role:t("memberLbl"),profession:d.profession||"",hide:!!d.hide,email:d.email||"",bio:d.bio||"",volunteerId:d.volunteerId||"",address:profilePlace(d),dob:d.dob||"",validity:"2026 - 2028"}):""}
   ${profilePostsHtml([d.name],d.email||"")}</div></div>`;
   if(currentUser&&!currentUser.isAnonymous&&(currentUser.uid===d.id||(d.email&&myEmail()===String(d.email).toLowerCase())))bindProfileEdit({type:"volunteer",canPhotocard:d.verified===true,id:d.id,photo:d.photo||"",name:d.name,blood:d.group||"",phone:normPhone(d.phone||""),email:d.email||""});bindDonorRequestButtons(box);bindReportButtons(box);renderMemberPostForms();refreshSocial();if(!_socialLoaded)loadPostSocial();
   document.title=d.name+" — "+t("orgName")+" (CBF)";
