@@ -6,6 +6,8 @@
 <title>চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF) — Chattogram Blood Foundation</title>
 <meta name="description" content="রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ — চট্টগ্রাম ব্লাড ফাউন্ডেশন (CBF), অরাজনৈতিক ও অলাভজনক সংগঠন, প্রতিষ্ঠিত ১৩ আগস্ট ২০২৪। Find blood donors, post urgent requests, register as a donor.">
 <meta name="theme-color" content="#e0244d">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- CSP also in _headers for Netlify; meta copy protects GitHub Pages hosting.
      'unsafe-inline' is unavoidable in this single-file app; keep allowlist tight. -->
@@ -1257,6 +1259,20 @@ header .headProfile .nm{max-width:110px;white-space:nowrap;overflow:hidden;text-
 .devPhoto{width:min(230px,72vw);height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center top;border-radius:22px;border:5px solid #fff;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.30);margin:-78px auto 0;display:block;position:relative}
 .devCard h3{margin:16px 12px 4px;font-size:1.65rem}
 .devCard .devStack{padding:0 24px}
+/* Version 22.8.38: ALWAYS light — phone/system dark mode must never
+   change the website. No prefers-color-scheme anywhere; admin-set
+   Dark/Midnight themes are explicit choices only. */
+:root{color-scheme:light only}
+html[data-theme="dark"],html[data-theme="midnight"]{color-scheme:dark}
+input,select,textarea{color-scheme:light}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="midnight"] input,html[data-theme="midnight"] select,html[data-theme="midnight"] textarea{color-scheme:dark}
+/* 22.8.38 instant entry: main interface shell visible immediately on
+   Google login with an in-app splash — never bounce back to login page */
+#enterSplash{display:none}
+body.authEntering #enterSplash{display:flex;position:fixed;inset:0;z-index:340;align-items:center;justify-content:center;background:rgba(255,246,248,.72);backdrop-filter:blur(3px)}
+body.authEntering #authGate{display:none!important}
+.enterCard{background:#fff;color:#33101c;border-radius:22px;padding:28px 34px;text-align:center;box-shadow:0 20px 48px rgba(180,40,80,.25);font-weight:700}
+.enterCard img{width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:12px}
 /* Version 22.8.2 login gate: no site content before login+profile */
 #authGate{display:none}
 body.authChecking #authGate,body.authGate #authGate,body.authRegister #authGate{display:flex;position:fixed;inset:0;z-index:350;overflow:auto;align-items:flex-start;justify-content:center;padding:28px 16px 48px;background:linear-gradient(165deg,#160a24,#5c0716 58%,#8c0a20)}
@@ -2094,6 +2110,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <p class="row"><button type="button" class="btn sm" id="drSubmit" data-i18n="drSend">অনুরোধ পাঠান</button>
 <button type="button" class="btn ghost sm" id="drCancel" data-i18n="cancel">বাতিল</button></p>
 </div></div>
+<div id="enterSplash" role="status" aria-live="polite"><div class="enterCard"><img src="logo.jpg" alt="CBF logo" width="72" height="72"><div class="gateSpinner" aria-hidden="true"></div><p data-i18n="gateChecking">লগইন যাচাই হচ্ছে…</p></div></div>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
 <button class="pillBtn gateLang" id="gateLangBtn" type="button">EN</button>
 <div class="gateCard">
@@ -2850,7 +2867,7 @@ function route(){
   if(!_vaPublicShown){_vaPublicShown=true;window.scrollTo({top:0,behavior:"instant"})}
   return}
  _vaPublicShown=false;
- if(authGateState!=="in"){document.body.classList.remove("vaPink");applyAuthGate();return}
+ if(authGateState!=="in"&&authGateState!=="entering"){document.body.classList.remove("vaPink");applyAuthGate();return} /* 22.8.38 entering = main shell + splash */
  const parts=(location.hash||"").replace(/^#\/?/,"").split("?")[0].split("/");
  let r=parts[0];
  try{currentProfileId=r==="profile"?decodeURIComponent(parts.slice(1).join("/")||""):r==="volunteer"?"vol:"+decodeURIComponent(parts.slice(1).join("/")||""):"";window._verifyId=r==="verify"?decodeURIComponent(parts.slice(1).join("/")||""):""}catch(e){currentProfileId="";window._verifyId=""}
@@ -5446,7 +5463,7 @@ if(sessionStorage.getItem("cbfRedirectLogin")){sessionStorage.removeItem("cbfRed
 getRedirectResult(auth).then(r=>{if(r&&r.user){closeLogin();toast(t("loginOk"));if(isStaffRole()){location.hash="#/admin";route()}else justLoggedIn=true}})
  .catch(e=>{justLoggedIn=false;console.error("Google redirect login failed",e);loginMsg(loginErrText(e));gateMsgSet(loginErrText(e));toast(loginErrText(e),true)});
 async function doGoogleLogin(){
- justLoggedIn=true;const gb=$("googleLoginBtn"),gg=$("gateGoogleBtn"),gl=$("gateLoginGoogleBtn");if(gb)gb.disabled=true;if(gg)gg.disabled=true;if(gl)gl.disabled=true;
+ justLoggedIn=true;setAuthGate("entering");location.hash="#/home";route(); /* 22.8.38 instant main interface, no login-page bounce */const gb=$("googleLoginBtn"),gg=$("gateGoogleBtn"),gl=$("gateLoginGoogleBtn");if(gb)gb.disabled=true;if(gg)gg.disabled=true;if(gl)gl.disabled=true;
  try{await signInWithPopup(auth,new GoogleAuthProvider());closeLogin()}
  catch(e){
   console.error("Google popup login failed",e);
@@ -5454,7 +5471,7 @@ async function doGoogleLogin(){
    try{sessionStorage.setItem("cbfRedirectLogin","1");await signInWithRedirect(auth,new GoogleAuthProvider());return}
    catch(e2){sessionStorage.removeItem("cbfRedirectLogin");e=e2;console.error("Google redirect login failed",e)}
   }
-  justLoggedIn=false;loginMsg(loginErrText(e));gateMsgSet(loginErrText(e));toast(loginErrText(e),true);
+  justLoggedIn=false;setAuthGate(currentUser?"in":"gate");loginMsg(loginErrText(e));gateMsgSet(loginErrText(e));toast(loginErrText(e),true);
  }
  if(gb)gb.disabled=false;if(gg)gg.disabled=false;if(gl)gl.disabled=false;
 }
@@ -5743,6 +5760,7 @@ async function resolveStaffRole(u){
 const authTimeout=(promise,ms,fallback)=>Promise.race([Promise.resolve(promise).catch(()=>fallback),
  new Promise(r=>setTimeout(()=>r(fallback),ms))]);
 function applyAuthGate(){
+ document.body.classList.toggle("authEntering",authGateState==="entering");
  document.body.classList.toggle("authChecking",authGateState==="checking");
  document.body.classList.toggle("authGate",authGateState==="gate");
  document.body.classList.toggle("authRegister",authGateState==="register");
@@ -5761,7 +5779,7 @@ function applyAuthGate(){
      gm.textContent=show?t(show):"";break}}
    gm.hidden=!gm.textContent.trim()}}
 }
-function setAuthGate(state){authGateState=state;applyAuthGate();if(state==="in")route()}
+function setAuthGate(state){authGateState=state;applyAuthGate();if(state==="in"||state==="entering")route()}
 async function findOwnProfile(u){
  const em=String((u&&u.email)||storedMemberEmail()||"").trim().toLowerCase();
  if(isStaffRole())return{kind:"staff"};
@@ -5782,10 +5800,70 @@ async function findOwnProfile(u){
  if(firstErr)return{kind:"error",error:firstErr};
  return null;
 }
+/* 22.8.38: volunteer form (public, no login) -> later registration with
+   the SAME Gmail auto-copies the application into the profile, no
+   re-typing. Rules allow reading own application only when the signed-in
+   token email matches the application email (doc photo/number are NEVER
+   copied to profile). Phone-only match cannot be proved on web without
+   leaking private applications, so it is not auto-claimed. */
+async function findVolunteerApplication(u){
+ const em=String((u&&u.email)||"").trim().toLowerCase();if(!em)return null;
+ try{const sn=await getDocs(query(collection(db,"volunteerApplications"),where("email","==",em),limit(5)));
+  const apps=sn.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.status!=="rejected")
+   .sort((a,b)=>(b.at||0)-(a.at||0));
+  return apps[0]||null}catch(e){console.error("Volunteer application lookup failed",e);return null}}
+async function autoProfileFromVolunteer(app,u){
+ const phone=normPhone(app.phone||""),group=normGroup(app.group||app.bloodGroup||"");
+ if(!app.name||!isBdMobile(phone)||!group||!["m","f"].includes(app.gender)
+   ||!app.division||!app.district||!app.upazila)return false;
+ if(await authTimeout(Promise.all([isBanned("phone",phone),isBanned("email",u.email.toLowerCase()),ipBanned()]).then(x=>x.some(Boolean)),5000,false))return false;
+ try{const dupIdx=await getDoc(doc(db,"phoneIndex",phone));
+  if(dupIdx.exists()&&dupIdx.data().donorId!==u.uid)return false}catch(e){}
+ const id=u.uid,em=u.email.toLowerCase();
+ const photo=(typeof app.photo==="string"&&app.photo.startsWith("data:image/")&&app.photo.length<=260000)?app.photo
+  :(u.photoURL&&/^https:\/\//.test(u.photoURL)?u.photoURL:"");
+ const regIp=await authTimeout(myIp().catch(()=>""),3000,""),regFp=await authTimeout(deviceFingerprint().catch(()=>""),3000,"");
+ const vid=await runTransaction(db,async tx=>{
+  const dRef=doc(db,"donors",id),cRef=doc(db,"counters","volunteer"),pRef=doc(db,"phoneIndex",phone);
+  const ds=await tx.get(dRef);if(ds.exists())return ds.data().volunteerId||"";
+  const idx=await tx.get(pRef);if(idx.exists())throw new Error("dup-phone");
+  const cs=await tx.get(cRef);
+  let next=(cs.exists()&&Number.isInteger(cs.data().next))?cs.data().next:2001;
+  if(next<2001)next=2001;
+  const v="CBF-"+String(next).padStart(4,"0");
+  tx.set(cRef,{next:next+1,updatedAt:serverTimestamp()},{merge:true});
+  tx.set(pRef,{donorId:id,createdAt:serverTimestamp()});
+  tx.set(dRef,{name:String(app.name).slice(0,80),nameEn:String(app.nameEn||"").slice(0,80),group,gender:app.gender,hide:false,
+   division:String(app.division).slice(0,60),district:String(app.district).slice(0,60),
+   upazila:String(app.upazila).slice(0,80),area:String(app.area||"").slice(0,120),
+   last:String(app.lastDonation||app.last||"").slice(0,10),platelet:app.platelet===true,lastPlatelet:"",
+   verified:false,status:"pending",email:em,uid:id,photo,
+   facebook:String(app.facebook||"").slice(0,200),education:String(app.education||"").slice(0,160),
+   volunteerId:v,volunteerSerial:next,volunteerIdAt:serverTimestamp(),createdAt:serverTimestamp()});
+  tx.set(doc(db,"donorPrivate",id),{phone,uid:id,email:em,consent:true,
+   address:[app.area,app.upazila,app.district,app.division].filter(Boolean).join(", ").slice(0,500),
+   presentDivision:String(app.division).slice(0,60),presentDistrict:String(app.district).slice(0,60),
+   presentUpazila:String(app.upazila).slice(0,80),presentArea:String(app.area||"").slice(0,120),presentLine:"",
+   emergencyPhone:normPhone(app.emergencyPhone||""),backupPhone:normPhone(app.backupPhone||""),
+   occupation:String(app.education||"").slice(0,80),education:String(app.education||"").slice(0,160),
+   facebook:String(app.facebook||"").slice(0,200),
+   departments:Array.isArray(app.departments)?app.departments.slice(0,4):[],
+   weeklyHours:String(app.weeklyHours||"").slice(0,120),experience:String(app.experience||"").slice(0,1000),
+   regIp:String(regIp||"").slice(0,64),deviceHash:String(regFp||"").slice(0,80),deviceInfo:deviceInfoStr().slice(0,220)});
+  return v});
+ ownProfile={id,name:app.name,nameEn:app.nameEn||"",phone,group,gender:app.gender,hide:false,
+  division:app.division,district:app.district,upazila:app.upazila,area:app.area||"",
+  last:app.lastDonation||"",verified:false,status:"pending",email:em,uid:id,photo,volunteerId:vid};
+ try{localStorage.setItem("cbf-signup-info",JSON.stringify({email:em,name:app.name,phone,group,
+  gender:app.gender,division:app.division,district:app.district,upazila:app.upazila,area:app.area||"",last:app.lastDonation||"",hide:false}))}catch(e){}
+ recordAccountSignals(id,em,phone,id);
+ sheetBackup("Donors",[app.name,phone,em,group,app.gender,app.district,app.upazila,vid,"pending-volunteer-form"]);
+ toast(t("gateCreated",{id:num(vid)}));
+ setAuthGate("in");location.hash="#/home";route();return true}
 async function checkProfileGate(u){
  const seq=++profileCheckSeq;
  if(!u){ownProfile=null;setAuthGate("gate");return}
- setAuthGate("checking");
+ if(authGateState!=="entering"&&!justLoggedIn)setAuthGate("checking");else setAuthGate("entering"); /* 22.8.38 no bounce */
  /* 22.8.37: retry profile lookup (slow phone/network) instead of
     bouncing a logged-in general member back to the login gate */
  let found=await authTimeout(findOwnProfile(u),7000,{kind:"timeout"});
@@ -5813,6 +5891,10 @@ async function checkProfileGate(u){
   try{await signOut(auth)}catch(e){}return}
  try{const fb=JSON.parse(localStorage.getItem("cbf-fallback-profile")||"null");
   if(fb&&u.email&&fb.email===u.email.toLowerCase()){ownProfile=fb;setAuthGate("in");toast(t("gateFallbackShort"));return}}catch(e){}
+ /* 22.8.38: same-Gmail volunteer application -> profile auto-setup */
+ const _va=await authTimeout(findVolunteerApplication(u),6000,null);
+ if(seq!==profileCheckSeq)return;
+ if(_va){try{if(await autoProfileFromVolunteer(_va,u))return}catch(e){console.error("Volunteer auto profile failed",e)}}
  ownProfile=null;
  /* 22.8.23: name may prefill from the Google account name only.
     AREA (and upazila) always start BLANK — the Gmail name/email
@@ -5820,7 +5902,14 @@ async function checkProfileGate(u){
  const gn=$("gName");if(gn)gn.value=u.displayName||"";
  const ga=$("gArea");if(ga)ga.value="";
  const gu=$("gUpazila");if(gu)gu.value="";
- const gp=$("gPhone");if(gp)gp.value="";
+ const gp=$("gPhone");if(gp)gp.value=_va?normPhone(_va.phone||""):"";
+ if(_va){ /* incomplete/failed auto-copy: prefill, user only confirms */
+  if(gn&&_va.name)gn.value=_va.name;
+  const setV=(id,v)=>{const e=$(id);if(e&&v)e.value=v};
+  setV("gGroup",normGroup(_va.group||""));setV("gGender",_va.gender);
+  try{fillPlaceFields("gDivision","gDistrict",null,_va.division,_va.district)}catch(e){}
+  setV("gUpazila",_va.upazila);setV("gArea",_va.area);setV("gLast",_va.lastDonation);
+  const gc=$("gConsent");if(gc)gc.checked=true}
  setAuthGate("register");
 }
 $("gateGoogleBtn").onclick=()=>doGoogleLogin();const glb=$("gateLoginGoogleBtn");if(glb)glb.onclick=()=>doGoogleLogin();
@@ -5914,7 +6003,7 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
 setTimeout(()=>{if(authGateState==="checking"&&!currentUser)setAuthGate("gate")},12000);
 onAuthStateChanged(auth,async u=>{
  const seq=++authSeq;
- setTimeout(()=>{if(seq===authSeq&&authGateState==="checking"){
+ setTimeout(()=>{if(seq===authSeq&&(authGateState==="checking"||authGateState==="entering")){
    if(!u){ownProfile=null;setAuthGate("gate")}
    else if(role&&currentUser===u)setAuthGate("in");
    else if(currentUser===u){checkProfileGate(u)} /* retry, never bounce logged-in user to login */
@@ -5928,6 +6017,7 @@ onAuthStateChanged(auth,async u=>{
  if(u&&u.phoneNumber&&!u.email&&await authTimeout(isBanned("phone",normPhone(u.phoneNumber)),5000,false)){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
  if(u&&u.email&&isDisposableEmail(u.email)){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("tempEmail"));toast(t("tempEmail"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
  currentUser=u;role=null;isSuper=false;
+ if(u&&justLoggedIn&&authGateState!=="in")setAuthGate("entering"); /* 22.8.38 */
  const googleProvider=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
  if(u&&!u.isAnonymous&&u.email&&(u.emailVerified||googleProvider)){
   /* admin/mod: Google sign-in with the authorized Gmail (rules enforce

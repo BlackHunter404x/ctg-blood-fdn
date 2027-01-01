@@ -107,9 +107,10 @@ service cloud.firestore {
                     && request.resource.data.verified == false
                     && request.resource.data.status == 'pending'
                     && request.resource.data.keys().hasOnly(
-                         ['name', 'group', 'gender', 'hide', 'division', 'district',
+                         ['name', 'nameEn', 'group', 'gender', 'hide', 'division', 'district',
                           'upazila', 'area', 'last', 'platelet', 'lastPlatelet',
                           'verified', 'status', 'email', 'uid', 'photo',
+                          'facebook', 'education',
                           'volunteerId', 'volunteerSerial', 'volunteerIdAt', 'createdAt'])
                     && request.resource.data.name is string
                     && request.resource.data.name.size() >= 1
@@ -118,8 +119,14 @@ service cloud.firestore {
                          ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
                     && request.resource.data.gender in ['m', 'f']
                     && request.resource.data.hide is bool
+                    && request.resource.data.get('nameEn', '') is string
+                    && request.resource.data.get('nameEn', '').size() <= 80
+                    && request.resource.data.get('facebook', '') is string
+                    && request.resource.data.get('facebook', '').size() <= 200
+                    && request.resource.data.get('education', '') is string
+                    && request.resource.data.get('education', '').size() <= 160
                     && request.resource.data.get('photo', '') is string
-                    && request.resource.data.get('photo', '').size() <= 500
+                    && request.resource.data.get('photo', '').size() <= 260000
                     && request.resource.data.volunteerSerial is int
                     && request.resource.data.volunteerSerial >= 2001
                     && request.resource.data.volunteerId.matches('CBF-[0-9]{4,}')
@@ -201,6 +208,7 @@ service cloud.firestore {
                        'permanentArea', 'permanentLine',
                        'dob', 'occupation', 'emergencyName', 'emergencyPhone',
                        'plateletWeight', 'plateletVein', 'uid', 'email', 'consent', 'backupPhone',
+                       'facebook', 'education', 'departments', 'weeklyHours', 'experience',
                        'regIp', 'deviceHash', 'deviceInfo'])
                     && request.resource.data.phone is string
                     && request.resource.data.phone.matches('01[3-9][0-9]{8}')
@@ -218,6 +226,10 @@ service cloud.firestore {
                     && okStr('uid', 128) && okStr('email', 120)
                     && (request.resource.data.get('email', '') == ''
                         || isGmail(request.resource.data.email))
+                    && okStr('facebook', 200) && okStr('education', 160)
+                    && okStr('weeklyHours', 120) && okStr('experience', 1000)
+                    && request.resource.data.get('departments', []) is list
+                    && request.resource.data.get('departments', []).size() <= 4
                     && okStr('regIp', 64) && okStr('deviceHash', 80)
                     && okStr('deviceInfo', 220)
                     && request.resource.data.get('consent', false) is bool;
@@ -389,8 +401,15 @@ service cloud.firestore {
                     && request.resource.data.at <= request.time.toMillis() + 300000
                     && request.resource.data.at >= request.time.toMillis() - 86400000
                     && request.resource.data.createdAt == request.time;
+      // 22.8.38: later registration with the SAME Gmail may read own
+      // application to auto-copy it into the profile (token email must
+      // match exactly; phone-only claim is not allowed — it would leak
+      // private applications to anyone knowing a number).
       allow read: if isStaff()
-                    || (request.auth != null && resource.data.uid == request.auth.uid);
+                    || (request.auth != null && resource.data.uid == request.auth.uid)
+                    || (request.auth != null
+                        && request.auth.token.get('email', '') != ''
+                        && resource.data.email == request.auth.token.email);
       allow update, delete: if isStaff();
     }
 
