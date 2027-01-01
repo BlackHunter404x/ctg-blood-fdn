@@ -2110,7 +2110,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <p class="row"><button type="button" class="btn sm" id="drSubmit" data-i18n="drSend">অনুরোধ পাঠান</button>
 <button type="button" class="btn ghost sm" id="drCancel" data-i18n="cancel">বাতিল</button></p>
 </div></div>
-<div id="enterSplash" role="status" aria-live="polite"><div class="enterCard"><img src="logo.jpg" alt="CBF logo" width="72" height="72"><div class="gateSpinner" aria-hidden="true"></div><p data-i18n="gateChecking">লগইন যাচাই হচ্ছে…</p></div></div>
+<div id="enterSplash" role="status" aria-live="polite"><div class="enterCard"><img src="logo.jpg" alt="CBF logo" width="72" height="72"><div class="gateSpinner" aria-hidden="true"></div><p data-i18n="gateChecking">লগইন যাচাই হচ্ছে…</p><p id="enterMsg" class="msg" hidden></p><button type="button" class="btn sm" id="enterRetry" hidden>↻</button></div></div>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
 <button class="pillBtn gateLang" id="gateLangBtn" type="button">EN</button>
 <div class="gateCard">
@@ -4374,8 +4374,17 @@ function wrapCanvasText(x,text,cx,y,maxW,lineH,maxLines){
 let _bcDesign="crimson-silk",_bcLayout="id",_bcPhotoData="";
 function renderBloodCard(){
  const cv0=$("bcPreview");if(!cv0)return;
- const saved=(()=>{try{return JSON.parse(localStorage.getItem("cbf-bc")||"{}")}catch(e){return{}}})();
  const em=myEmail();
+ /* 22.8.40 photocard is per-person: saved card fields are keyed to
+    the signed-in email/uid (legacy shared "cbf-bc" ignored), and a
+    different user on the same device starts from THEIR profile. */
+ const bcOwner=em||(currentUser&&currentUser.uid)||"guest";
+ const bcKey="cbf-bc-"+bcOwner;
+ if(cv0.dataset.bcOwner!==bcOwner){cv0.dataset.bcOwner=bcOwner;_bcPhotoData="";
+  ["bcName","bcRole","bcBlood","bcPhone","bcArea","bcLast","bcVolId","bcAddress","bcDob","bcValidity","bcUpazila"].forEach(id=>{
+   const el=$(id);if(el){el.value="";delete el.dataset.touched}});
+  const bf=$("bcPhotoFile");if(bf)bf.value=""}
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem(bcKey)||"{}")}catch(e){return{}}})();
  let me=committeeForLogin(em);
  const dn=!me?(allDonors.find(x=>em&&String(x.email||"").toLowerCase()===em&&x.verified===true)||
   (ownProfile&&ownProfile.verified===true?ownProfile:null)):null;
@@ -4387,7 +4396,7 @@ function renderBloodCard(){
    phone:normPhone(dn.phone||""),area:dn.area||"",division:dn.division||"",
    district:dn.district||"",upazila:dn.upazila||"",last:dn.last||"",photo:dn.photo||"",
    volunteerId:dn.volunteerId||"",address:profilePlace(dn),dob:dn.dob||"",validity:"2026 - 2028"}:null;
- const setIf=(id,v)=>{const el=$(id);if(el&&v&&!el.dataset.touched)el.value=v};
+ const setIf=(id,v)=>{const el=$(id);if(el&&!el.dataset.touched)el.value=v||""}; /* 22.8.40 clear stale fields */
  const src=pre||saved;
  setIf("bcName",src.name);setIf("bcRole",src.role);setIf("bcBlood",src.blood);
  setIf("bcPhone",src.phone);setIf("bcArea",src.area);setIf("bcLast",src.last);
@@ -4416,7 +4425,7 @@ function renderBloodCard(){
     x.fillStyle="#8a0f2b";x.textAlign="center";x.font="bold 22px sans-serif";
     x.fillText(t("pcLockedVerified"),cv.width/2,cv.height/2,cv.width-40);return}
    const d=read();
-   try{localStorage.setItem("cbf-bc",JSON.stringify({...d,photo:""}))}catch(e){}
+   try{localStorage.setItem(bcKey,JSON.stringify({...d,photo:""}))}catch(e){}
    const [logo,photo]=await Promise.all([pcLoadImg("logo.jpg"),pcLoadImg(d.photo||"")]);
    if($("bcPreview")===cv)drawPhotoCard(cv,d,logo,photo)},80)};
  ["bcName","bcRole","bcBlood","bcPhone","bcArea","bcLast","bcDivision","bcDistrict","bcUpazila","bcZoom","bcVolId","bcAddress","bcDob","bcValidity"].forEach(id=>{
@@ -5753,24 +5762,18 @@ async function forgotPassword(emailArg){
 }
 const _fpBtn=$("forgotPwBtn");if(_fpBtn)_fpBtn.onclick=()=>forgotPassword();
 const _gfBtn=$("gateForgotBtn");if(_gfBtn)_gfBtn.onclick=()=>{openLogin();loginTab("password");setTimeout(()=>$("pwEmail").focus(),80)};
-const doLogout=async()=>{authGateState="checking";ownProfile=null;currentUser=null;role=null;isSuper=false;applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();try{stopReqLive()}catch(e){}adminCurrentTab="donors";try{if(typeof _mrUnsub!=="undefined"&&_mrUnsub){_mrUnsub();_mrUnsub=null}}catch(e){}otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
+const doLogout=async()=>{authGateState="checking";ownProfile=null;clearOwnProfileCache();try{localStorage.removeItem("cbf-bc")}catch(e){}if(typeof _bcPhotoData!=="undefined")_bcPhotoData="";currentUser=null;role=null;isSuper=false;applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();try{stopReqLive()}catch(e){}adminCurrentTab="donors";try{if(typeof _mrUnsub!=="undefined"&&_mrUnsub){_mrUnsub();_mrUnsub=null}}catch(e){}otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
 $("logoutBtn").onclick=doLogout;$("headLogoutBtn").onclick=doLogout;$("mobileLogoutBtn").onclick=doLogout;
 let authSeq=0;
 async function resolveStaffRole(u){
  const email=(u.email||"").trim(),lower=email.toLowerCase();
  if(lower===ADMIN)return "admin";
  const ids=[...new Set([lower,email].filter(Boolean))];
- for(let attempt=0;attempt<2;attempt++){
-  for(const id of ids){
-   try{const m=await getDoc(doc(db,"mods",id));
-    if(m.exists())return m.data().role==="admin"?"admin":"mod";
-   }catch(e){console.error("Moderator role lookup failed",e)}
-  }
-  /* one retry: covers a just-added moderator doc / transient network or
-     rules propagation, so a moderator is not stuck on Coming Soon */
-  if(attempt===0&&(MAINTENANCE||justLoggedIn))await new Promise(r=>setTimeout(r,900));else break;
- }
- return null;
+ /* 22.8.40: parallel, capped by caller; no artificial retry delay */
+ const hits=await Promise.all(ids.map(id=>authTimeout(
+   getDoc(doc(db,"mods",id)).then(m=>m.exists()?(m.data().role==="admin"?"admin":"mod"):null)
+   .catch(()=>null),3000,null)));
+ return hits.includes("admin")?"admin":hits.includes("mod")?"mod":null;
 }
 
 /* Version 22.8.23: registration/profile rules — area blank (never Gmail name), one mobile = one account + forgot password, same IP/device admin alerts (IMEI impossible on web), real verified Gmail only, donor form prefill from signup, profile minor direct / major staff approval (superseded by 22.8.24: no approval). */
@@ -5827,23 +5830,53 @@ function applyAuthGate(){
    gm.hidden=!gm.textContent.trim()}}
 }
 function setAuthGate(state){authGateState=state;applyAuthGate();if(state==="in"||state==="entering")route()}
+/* 22.8.40 profile cache: known member enters home instantly on
+   refresh/re-login; server profile is re-verified in background.
+   Cache is keyed to uid+email, minimal fields, no private data. */
+const OWN_PROFILE_CACHE="cbf-own-profile-v1";
+function cacheOwnProfile(u,profile,kind){try{if(!u||!profile)return;
+ const keep=["id","name","nameBn","nameEn","role","roleEn","group","bloodGroup","gender","hide","division","district","upazila","area","areaEn","last","verified","status","email","uid","volunteerId","profession","professionEn","bio","bioEn","cat","catEn","tenure","order","badge","phone"];
+ const q={};keep.forEach(k=>{if(profile[k]!==undefined)q[k]=profile[k]});
+ if(profile.photo&&(!String(profile.photo).startsWith("data:")||String(profile.photo).length<=60000))q.photo=profile.photo;
+ localStorage.setItem(OWN_PROFILE_CACHE,JSON.stringify({uid:u.uid||"",email:String(u.email||storedMemberEmail()||"").toLowerCase(),kind:kind||"",at:Date.now(),profile:q}))}catch(e){}}
+function cachedOwnProfile(u){try{const c=JSON.parse(localStorage.getItem(OWN_PROFILE_CACHE)||"null");
+ if(!c||!c.profile||Date.now()-(c.at||0)>30*86400000)return null;
+ const em=String((u&&u.email)||storedMemberEmail()||"").toLowerCase();
+ if((u&&u.uid&&c.uid&&c.uid===u.uid)||(em&&c.email===em))return c;return null}catch(e){return null}}
+function clearOwnProfileCache(){try{localStorage.removeItem(OWN_PROFILE_CACHE)}catch(e){}}
+function enterMsgSet(m,retry){const e=$("enterMsg"),b=$("enterRetry");
+ if(e){e.textContent=m||"";e.hidden=!m}
+ if(b){b.hidden=!retry;b.textContent="↻ "+(lang==="en"?"Try again":"আবার চেষ্টা করুন");
+  b.onclick=()=>{enterMsgSet("",false);if(currentUser)checkProfileGate(currentUser)}}}
 async function findOwnProfile(u){
  const em=String((u&&u.email)||storedMemberEmail()||"").trim().toLowerCase();
  if(isStaffRole())return{kind:"staff"};
  const cm=(typeof allTeam!=="undefined"?allTeam:[]).find(x=>em&&String(x.email||"").trim().toLowerCase()===em);
  if(cm)return{kind:"committee",profile:cm};
- let firstErr=null;
- /* 22.8.37: own donor doc FIRST (pending members included) —
-    previously committee + verified-email queries ran first and a
-    slow/denied query could stall or misroute a general member. */
- if(u&&!u.isAnonymous&&u.uid){try{const sn=await getDoc(doc(db,"donors",u.uid));
-   if(sn.exists())return{kind:"donor",profile:{id:sn.id,...sn.data()}}}catch(e){firstErr=e;console.error("Own profile load failed",e)}}
- if(em){try{const sn=await getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)));
-   if(!sn.empty)return{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){firstErr=firstErr||e}}
- if(em){try{const sn=await getDocs(query(collection(db,"donors"),where("email","==",em),where("verified","==",true),limit(1)));
-   if(!sn.empty)return{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}}}catch(e){firstErr=firstErr||e}
+ /* 22.8.40: own donor doc first with a short cap (most members);
+    committee/verified-email lookups then run IN PARALLEL, each
+    capped, instead of three sequential uncapped reads. */
+ let firstErr=null,ownTimedOut=false;
+ if(u&&!u.isAnonymous&&u.uid){
+  const own=await authTimeout(getDoc(doc(db,"donors",u.uid))
+    .then(sn=>sn.exists()?{kind:"donor",profile:{id:sn.id,...sn.data()}}:null)
+    .catch(e=>{firstErr=e;return null}),3000,"__timeout__");
+  if(own&&own!=="__timeout__")return own;
+  if(own==="__timeout__")ownTimedOut=true;
+ }
+ if(em){
+  const [com,ver]=await Promise.all([
+   authTimeout(getDocs(query(collection(db,"committee"),where("email","==",em),limit(1)))
+     .then(sn=>sn.empty?null:{kind:"committee",profile:{id:sn.docs[0].id,...sn.docs[0].data()}})
+     .catch(e=>{firstErr=firstErr||e;return null}),3500,null),
+   authTimeout(getDocs(query(collection(db,"donors"),where("email","==",em),where("verified","==",true),limit(1)))
+     .then(sn=>sn.empty?null:{kind:"donor",profile:{id:sn.docs[0].id,...sn.docs[0].data()}})
+     .catch(e=>{firstErr=firstErr||e;return null}),3500,null)]);
+  if(com)return com;if(ver)return ver;
   const vd=allDonors.find(x=>String(x.email||"").trim().toLowerCase()===em);
-  if(vd)return{kind:"donor",profile:vd}}
+  if(vd)return{kind:"donor",profile:vd};
+ }
+ if(ownTimedOut)return{kind:"timeout"};
  if(firstErr)return{kind:"error",error:firstErr};
  return null;
 }
@@ -5905,26 +5938,40 @@ async function autoProfileFromVolunteer(app,u){
   gender:app.gender,division:app.division,district:app.district,upazila:app.upazila,area:app.area||"",last:app.lastDonation||"",hide:false}))}catch(e){}
  recordAccountSignals(id,em,phone,id);
  sheetBackup("Donors",[app.name,phone,em,group,app.gender,app.district,app.upazila,vid,"pending-volunteer-form"]);
- toast(t("gateCreated",{id:num(vid)}));
+ toast(t("gateCreated",{id:num(vid)}));cacheOwnProfile(u,ownProfile,"donor");
  setAuthGate("in");location.hash="#/home";route();return true}
 async function checkProfileGate(u){
  const seq=++profileCheckSeq;
  if(!u){ownProfile=null;setAuthGate("gate");return}
- if(authGateState!=="entering"&&!justLoggedIn)setAuthGate("checking");else setAuthGate("entering"); /* 22.8.38 no bounce */
+ /* 22.8.40: authenticated user NEVER sees login/checking gate again:
+    persistent entering splash until home/register; if already in
+    (background re-verify from cache) stay in, no flicker. */
+ if(authGateState!=="in")setAuthGate("entering");
  /* 22.8.37: retry profile lookup (slow phone/network) instead of
     bouncing a logged-in general member back to the login gate */
- let found=await authTimeout(findOwnProfile(u),7000,{kind:"timeout"});
+ let found=await authTimeout(findOwnProfile(u),4500,{kind:"timeout"});
  if(seq!==profileCheckSeq)return;
- for(let attempt=0;found&&(found.kind==="timeout"||found.kind==="error")&&attempt<2;attempt++){
-  gateMsgSet(t("gateProfileSlow"));
-  await new Promise(r=>setTimeout(r,700*(attempt+1)));
+ for(let attempt=0;found&&(found.kind==="timeout"||found.kind==="error")&&attempt<4;attempt++){
+  enterMsgSet(t("gateProfileSlow"),false);
+  await new Promise(r=>setTimeout(r,[500,900,1400,2000][attempt]));
   if(seq!==profileCheckSeq)return;
-  found=await authTimeout(findOwnProfile(u),7000,{kind:"timeout"});
+  found=await authTimeout(findOwnProfile(u),4500,{kind:"timeout"});
   if(seq!==profileCheckSeq)return;
  }
- if(found&&(found.kind==="timeout"||found.kind==="error")){ownProfile=null;setAuthGate("gate");
-  gateMsgSet(t("gateProfileFail"));toast(t("gateProfileFail"),true);return}
- if(found){ownProfile=found.profile||null;gateMsgSet("");setAuthGate("in");
+ if(found&&(found.kind==="timeout"||found.kind==="error")){
+  /* 22.8.40: slow server must not bounce a logged-in user to the
+     login page. Cached profile enters home; otherwise the splash
+     stays with a retry button + automatic retry. */
+  const c=cachedOwnProfile(u);
+  if(c){ownProfile=c.profile;enterMsgSet("",false);setAuthGate("in");
+   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route();return}
+  if(authGateState!=="in")setAuthGate("entering");
+  enterMsgSet(t("gateProfileFail"),true);
+  setTimeout(()=>{if(seq===profileCheckSeq&&currentUser===u&&authGateState==="entering")checkProfileGate(u)},6000);
+  return}
+ if(found){ownProfile=found.profile||null;gateMsgSet("");enterMsgSet("",false);
+  if(ownProfile)cacheOwnProfile(u,ownProfile,found.kind);
+  setAuthGate("in");
   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";
   route();return}
  const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"||x.providerId==="password"));
@@ -6031,7 +6078,7 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
    gender:val("gGender"),division:val("gDivision"),district:val("gDistrict"),upazila:val("gUpazila"),
    area:val("gArea"),last:val("gLast"),hide:$("gHide").checked}))}catch(e){}
   recordAccountSignals(id,em,phone,id);
-  toast(t("gateCreated",{id:num(vid)}));
+  toast(t("gateCreated",{id:num(vid)}));cacheOwnProfile(u,ownProfile,"donor");
   setAuthGate("in");location.hash="#/home";route();
  }catch(e){const dup=e&&String(e.message||"").includes("dup-phone");
   console.error("Auto profile create failed",e);
@@ -6056,30 +6103,35 @@ $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
 setTimeout(()=>{if(authGateState==="checking"&&!currentUser)setAuthGate("gate")},12000);
 onAuthStateChanged(auth,async u=>{
  const seq=++authSeq;
+ /* 22.8.40 watchdog: authenticated user stays on entering splash
+    and retries — never bounced back to the login page. */
  setTimeout(()=>{if(seq===authSeq&&(authGateState==="checking"||authGateState==="entering")){
    if(!u){ownProfile=null;setAuthGate("gate")}
-   else if(role&&currentUser===u)setAuthGate("in");
-   else if(currentUser===u){checkProfileGate(u)} /* retry, never bounce logged-in user to login */
-   else{ownProfile=null;setAuthGate("gate");
-    gateMsgSet(t("gateTimeout"))}}},15000);
- if(u&&!u.isAnonymous&&u.email&&(u.email||"").toLowerCase()!==ADMIN&&await authTimeout(isBanned("email",(u.email||"").toLowerCase()),5000,false)){
-  /* banned staff check: mods are exempt so a ban can never lock out the team */
-  let staff=false;try{staff=await authTimeout(getDoc(doc(db,"mods",(u.email||"").toLowerCase())).then(x=>x.exists()),5000,false)}catch(e){}
-  if(!staff){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
- }
- if(u&&u.phoneNumber&&!u.email&&await authTimeout(isBanned("phone",normPhone(u.phoneNumber)),5000,false)){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
- if(u&&u.email&&isDisposableEmail(u.email)){justLoggedIn=false;currentUser=null;role=null;isSuper=false;try{await signOut(auth)}catch(e){}loginMsg(t("tempEmail"));toast(t("tempEmail"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
- currentUser=u;role=null;isSuper=false;
- if(u&&justLoggedIn&&authGateState!=="in")setAuthGate("entering"); /* 22.8.38 */
- const googleProvider=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
- if(u&&!u.isAnonymous&&u.email&&(u.emailVerified||googleProvider)){
-  /* admin/mod: Google sign-in with the authorized Gmail (rules enforce
-     the same server-side; google.com provider proves mailbox ownership
-     even if emailVerified is absent on the token) */
-  role=await authTimeout(resolveStaffRole(u),8000,null);
-  if(seq!==authSeq)return; /* a newer auth event superseded this one */
-  isSuper=role==="admin"&&(u.email||"").toLowerCase()===ADMIN;
- }
+   else if(currentUser===u){setAuthGate("entering");checkProfileGate(u)}}},20000);
+ /* 22.8.40: splash immediately + cached profile enters home at once */
+ if(u){currentUser=u;
+  if(authGateState!=="in"&&authGateState!=="register")setAuthGate("entering");
+  const _c=cachedOwnProfile(u);
+  if(_c&&authGateState!=="register"){ownProfile=_c.profile;enterMsgSet("",false);setAuthGate("in");
+   if(!location.hash||location.hash==="#/"||location.hash==="#")location.hash="#/home";route()}}
+ /* 22.8.40: ban check, staff role and settings run IN PARALLEL
+    with short caps (was sequential 5s+8s+2.5s before profile). */
+ const _em=(u&&u.email||"").toLowerCase();
+ const _googleProvider=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
+ const _staffP=(u&&!u.isAnonymous&&u.email&&(u.emailVerified||_googleProvider))
+   ?authTimeout(resolveStaffRole(u),3500,null):Promise.resolve(null);
+ const _banP=(u&&!u.isAnonymous&&u.email&&_em!==ADMIN)
+   ?authTimeout(isBanned("email",_em),3000,false):Promise.resolve(false);
+ const _phoneBanP=(u&&u.phoneNumber&&!u.email)
+   ?authTimeout(isBanned("phone",normPhone(u.phoneNumber)),3000,false):Promise.resolve(false);
+ const _settingsP=u?authTimeout(loadSettings(),2000,null):Promise.resolve(null);
+ if(!u)stopReqLive();
+ const [_banned,_phoneBanned,_role]=await Promise.all([_banP,_phoneBanP,_staffP]);
+ if(seq!==authSeq)return;
+ if(_banned&&!_role){justLoggedIn=false;currentUser=null;role=null;isSuper=false;clearOwnProfileCache();try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
+ if(_phoneBanned){justLoggedIn=false;currentUser=null;role=null;isSuper=false;clearOwnProfileCache();try{await signOut(auth)}catch(e){}loginMsg(t("banBlocked"));toast(t("banBlocked"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
+ if(u&&u.email&&isDisposableEmail(u.email)){justLoggedIn=false;currentUser=null;role=null;isSuper=false;clearOwnProfileCache();try{await signOut(auth)}catch(e){}loginMsg(t("tempEmail"));toast(t("tempEmail"),true);renderAuthUI(null);ownProfile=null;setAuthGate("gate");return}
+ currentUser=u;role=_role;isSuper=role==="admin"&&_em===ADMIN;
  /* SECURITY: email-OTP sessions are anonymous Firebase users and the email
     lives in localStorage, so anyone could forge it. OTP = member only,
     never admin/mod and never maintenance bypass. Staff must use Google
@@ -6092,12 +6144,7 @@ onAuthStateChanged(auth,async u=>{
  if(role){startCounterListeners();buildAdminTabs()}else stopCounterListeners();
  if(u)logLoginToSheet(u.email||storedMemberEmail()||(u.phoneNumber?normPhone(u.phoneNumber):""),u.isAnonymous?"email-otp":(u.phoneNumber&&!u.email?"phone":"google"));
  try{refreshSocial()}catch(e){}try{renderMemberPostForms();refreshDonorRequestBadge()}catch(e){}
- /* 22.8.37 ROOT FIX: profile gate runs BEFORE heavy data loads.
-    Previously settings/stats/team/donors/events (up to 8s) had to
-    finish first, so a general member on a slow phone sat on
-    checking/login and never reached the main interface. Settings
-    gets a short cap (theme/maintenance), the rest loads after. */
- if(u){await authTimeout(loadSettings(),2500,null)}else stopReqLive();
+ await _settingsP; /* capped 2s, ran parallel with ban/staff above */
  const wasJustLoggedIn=justLoggedIn;justLoggedIn=false;
  await checkProfileGate(u);
  if(seq!==authSeq)return;
