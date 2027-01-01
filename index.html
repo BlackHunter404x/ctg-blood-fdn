@@ -1454,6 +1454,9 @@ button,a{touch-action:manipulation}
 .peCoreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 18px}
 .peCoreGrid div{min-width:0}.peCoreGrid b{display:block;font-size:.78rem;opacity:.68}
 .peCoreGrid span{display:block;font-weight:800;overflow-wrap:anywhere}
+/* Version 22.8.42: profile instant cached/skeleton, no loading text */
+.profSkel{display:grid;gap:16px}.profSkel .skel{min-height:110px}.profSkel .skel:first-child{min-height:280px}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
 /* Version 22.8.41: official ID photocard is COMMITTEE ONLY.
    General/verified members and visitors never see or use it:
    nav/page/buttons/preview/download are hidden or guarded, and
@@ -1604,7 +1607,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <section class="page" id="page-me"><div class="wrap">
 <div class="pageHead"><span class="kicker" data-i18n="myProfileT">আমার প্রোফাইল</span>
 <h2 data-i18n="myIdentityT">আমার পরিচয়</h2></div>
-<div id="myProfileBox"><div class="skel"></div></div>
+<div id="myProfileBox"><div class="profSkel" aria-hidden="true"><div class="skel"></div><div class="skel"></div></div></div>
 </div></section>
 
 <!-- ============ FIND DONOR ============ -->
@@ -1832,7 +1835,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 
 <!-- ============ COMMITTEE MEMBER PROFILE (public) ============ -->
 <section class="page" id="page-profile"><div class="wrap">
-<div id="profileBox"><div class="skel"></div></div>
+<div id="profileBox"><div class="profSkel" aria-hidden="true"><div class="skel"></div><div class="skel"></div></div></div>
 </div></section>
 
 <!-- ============ EVENTS ============ -->
@@ -3899,10 +3902,14 @@ function logProfileVisit(type,id,name,ownerEmail){
   viewerName:String((currentUser&&currentUser.displayName)||"").slice(0,120),at:Date.now()}).catch(()=>{})}catch(e){}
 }
 async function profileExtraHtml(type,id,ownerEmail,ownerPhone){
+ const _ek=type+":"+id+":"+myEmail();
+ if(_profExtraCache[_ek]&&Date.now()-(_profExtraAt[_ek]||0)<60000)return _profExtraCache[_ek];
  let visitsHtml="",ratingHtml="";
  /* IP প্রোফাইলে নয় — Google Sheet-এর LoginIP ট্যাবে (সারি/তারিখ কলাম) */
  const canSeeVisits=isStaffRole()||(ownerEmail&&myEmail()===String(ownerEmail).toLowerCase());
- if(canSeeVisits){try{const sn=await getDocs(query(collection(db,"profileVisits"),where("targetId","==",String(id)),limit(500)));
+ const _visP=canSeeVisits?_profCap(getDocs(query(collection(db,"profileVisits"),where("targetId","==",String(id)),limit(100))),2500,null):Promise.resolve(null);
+ const _ratP=_profCap(getDocs(query(collection(db,"profileRatings"),where("targetId","==",String(id)),limit(50))),2500,null);
+ if(canSeeVisits){try{const sn=await _visP;if(!sn)throw 0;
   const rawList=sn.docs.map(d=>d.data()).filter(v=>v.targetType===type).sort((a,b)=>(b.at||0)-(a.at||0));
   /* v114: exclude owner/self visits, one row per person (latest time),
      never show visitor emails — name + time only. */
@@ -3914,7 +3921,7 @@ async function profileExtraHtml(type,id,ownerEmail,ownerPhone){
   visitsHtml=`<div class="card profDetails"><h3>👀 ${t("profVisitorsAll")} (${num(list.length)})</h3>`+
    (list.length?list.map(v=>`<div class="profRow"><b>${esc(v.viewerName||t("profGuest"))}</b><span>${esc(fmtDateTime(v.at||0))}</span></div>`).join("")
    :`<p class="muted">${t("profVisitsNone")}</p>`)+"</div>"}catch(e){}}
- try{const sn=await getDocs(query(collection(db,"profileRatings"),where("targetId","==",String(id)),limit(100)));
+ try{const sn=await _ratP;if(!sn)throw 0;
   const list=sn.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.targetType===type).sort((a,b)=>(b.at||0)-(a.at||0));
   const avg=list.length?(list.reduce((a,v)=>a+(+v.stars||0),0)/list.length):0;
   ratingHtml=`<div class="card profDetails"><h3>${t("profRating")}${list.length?` — ⭐ ${num(avg.toFixed(1))} (${num(list.length)})`:""}</h3>`+
@@ -3924,7 +3931,7 @@ async function profileExtraHtml(type,id,ownerEmail,ownerPhone){
    <label>${t("profRateFeedback")}</label><textarea id="prFeedback" maxlength="1000"></textarea>
    <p style="margin-top:12px"><button type="button" class="btn sm" id="prSubmit">${t("profRateSubmit")}</button></p>`
    :(currentUser?"":`<p class="muted small">${t("profRateLogin")}</p>`))+"</div>"}catch(e){}
- return visitsHtml+ratingHtml;
+ const _out=visitsHtml+ratingHtml;_profExtraCache[_ek]=_out;_profExtraAt[_ek]=Date.now();return _out;
 }
 function bindProfileRating(type,id){
  const b=$("prSubmit");if(!b)return;
@@ -4497,8 +4504,14 @@ async function bindVerification(d){
    $("vMsg").textContent=t("verifySent");if(st)st.textContent=t("verifyPending");form.hidden=true;toast(t("verifySent"));
   }catch(e){console.error(e);$("vMsg").textContent=t("verifyFail");sb.disabled=false}};
 }
+const _profCap=(pr,ms,fb)=>Promise.race([Promise.resolve(pr).catch(()=>fb),new Promise(r=>setTimeout(()=>r(fb),ms))]);
+let _meRenderKey="",_meRenderAt=0,_profExtraCache={},_profExtraAt={};
+function profileSkeletonHtml(){return '<div class="profSkel" aria-hidden="true"><div class="skel"></div><div class="skel"></div></div>'}
 function renderMyProfile(){
  const box=$("myProfileBox");if(!box)return;
+ const _rk=[lang,currentUser&&currentUser.uid,myEmail(),teamLoaded,allDonors.length,ownProfile&&ownProfile.id,ownProfile&&ownProfile.verified,role].join("|");
+ if(_rk===_meRenderKey&&Date.now()-_meRenderAt<1500&&box.querySelector(".profileCard"))return;
+ _meRenderKey=_rk;_meRenderAt=Date.now();
  if(!currentUser){box.innerHTML=`<div class="empty">👤 ${t("myLoginFirst")}<p style="margin-top:12px"><button type="button" class="btn sm" id="meLoginBtn">${t("memberLogin")}</button></p></div>`;
   const b=$("meLoginBtn");if(b)b.onclick=openLogin;return}
  const em=myEmail();
@@ -4567,7 +4580,7 @@ function renderProfile(){
     প্রাইভেট আইডি (committeePrivate) এখানেও কখনো দেখানো হয় না। */
  if(currentProfileId.startsWith("vol:")){
   const d=allDonors.find(x=>x.id===currentProfileId.slice(4));
-  if(!d){box.innerHTML=allDonors.length?`<div class="empty"><span class="ic">👤</span>${t("profNotFound")}</div>`:'<div class="skel"></div>';return}
+  if(!d){box.innerHTML=allDonors.length?`<div class="empty"><span class="ic">👤</span>${t("profNotFound")}</div>`:profileSkeletonHtml();return}
   const r=donorReady(d);
   const area=profilePlace(d);
   const rows=[];const row=(k,v)=>{if(v)rows.push(`<div class="profRow"><span class="fbIc" aria-hidden="true">${fbDetailIcon(k)}</span><b>${t(k)}</b><span>${v}</span></div>`)};
@@ -4607,7 +4620,6 @@ function renderProfile(){
   const sb=$("profShare");if(sb)sb.onclick=()=>shareText(d.name+(d.volunteerId?" ("+d.volunteerId+")":"")+" — "+t("orgName"),"#/volunteer/"+encodeURIComponent(d.id));
   return;
  }
- if(!teamLoaded){box.innerHTML='<div class="skel"></div>';return}
  const m=allTeam.find(x=>x.id===currentProfileId);
  if(!m){box.innerHTML=`<div class="empty"><span class="ic">👤</span>${t("profNotFound")}</div>`;return}
  const women=/নারী|women/i.test(m.role||"");
@@ -5002,8 +5014,8 @@ function refreshSocial(){
 async function loadPostSocial(){
  if(_socialLoading)return;_socialLoading=true;
  try{const [ls,cs]=await Promise.all([
-   getDocs(query(collection(db,"postLikes"),limit(1000))),
-   getDocs(query(collection(db,"postComments"),limit(500)))]);
+   _profCap(getDocs(query(collection(db,"postLikes"),limit(300))),3000,{docs:[]}),
+   _profCap(getDocs(query(collection(db,"postComments"),limit(200))),3000,{docs:[]})]);
   _likesByPost={};ls.docs.forEach(d=>{const v=d.data();if(v.postId)(_likesByPost[v.postId]=_likesByPost[v.postId]||[]).push({id:d.id,...v})});
   _commentsByPost={};cs.docs.forEach(d=>{const v=d.data();if(v.postId)(_commentsByPost[v.postId]=_commentsByPost[v.postId]||[]).push({id:d.id,...v})});
   _socialLoaded=true}catch(e){/* rules not published yet: counts stay 0 */}
@@ -5851,7 +5863,7 @@ function cachedOwnProfile(u){try{const c=JSON.parse(localStorage.getItem(OWN_PRO
  const em=String((u&&u.email)||storedMemberEmail()||"").toLowerCase();
  if((u&&u.uid&&c.uid&&c.uid===u.uid)||(em&&c.email===em))return c;return null}catch(e){return null}}
 function clearOwnProfileCache(){try{localStorage.removeItem(OWN_PROFILE_CACHE)}catch(e){}}
-function enterMsgSet(m,retry){const e=$("enterMsg"),b=$("enterRetry");
+let _enterMsgLast="";function enterMsgSet(m,retry){if(m&&m===_enterMsgLast&&!retry)return;_enterMsgLast=m||"";const e=$("enterMsg"),b=$("enterRetry");
  if(e){e.textContent=m||"";e.hidden=!m}
  if(b){b.hidden=!retry;b.textContent="↻ "+(lang==="en"?"Try again":"আবার চেষ্টা করুন");
   b.onclick=()=>{enterMsgSet("",false);if(currentUser)checkProfileGate(currentUser)}}}
