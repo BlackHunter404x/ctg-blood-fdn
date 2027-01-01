@@ -1421,6 +1421,13 @@ html[data-theme="midnight"] .mobileProfile .who small{color:#e8dcc0}
 </head>
 <body class="maintenance authChecking">
 <style>
+/* Version 22.8.36 performance: smooth low-end, less paint/layout */
+.card,.stat,.teamCard,.donorCard,.eventCard,.blogCard,.profileCard{content-visibility:auto;contain-intrinsic-size:auto 220px}
+img{content-visibility:auto}
+.page.active{animation:none}
+@media(max-width:760px){.card,.stat{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 4px 14px rgba(0,0,0,.12)}}
+#mobileNav,.loginCard,.gateCard{will-change:transform}
+button,a{touch-action:manipulation}
 /* Version 22.8.35: prominent Facebook-style Edit Profile button on
    own profile for everyone incl. committee; committee modal edits
    ONLY photo/bio/photocard, committee core info readonly exactly
@@ -2100,7 +2107,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <h2 data-i18n="gateRegTop">রেজিস্ট্রেশন করুন</h2>
 <p class="sub" data-i18n="gateRegTopSub">নতুন হলে Gmail দিয়ে রেজিস্ট্রেশন করুন। তারপর নাম, ফোন, রক্তের গ্রুপ ও ঠিকানা দিলেই প্রোফাইল ও অনন্য আইডি তৈরি হবে।</p>
 <div class="gateBtns">
-<button class="btn white" id="gateGoogleBtn" type="button">📝 <span data-i18n="gateGoogleReg">Gmail দিয়ে রেজিস্ট্রেশন করুন</span></button>
+<button class="btn white" id="gateGoogleBtn" type="button"><span data-i18n="gateGoogleReg">Google দিয়ে চালিয়ে যান</span></button><button class="btn ghost" id="gatePasswordRegBtn" type="button">🔑 <span data-i18n="gatePasswordReg">Gmail + Password দিয়ে রেজিস্ট্রেশন</span></button>
 </div>
 </div>
 <div class="gateOr" data-i18n="gateOr">অথবা</div>
@@ -2108,7 +2115,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <h2 data-i18n="gateLoginTop">লগইন করুন</h2>
 <p class="sub" data-i18n="gateLoginTopSub">আগে রেজিস্ট্রেশন করা থাকলে লগইন করুন।</p>
 <div class="gateBtns">
-<button class="btn white" id="gateLoginGoogleBtn" type="button">🔐 <span data-i18n="gateGoogleLogin">Google দিয়ে লগইন করুন</span></button>
+<button class="btn white" id="gateLoginGoogleBtn" type="button"><span data-i18n="gateGoogleLogin">Google (Gmail) দিয়ে লগইন করুন</span></button><button class="btn" id="gatePasswordBtn" type="button">🔑 <span data-i18n="gatePasswordLogin">Password দিয়ে লগইন করুন</span></button>
 <button class="btn ghost sm" id="gateEmailBtn" type="button">✉️ <span data-i18n="gateEmailOtp">ইমেইল OTP দিয়ে লগইন (আগের সদস্যদের জন্য)</span></button>
 <button class="btn ghost sm" id="gateForgotBtn" type="button">🔑 <span data-i18n="forgotBtn">পাসওয়ার্ড ভুলে গেছেন?</span></button>
 </div>
@@ -2155,12 +2162,20 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <p class="sub" data-i18n="loginSub">Google অথবা ইমেইল দিয়ে অ্যাকাউন্ট খুলুন / লগইন করুন</p>
 <div class="tabs" role="tablist">
 <button type="button" id="tabGoogleBtn" class="on" data-i18n="tabGoogle">Google</button>
-<button type="button" id="tabEmailBtn" data-i18n="tabEmail">ইমেইল</button>
+<button type="button" id="tabPasswordBtn" data-i18n="tabPassword">Password</button><button type="button" id="tabEmailBtn" data-i18n="tabEmailCode">ইমেইল কোড</button>
 <button type="button" id="tabPhoneBtn" data-i18n="tabPhoneOpt" hidden style="display:none">ফোন (ঐচ্ছিক)</button>
 </div>
 <div class="loginPane" id="paneGoogle">
 <button class="btn white" id="googleLoginBtn" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" style="flex:0 0 20px;vertical-align:-4px"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg> <span data-i18n="googleLogin">Google দিয়ে অ্যাকাউন্ট খুলুন / লগইন</span></button>
 <p class="loginNote" data-i18n="googleNote">আপনার Gmail দিয়ে এক ক্লিকেই হয়ে যাবে — আলাদা পাসওয়ার্ড লাগবে না।</p>
+</div>
+<div class="loginPane" id="panePassword" hidden>
+<div class="field"><label for="pwEmail" data-i18n="emailLbl">ইমেইল ঠিকানা</label><input id="pwEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com"></div>
+<div class="field"><label for="pwPass" data-i18n="passwordLbl">Password</label><input id="pwPass" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••"></div>
+<button class="btn" id="pwLoginBtn" type="button" data-i18n="gatePasswordLogin">Password দিয়ে লগইন করুন</button>
+<button class="btn ghost" id="pwRegisterBtn" type="button" data-i18n="gatePasswordReg">Gmail + Password দিয়ে রেজিস্ট্রেশন</button>
+<button class="btn ghost sm" id="pwForgotBtn" type="button">🔑 <span data-i18n="forgotBtn">পাসওয়ার্ড ভুলে গেছেন?</span></button>
+<p class="loginNote" data-i18n="passwordNote">নতুন হলে Gmail ও নিজের password দিয়ে অ্যাকাউন্ট খুলুন। Password কারো সঙ্গে শেয়ার করবেন না।</p>
 </div>
 <div class="loginPane" id="paneEmail" hidden>
 <div id="otpStepEmail">
@@ -2285,7 +2300,7 @@ html[data-theme="dark"] .verifiedGreen,html[data-theme="midnight"] .verifiedGree
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp,getCountFromServer,increment,onSnapshot,orderBy,limit,deleteField,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,signInAnonymously,RecaptchaVerifier,signInWithPhoneNumber,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,signInAnonymously,RecaptchaVerifier,signInWithPhoneNumber,sendPasswordResetEmail,signInWithEmailAndPassword,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={apiKey:"AIzaSyCqzjTSNZeTxgC43deO05vzD0oQzSYdsjU",authDomain:"ctg-blood-foundation.firebaseapp.com",projectId:"ctg-blood-foundation",storageBucket:"ctg-blood-foundation.firebasestorage.app",messagingSenderId:"584263330070",appId:"1:584263330070:web:61de89d12ead8006eb4837",databaseURL:"https://ctg-blood-foundation-default-rtdb.asia-southeast1.firebasedatabase.app"};
 const ADMIN="alaminkhan46772@gmail.com";
@@ -2795,6 +2810,8 @@ Object.assign(T.en,{vaNoticeK:"Notice",vaApplyBtn:"Apply Now",vaKicker:"Voluntee
 
 /* Version 22.8.23 registration/profile rules */
 Object.assign(T.bn,{forgotBtn:"পাসওয়ার্ড ভুলে গেছেন?",forgotNeedGmail:"নতুন পাসওয়ার্ডের লিংক পেতে আপনার নিবন্ধিত Gmail ঠিকানাটি দিন।",forgotSent:"✅ ওই Gmail-এ নতুন পাসওয়ার্ড বসানোর লিংক পাঠানো হয়েছে (স্প্যাম ফোল্ডারসহ দেখুন)। Google দিয়ে খোলা অ্যাকাউন্টে পাসওয়ার্ড না থাকলে Google লগইন বা ইমেইল OTP দিয়েই ঢুকুন।",forgotFail:"লিংক পাঠানো যায়নি। Gmail ঠিকানা ঠিক আছে কিনা দেখে আবার চেষ্টা করুন, অথবা Google লগইন / ইমেইল OTP ব্যবহার করুন।",gmailOnly:"শুধু আসল, যাচাইকৃত Gmail (@gmail.com) দিয়ে নিবন্ধন করা যাবে। Temp/disposable বা অন্য ইমেইল চলবে না — নিজের Gmail দিয়ে আবার চেষ্টা করুন।",dupPhoneForgot:"এই মোবাইল নম্বর দিয়ে আগে থেকেই একটি অ্যাকাউন্ট আছে — এক নম্বরে একটি অ্যাকাউন্টই হবে। নতুন অ্যাকাউন্ট না খুলে আগের অ্যাকাউন্টে লগইন করুন; পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ ব্যবহার করুন।",tabAlerts:"🚨 সতর্কতা",alertsNone:"কোনো সতর্কতা নেই।",alertSameIp:"একই IP থেকে একাধিক অ্যাকাউন্ট",alertSameDevice:"একই ডিভাইস থেকে একাধিক অ্যাকাউন্ট",alertImeiNote:"ওয়েবসাইট থেকে ফোনের IMEI নেওয়া যায় না (ব্রাউজার অনুমতি দেয় না) — তাই IP + ডিভাইস ফিঙ্গারপ্রিন্ট দিয়ে মিল ধরা হয়।",alertResolve:"সমাধান হয়েছে",alertResolved:"সমাধান হয়েছে",changeFrom:"আগের",changeTo:"নতুন",peMajorNote:"নিজের প্রোফাইলের সব তথ্য নিজেই বদলাতে পারবেন — কোনো অনুমোদন লাগবে না, সেভ করলেই সঙ্গে সঙ্গে সবার কাছে আপডেট দেখাবে।",peEmail:"ইমেইল",peDob:"জন্মতারিখ",peNid:"NID / আইডি নম্বর (ঐচ্ছিক)",peSavedOwn:"✅ প্রোফাইল আপডেট হয়েছে।",joinPrefillNote:"অ্যাকাউন্ট খোলার সময় দেওয়া তথ্য এখানে অটো বসে গেছে — দরকার হলে বদলে নিতে পারবেন, আবার টাইপ করতে হবে না।"});
+Object.assign(T.bn,{tabPassword:"Password",tabEmailCode:"ইমেইল কোড",passwordLbl:"Password",passwordNote:"নতুন হলে Gmail ও নিজের password দিয়ে অ্যাকাউন্ট খুলুন। Password কারো সঙ্গে শেয়ার করবেন না।",gatePasswordLogin:"Password দিয়ে লগইন করুন",gatePasswordReg:"Gmail + Password দিয়ে রেজিস্ট্রেশন",gateGoogleReg:"Google দিয়ে চালিয়ে যান",gateGoogleLogin:"Google (Gmail) দিয়ে লগইন করুন",pwShort:"Password অন্তত ৬ অক্ষরের দিন।",pwBad:"Gmail বা password ঠিক নেই। আবার চেষ্টা করুন।",pwExists:"এই Gmail দিয়ে আগেই অ্যাকাউন্ট আছে — Password দিয়ে লগইন করুন বা Forgot Password ব্যবহার করুন।",pwWeak:"Password আরও শক্ত দিন (অন্তত ৬ অক্ষর)।"});
+Object.assign(T.en,{tabPassword:"Password",tabEmailCode:"Email code",passwordLbl:"Password",passwordNote:"New here? Create an account with your Gmail and your own password. Never share your password.",gatePasswordLogin:"Log in with Password",gatePasswordReg:"Register with Gmail + Password",gateGoogleReg:"Continue with Google",gateGoogleLogin:"Log in with Google (Gmail)",pwShort:"Password must be at least 6 characters.",pwBad:"Gmail or password is not correct. Please try again.",pwExists:"An account already exists with this Gmail — log in with password or use Forgot Password.",pwWeak:"Please use a stronger password (at least 6 characters)."});
 Object.assign(T.en,{forgotBtn:"Forgot password?",forgotNeedGmail:"Enter your registered Gmail address to get a new-password link.",forgotSent:"✅ A new-password link was sent to that Gmail (check spam too). If your account was opened with Google and has no password, log in with Google or email OTP instead.",forgotFail:"Could not send the link. Check the Gmail address and try again, or use Google login / email OTP.",gmailOnly:"Registration is only with a real, verified Gmail (@gmail.com). Temp/disposable or other email is not allowed — please try again with your own Gmail.",dupPhoneForgot:"An account already exists with this mobile number — one number, one account. Do not open a new account; log in to the existing one, or use 'Forgot password?' if you forgot the password.",tabAlerts:"🚨 Alerts",alertsNone:"No alerts.",alertSameIp:"Multiple accounts from the same IP",alertSameDevice:"Multiple accounts from the same device",alertImeiNote:"A website cannot read a phone IMEI (browsers do not allow it) — matching uses IP + device fingerprint instead.",alertResolve:"Mark resolved",alertResolved:"Resolved",changeFrom:"Current",changeTo:"Requested",peMajorNote:"You can update all your own profile details yourself — no approval needed; saving updates it for everyone immediately.",peEmail:"Email",peDob:"Date of birth",peNid:"NID / ID number (optional)",peSavedOwn:"✅ Profile updated.",joinPrefillNote:"The details you gave when opening the account are filled in automatically — edit if needed, no need to type again."});
 Object.assign(T.bn,{peNameBn:"নাম (বাংলা)",peNameEn:"নাম (English)",pcLockedVerified:"🔒 Verified হওয়ার পর ফটোকার্ড বানাতে পারবেন। কমিটি সদস্যরা অটো verified।",peVerifyNote:"প্রোফাইলের তথ্য সেভ করলেই অটো আপডেট হবে — অনুমোদন লাগবে না। তবে verified badge ও ফটোকার্ড স্টাফ যাচাই অনুমোদনের পরই পাবেন; কমিটি সদস্যরা অটো verified।",peBio:"নিজের সম্পর্কে (Bio, ঐচ্ছিক)",peEducation:"শিক্ষাগত যোগ্যতা (ঐচ্ছিক)",peFacebook:"Facebook লিংক (ঐচ্ছিক)",peBackup:"ব্যাকআপ নম্বর (ঐচ্ছিক, গোপন)",peEmergencyName:"জরুরি যোগাযোগের নাম (ঐচ্ছিক, গোপন)",peEmergencyPhone:"জরুরি যোগাযোগ নম্বর (ঐচ্ছিক, গোপন)",peHide:"আমার মোবাইল নম্বর গোপন রাখুন",pePlatelet:"প্লেটলেট দিতে ইচ্ছুক",peCrop:"ছবি ক্রপ করুন — টেনে সরান, জুম করুন",peCropSquare:"⬜ স্কয়ার",peCropPassport:"🪪 পাসপোর্ট",pePosX:"ছবি বাম-ডান",peRoleLocked:"পদবী (পরিবর্তন করা যাবে না)",peExtraNote:"সাধারণ সদস্য, মডারেটর, মনিটর, কমিটি ও অ্যাডমিন — সবাই নিজের প্রোফাইল এডিট করতে পারবেন। শুধু রক্তদাতার প্রয়োজনীয় তথ্য রাখা হয়েছে; সেভ করলেই অটো আপডেট, কোনো অনুমোদন লাগবে না।",peFbBad:"সঠিক Facebook লিংক দিন (https://facebook.com/...)",fbIntro:"পরিচিতি",fbAddBio:"নিজের সম্পর্কে কিছু লিখুন (Bio)",peClose:"বন্ধ করুন",peCancel:"বাতিল",peCommitteeNote:"কমিটির মূল তথ্য (নাম, পদবী, রক্তের গ্রুপ, মোবাইল, ইমেইল, ঠিকানা) কমিটি পেজের মতোই থাকবে — এখানে বদলানো যাবে না। শুধু ছবি, Bio আর ফটোকার্ড বদলাতে পারবেন।",peCommitteeCore:"🔒 কমিটির মূল তথ্য (শুধু দেখার জন্য)"});
 Object.assign(T.en,{peNameBn:"Name (Bengali)",peNameEn:"Name (English)",pcLockedVerified:"🔒 You can make a photo card after you are verified. Committee members are auto-verified.",peVerifyNote:"Profile information updates automatically when saved — no approval needed. The verified badge and photo card are available only after staff verification approval; committee members are auto-verified.",peBio:"About me (Bio, optional)",peEducation:"Education (optional)",peFacebook:"Facebook link (optional)",peBackup:"Backup number (optional, private)",peEmergencyName:"Emergency contact name (optional, private)",peEmergencyPhone:"Emergency contact number (optional, private)",peHide:"Hide my mobile number",pePlatelet:"Willing to donate platelets",peCrop:"Crop photo — drag to move, zoom",peCropSquare:"⬜ Square",peCropPassport:"🪪 Passport",pePosX:"Photo left / right",peRoleLocked:"Designation (cannot be changed)",peExtraNote:"General members, moderators, monitors, committee and admins can all edit their own profile. Only donor-necessary details are kept here; saving updates automatically, no approval needed.",peFbBad:"Enter a valid Facebook link (https://facebook.com/...)",fbIntro:"Intro",fbAddBio:"Write something about yourself (Bio)",peClose:"Close",peCancel:"Cancel",peCommitteeNote:"Committee core information (name, designation, blood group, mobile, email, address) stays exactly as on the committee page and cannot be changed here. You can change only your photo, bio and photo card.",peCommitteeCore:"🔒 Committee core information (read-only)"});
@@ -3734,9 +3751,9 @@ $("regSubmit").onclick=async()=>{if(!busyStart("regSubmit"))return;try{
 /* v83: built-in committee fallback — previous committee always restored
    even if the Firestore committee collection is empty or unreachable.
    Firestore data, when present, replaces this list. */
-/* Version 22.8.15: committee blood groups from Raihan list (14 known; Raihan + Mahathir unknown placeholder). Phones/DOB/address unchanged. */
+/* Version 22.8.15: committee blood groups: Raihan O+ confirmed by user 2027-01-01; Mahathir unknown placeholder. Phones/DOB/address unchanged. */
 const TEAM_FALLBACK=[
-{id:"fb-president",name:"রবিউল হোসেন রায়হান",nameEn:"Robiul Hossain Raihan",role:"প্রতিষ্ঠাতা ও সভাপতি",roleEn:"Founder & President",phone:"01576712871",photo:"president.jpg",order:1,badge:"committee",email:"rhraihan030@gmail.com"},
+{id:"fb-president",name:"রবিউল হোসেন রায়হান",nameEn:"Robiul Hossain Raihan",role:"প্রতিষ্ঠাতা ও সভাপতি",roleEn:"Founder & President",phone:"01576712871",photo:"president.jpg",order:1,badge:"committee",email:"rhraihan030@gmail.com",bloodGroup:"O+"},
 {id:"fb-arifur",name:"আরিফুর রহমান",nameEn:"Arifur Rahman",role:"উপদেষ্টা",roleEn:"Advisor",phone:"01840061304",photo:"arifur.jpg",order:2,badge:"committee",bloodGroup:"B+"},
 {id:"fb-nayeem",name:"মোহাম্মদ নাঈম উদ্দিন",nameEn:"Mohammad Nayeem Uddin",role:"উপদেষ্টা",roleEn:"Advisor",phone:"01872636192",photo:"nayeem.jpg",order:3,badge:"committee",bloodGroup:"A+"},
 {id:"fb-sabbir",name:"সাব্বির হোসেন",nameEn:"Md Sabbir Hossen",role:"সহ-সভাপতি",roleEn:"Vice President",phone:"01889873473",photo:"sabbir.jpg",order:4,badge:"committee",bloodGroup:"O+"},
@@ -5376,16 +5393,18 @@ let isSuper=false,justLoggedIn=false;
 const loginMsg=m=>{$("loginMsg").textContent=m||""};
 function openLogin(){$("loginModal").hidden=false;loginMsg("");$("tabGoogleBtn").focus()}
 function closeLogin(){$("loginModal").hidden=true;loginMsg("")}
-function loginTab(which){ /* "google" | "email" | "phone" (phone optional) */
- const email=which===true||which==="email",phone=which==="phone";
- $("tabGoogleBtn").classList.toggle("on",!email&&!phone);
+function loginTab(which){ /* "google" | "password" | "email" | "phone" */
+ const email=which===true||which==="email",phone=which==="phone",pw=which==="password";
+ $("tabGoogleBtn").classList.toggle("on",!email&&!phone&&!pw);
+ const tpb=$("tabPasswordBtn");if(tpb)tpb.classList.toggle("on",pw);
  $("tabEmailBtn").classList.toggle("on",email);
  const pb=$("tabPhoneBtn");if(pb)pb.classList.toggle("on",phone);
- $("paneGoogle").hidden=email||phone;$("paneEmail").hidden=!email;
+ $("paneGoogle").hidden=email||phone||pw;const ppw=$("panePassword");if(ppw)ppw.hidden=!pw;$("paneEmail").hidden=!email;
  const pp=$("panePhone");if(pp)pp.hidden=!phone;
  loginMsg("");
  if(email){setTimeout(()=>{try{renderCaptcha("otp")}catch(e){}},60);setTimeout(()=>$("loginEmail").focus(),60)}
  if(phone)setTimeout(()=>$("loginPhone").focus(),60);
+ if(pw)setTimeout(()=>$("pwEmail").focus(),60);
 }
 $("loginBtn").onclick=openLogin;
 const _maintBtn=$("maintLoginBtn");if(_maintBtn)_maintBtn.onclick=openLogin;
@@ -5411,7 +5430,7 @@ $("loginClose").onclick=closeLogin;
 $("loginModal").addEventListener("click",e=>{if(e.target===$("loginModal"))closeLogin()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("loginModal").hidden)closeLogin()});
 $("tabGoogleBtn").onclick=()=>loginTab(false);
-$("tabEmailBtn").onclick=()=>loginTab(true);
+$("tabEmailBtn").onclick=()=>loginTab(true);const _tpb=$("tabPasswordBtn");if(_tpb)_tpb.onclick=()=>loginTab("password");
 $("tabPhoneBtn").onclick=()=>loginTab("phone");
 const errCode=e=>(e&&e.code)?" ("+e.code+")":"";
 const loginErrText=e=>t("loginFail")+errCode(e);
@@ -5607,6 +5626,31 @@ $("phoneOtpCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyPhoneO
 $("phoneOtpCode").addEventListener("input",e=>{e.target.value=enDigits(e.target.value).replace(/\D/g,"").slice(0,6)});
 
 
+/* Version 22.8.36: email+password login/register (Firebase Auth).
+   Google = official Continue/Login with Google; email code secondary. */
+async function doPasswordAuth(create){
+ const email=val("pwEmail").trim().toLowerCase(),pass=$("pwPass").value||"";
+ if(!isRealGmail(email)){loginMsg(t("gmailOnly"));toast(t("gmailOnly"),true);$("pwEmail").focus();return}
+ if(pass.length<6){loginMsg(t("pwShort"));toast(t("pwShort"),true);$("pwPass").focus();return}
+ if(!rateOk("otp")){loginMsg(t("tooMany"));toast(t("tooMany"),true);return}
+ if(await isBanned("email",email)||await ipBanned()){loginMsg(t("banBlocked"));toast(t("banBlocked"),true);return}
+ const btn=create?$("pwRegisterBtn"):$("pwLoginBtn");btn.disabled=true;loginMsg("");
+ try{justLoggedIn=true;
+  if(create)await createUserWithEmailAndPassword(auth,email,pass);
+  else await signInWithEmailAndPassword(auth,email,pass);
+  $("pwPass").value="";closeLogin();toast(t("loginOk"));
+ }catch(e){justLoggedIn=false;console.error("Password auth failed",e);
+  const c=(e&&e.code)||"";
+  const m=c==="auth/email-already-in-use"?t("pwExists"):c==="auth/weak-password"?t("pwWeak"):["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(c)?t("pwBad"):loginErrText(e);
+  loginMsg(m);toast(m,true)}
+ btn.disabled=false;
+}
+const _pwl=$("pwLoginBtn");if(_pwl)_pwl.onclick=()=>doPasswordAuth(false);
+const _pwr=$("pwRegisterBtn");if(_pwr)_pwr.onclick=()=>doPasswordAuth(true);
+const _pwf=$("pwForgotBtn");if(_pwf)_pwf.onclick=()=>forgotPassword(val("pwEmail"));
+const _gpb=$("gatePasswordBtn");if(_gpb)_gpb.onclick=()=>{openLogin();loginTab("password")};
+const _gpr=$("gatePasswordRegBtn");if(_gpr)_gpr.onclick=()=>{openLogin();loginTab("password")};
+["pwEmail","pwPass"].forEach(id=>{const el=$(id);if(el)el.addEventListener("keydown",e=>{if(e.key==="Enter")doPasswordAuth(false)})});
 /* Version 22.8.23: forgot password. Sends Firebase's new-password
    link to the registered Gmail. Google-only accounts have no site
    password — the message tells them to use Google login / email OTP.
@@ -5625,7 +5669,7 @@ async function forgotPassword(emailArg){
   else{loginMsg(t("forgotFail"));toast(t("forgotFail"),true)}}
 }
 const _fpBtn=$("forgotPwBtn");if(_fpBtn)_fpBtn.onclick=()=>forgotPassword();
-const _gfBtn=$("gateForgotBtn");if(_gfBtn)_gfBtn.onclick=()=>{openLogin();loginTab(true);setTimeout(()=>$("loginEmail").focus(),80)};
+const _gfBtn=$("gateForgotBtn");if(_gfBtn)_gfBtn.onclick=()=>{openLogin();loginTab("password");setTimeout(()=>$("pwEmail").focus(),80)};
 const doLogout=async()=>{authGateState="checking";ownProfile=null;currentUser=null;role=null;isSuper=false;applyAuthGate();$("mobileNav").classList.remove("open");try{localStorage.removeItem(MEMBER_EMAIL_KEY)}catch(e){}const ab=$("adminBody");if(ab)ab.innerHTML="";stopCounterListeners();try{stopReqLive()}catch(e){}adminCurrentTab="donors";try{if(typeof _mrUnsub!=="undefined"&&_mrUnsub){_mrUnsub();_mrUnsub=null}}catch(e){}otpEmail="";clearInterval(otpResendTimer);try{await signOut(auth)}catch(e){toast(t("loginFail"),true)}};
 $("logoutBtn").onclick=doLogout;$("headLogoutBtn").onclick=doLogout;$("mobileLogoutBtn").onclick=doLogout;
 let authSeq=0;
@@ -5723,7 +5767,7 @@ async function checkProfileGate(u){
  if(found&&found.kind==="timeout"){ownProfile=null;setAuthGate("gate");
   const gm=$("gateMsg");if(gm)gm.textContent=t("gateTimeout");toast(t("gateTimeout"),true);return}
  if(found){ownProfile=found.profile||null;setAuthGate("in");return}
- const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
+ const google=!!(u.providerData&&u.providerData.some(x=>x.providerId==="google.com"||x.providerId==="password"));
  if(!google||!u.email){ownProfile=null;setAuthGate("gate");
   const gm=$("gateMsg");if(gm)gm.textContent=t("gateNeedGoogle");toast(t("gateNeedGoogle"),true);return}
  /* 22.8.23: new registration only with a real verified Gmail.
@@ -5751,7 +5795,7 @@ $("gLogout").onclick=()=>doLogout();
 $("gSubmit").onclick=async()=>{if(!busyStart("gSubmit"))return;try{
  const u=currentUser,msg=$("gMsg");
  if(isFutureDate(val("gLast"))){msg.textContent=t("dateFuture");toast(t("dateFuture"),true);return}
- const google=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"));
+ const google=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="google.com"||x.providerId==="password"));
  if(!u||!google||!u.email){msg.textContent=t("gateNeedGoogle");return}
  if(!isRealGmail(u.email)){msg.textContent=t("gmailOnly");toast(t("gmailOnly"),true);return}
  /* 22.8.23: if area somehow equals the Gmail name/email (autofill),
@@ -6889,7 +6933,7 @@ $("chatFab").onclick=()=>{const m=$("msgMenu");m.hidden=!m.hidden;$("chatFab").s
 document.addEventListener("click",e=>{const m=$("msgMenu");if(!m.hidden&&!e.target.closest(".fab")){m.hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("msgMenu").hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
 /* ================= Init ================= */
-applyLang();wireVaShare();route();
+document.querySelectorAll("img:not([loading])").forEach((im,i)=>{if(i>2){im.loading="lazy";im.decoding="async"}});applyLang();wireVaShare();route();
 (async()=>{await loadSettings();loadStats();loadDonors();loadRequests();loadTeam();loadEvents();loadBloodBanks();loadMonthlyReports()})();
 </script>
 <script>
@@ -6904,11 +6948,11 @@ applyLang();wireVaShare();route();
   document.body.appendChild(cv);
   var ctx=cv.getContext("2d");if(!ctx)return;
   var W=0,H=0,flakes=[],raf=0,last=0;
-  function count(){var n=Math.round(innerWidth/8);n=Math.max(45,Math.min(170,n));if(innerWidth<640)n=Math.min(n,70);return lite?Math.min(60,n):n}
+  function count(){var n=Math.round(innerWidth/14);n=Math.max(28,Math.min(95,n));if(innerWidth<640)n=Math.min(n,42);return lite?Math.min(34,n):n}
   function make(init){return{x:Math.random()*W,y:init?Math.random()*H:-10,r:1.8+Math.random()*3.4,
     s:.35+Math.random()*.85,ph:Math.random()*6.283,sw:.3+Math.random()*.8,a:.55+Math.random()*.45,
     rot:Math.random()*6.283,vr:(Math.random()-.5)*.02}}
-  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;
+  function resize(){var sc=innerWidth<640?.7:.85;W=cv.width=Math.round(innerWidth*sc);H=cv.height=Math.round(innerHeight*sc);cv.style.width="100%";cv.style.height="100%";
     var n=count();while(flakes.length<n)flakes.push(make(true));flakes.length=n}
   function frame(ts){
     raf=requestAnimationFrame(frame);
