@@ -8121,7 +8121,7 @@ async function _aiSave(role,text){
  }catch(e){/* chat still works if Firestore rules not deployed yet */}
 }
 async function _aiAsk(q,hist){
- const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),25000);
+ const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),90000);
  try{
   const r=await fetch(CBF_AI_PROXY_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ctrl.signal,
    body:JSON.stringify({action:"aiChat",lang,message:q,history:(hist||[]).slice(-6)})});
