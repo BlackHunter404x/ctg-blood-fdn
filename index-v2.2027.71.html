@@ -8135,7 +8135,7 @@ async function _aiAsk(q,hist){
  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),90000); /* 2.2027.68: model latency can exceed 25s */
  try{
   const r=await fetch(CBF_AI_PROXY_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ctrl.signal,
-   body:JSON.stringify({action:"aiChat",lang,message:q,history:(hist||[]).slice(-6)})});
+   body:JSON.stringify({action:"aiChat",lang,message:q,history:(hist||[]).slice(-6),page:location.hash,pageText:_aiRedact((document.querySelector(".page.active")||document.body).innerText||"").replace(/\s+/g," ").slice(0,2500)})});
   const txt=await r.text().catch(()=>"");let j=null;try{j=JSON.parse(txt)}catch(e){}
   if(j&&j.ok&&j.reply)return String(j.reply).slice(0,3000);
   console.error("CBF AI error",{status:r.status,error:j&&j.error,code:j&&j.code,message:j&&j.message,body:j?undefined:txt.slice(0,200)});
