@@ -1955,24 +1955,38 @@ html[lang="en"] header .brandName{font-size:18px}
 }
 /* Snow: light, background-feeling, but clearly visible (61 was dense). */
 #snowCanvas{z-index:80!important;opacity:.90!important} /* 2.2027.63 slightly more visible, still light */
-/* 2.2027.64 CBF AI Assistant widget (separate clone; no personal data) */
-#aiPanel{position:fixed;right:16px;bottom:84px;z-index:95;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;color:#222;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);overflow:hidden;border:1px solid rgba(200,16,46,.25)}
+/* 2.2027.64 CBF AI Assistant widget (separate clone; no personal data).
+   Floating button bottom-LEFT so it never covers the right-side message
+   FAB/menu; colours from theme CSS vars (all 6 themes incl. Pink Maroon). */
+#aiFab{position:fixed;left:16px;bottom:16px;z-index:89;display:flex;align-items:center;gap:7px;
+ padding:11px 16px;border-radius:999px;border:1px solid var(--glassBorder);cursor:pointer;
+ background:linear-gradient(180deg,var(--red),var(--red2));color:#fff;font:inherit;font-weight:800;
+ font-size:.92rem;box-shadow:var(--shadowLg)}
+#aiFab:active{transform:scale(.95)}
+#aiPanel{position:fixed;left:16px;bottom:76px;z-index:95;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 110px));display:flex;flex-direction:column;background:var(--glassStrong);color:var(--text);border-radius:18px;box-shadow:var(--shadowLg);overflow:hidden;border:1px solid var(--glassBorder)}
 #aiPanel[hidden]{display:none!important}
-.aiHead{background:linear-gradient(135deg,#8f0f2e,#c8102e);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.aiHead{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
 .aiHead b{font-size:1rem}.aiHead small{display:block;opacity:.88;font-weight:400}
 .aiHead .sp{flex:1}.aiHead button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 10px;cursor:pointer;font-weight:700}
-#aiMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:#fff7f8}
+#aiMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:var(--bg)}
 .aiMsg{max-width:86%;padding:9px 12px;border-radius:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;font-size:.95rem}
-.aiMsg.bot{align-self:flex-start;background:#fff;border:1px solid #f3ccd4;border-bottom-left-radius:4px}
-.aiMsg.me{align-self:flex-end;background:#c8102e;color:#fff;border-bottom-right-radius:4px}
-.aiMsg.sys{align-self:center;background:#fff3cd;color:#664d03;font-size:.82rem;text-align:center}
-.aiForm{display:flex;gap:8px;padding:10px;border-top:1px solid #f0d5da;background:#fff}
-.aiForm textarea{flex:1;resize:none;border:1px solid #e5b7c0;border-radius:12px;padding:9px 11px;font:inherit;max-height:90px}
-.aiForm button{background:#c8102e;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer}
+.aiMsg.bot{align-self:flex-start;background:var(--glassStrong);border:1px solid var(--line);border-bottom-left-radius:4px}
+.aiMsg.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.aiMsg.sys{align-self:center;background:var(--amberBg);color:var(--amberTx);font-size:.82rem;text-align:center}
+.aiTyping i{display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--red);animation:aiBlink 1s infinite}
+.aiTyping i:nth-child(2){animation-delay:.18s}.aiTyping i:nth-child(3){animation-delay:.36s}
+@keyframes aiBlink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.aiTyping i{animation:none}}
+.aiQuick{display:flex;flex-wrap:wrap;gap:7px;padding:9px 12px 2px;background:var(--glassStrong)}
+.aiQuick button{border:1px solid var(--glassBorder);background:var(--glassSoft);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.aiForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--glassStrong)}
+.aiForm textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;max-height:90px;background:var(--glassStrong);color:var(--text)}
+.aiForm button{background:var(--red);color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer}
 .aiForm button:disabled{opacity:.55}
-.aiPriv{padding:0 12px 9px;font-size:.74rem;color:#777;background:#fff}
-body.authGate #aiPanel,body.authChecking #aiPanel,body.publicApply #aiPanel,body.maintenance #aiPanel{display:none!important}
-@media print{#aiPanel{display:none!important}}
+.aiPriv{padding:0 12px 9px;font-size:.74rem;color:var(--muted);background:var(--glassStrong)}
+body.authGate #aiPanel,body.authChecking #aiPanel,body.publicApply #aiPanel,body.maintenance #aiPanel,
+body.authGate #aiFab,body.authChecking #aiFab,body.publicApply #aiFab,body.maintenance #aiFab{display:none!important}
+@media print{#aiPanel,#aiFab{display:none!important}}
 </style>
 </head>
 <body class="maintenance authChecking">
@@ -2565,12 +2579,14 @@ body.authGate #aiPanel,body.authChecking #aiPanel,body.publicApply #aiPanel,body
 <button class="pillBtn" id="logoutBtn" type="button" style="display:none" data-i18n="logout">লগআউট</button></p>
 <p class="footLine small">© <span id="yearNow"></span> CBF · <span data-i18n="slogan">রক্তদানে আমরা গর্বিত, মানবতায় আমরা ঐক্যবদ্ধ</span></p>
 </div></footer>
-<div class="fab"><div id="msgMenu" hidden role="menu"><a id="msgWa" target="_blank" rel="noopener" role="menuitem" style="display:none">🟢 <span data-i18n="ccWhatsApp">WhatsApp-এ কথা বলুন</span></a><a id="msgAi" role="menuitem" href="#" style="display:flex">🤖 <span>CBF AI Assistant</span></a><a id="msgMail" role="menuitem" style="display:none">✉️ <span data-i18n="ccEmail">ইমেইল করুন</span></a></div><button id="chatFab" type="button" aria-label="Message" aria-haspopup="menu" aria-expanded="false">💬</button><a id="fw" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a><a id="fm" target="_blank" rel="noopener" aria-label="Messenger">M</a></div>
+<div class="fab"><div id="msgMenu" hidden role="menu"><a id="msgWa" target="_blank" rel="noopener" role="menuitem" style="display:none">🟢 <span data-i18n="ccWhatsApp">WhatsApp-এ কথা বলুন</span></a><a id="msgMail" role="menuitem" style="display:none">✉️ <span data-i18n="ccEmail">ইমেইল করুন</span></a></div><button id="chatFab" type="button" aria-label="Message" aria-haspopup="menu" aria-expanded="false">💬</button><a id="fw" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a><a id="fm" target="_blank" rel="noopener" aria-label="Messenger">M</a></div>
+<button id="aiFab" type="button" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">🤖</span><span data-i18n="aiFab">AI সহায়তা</span></button>
 <div id="aiPanel" hidden role="dialog" aria-label="CBF AI Assistant">
 <div class="aiHead"><span aria-hidden="true" style="font-size:1.4rem">🤖</span><span><b>CBF AI Assistant</b><small data-i18n="aiSub">রক্ত ও CBF সম্পর্কে প্রশ্ন করুন</small></span><span class="sp"></span><button type="button" id="aiNew" data-i18n="aiNew">নতুন চ্যাট</button><button type="button" id="aiClose" aria-label="Close">✕</button></div>
 <div id="aiMsgs" aria-live="polite"></div>
-<form class="aiForm" id="aiForm"><textarea id="aiInput" rows="1" maxlength="1000" data-i18n-ph="aiPh" placeholder="প্রশ্ন লিখুন…"></textarea><button type="submit" id="aiSend" data-i18n="aiSend">পাঠান</button></form>
-<div class="aiPriv" data-i18n="aiPriv">ব্যক্তিগত তথ্য (ফোন/ইমেইল/ঠিকানা) লিখবেন না। জরুরি রক্তে হটলাইনে কল করুন।</div>
+<div class="aiQuick"><button type="button" data-ai-q="রক্তদানের নিয়ম কী? পুরুষ, নারী ও প্লেটলেট দাতা কতদিন পর আবার দিতে পারবেন?" data-i18n="aiQ1">রক্তদানের নিয়ম</button><button type="button" data-ai-q="জরুরি রক্তের আবেদন কীভাবে করব?" data-i18n="aiQ2">জরুরি আবেদন কীভাবে করব</button><button type="button" data-ai-q="CBF হেল্পলাইন ও জরুরি যোগাযোগের উপায় কী?" data-i18n="aiQ3">হেল্পলাইন</button></div>
+<form class="aiForm" id="aiForm"><textarea id="aiInput" rows="1" maxlength="500" data-i18n-ph="aiPh" placeholder="প্রশ্ন লিখুন…"></textarea><button type="submit" id="aiSend" data-i18n="aiSend">পাঠান</button></form>
+<div class="aiPriv" data-i18n="aiPriv">এখানে আপনার ব্যক্তিগত ফোন নম্বর বা NID লিখবেন না।</div>
 </div>
 <div id="drModal" hidden>
 <div class="loginCard" role="dialog" aria-modal="true" aria-labelledby="drTitle">
@@ -3114,8 +3130,8 @@ Object.assign(T.bn,{loginSub:"Google অথবা ফোন নম্বর দ�
 Object.assign(T.en,{loginSub:"Create an account / log in with Google or your phone number",tabGoogle:"Google",tabPhone:"Phone Number",googleLogin:"Create account / log in with Google",googleNote:"One click with your Gmail — no separate password needed.",phoneLoginNote:"A 6-digit code will be sent by SMS to your mobile. Never share the code with anyone.",sendOtp:"Send OTP Code",sendingOtp:"Sending code…",otpLbl:"6-digit code from the SMS",otpPh:"6-digit code",verifyOtp:"Log in with Code",verifying:"Verifying…",otpSent:"✅ Code sent to {phone}. Please enter the code from the SMS.",otpBad:"That code is not correct. Please check and try again.",otpExpired:"The code has expired. Please send a new code.",resendOtp:"Resend Code",resendWait:"You can resend in {n} seconds",changeNumber:"Change Number",phoneQuota:"Today's SMS limit is reached. Please try later or log in with Google.",phoneNotEnabled:"Phone login is not enabled yet. Please log in with Google.",tooMany:"Too many attempts. Please wait a while and try again.",captchaFail:"Security check failed. Please refresh the page and try again.",netFail:"No internet connection. Please try again.",loginOk:"✅ Logged in. Welcome!"});
 Object.assign(T.bn,{chatTitle:"লাইভ চ্যাট",chatSub:"CBF টিমকে সরাসরি মেসেজ করুন",chatNamePh:"আপনার নাম (ঐচ্ছিক)",chatPh:"মেসেজ লিখুন…",chatSend:"পাঠান",chatHello:"আসসালামু আলাইকুম! রক্ত বা সংগঠন সম্পর্কে যেকোনো প্রশ্ন লিখুন — CBF টিম উত্তর দেবে। জরুরি রক্ত লাগলে হেল্পলাইনে কল করুন।",chatYou:"আপনি",chatTeam:"CBF টিম",chatSlow:"একটু ধীরে পাঠান, আবার চেষ্টা করুন।",chatFail:"মেসেজ পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",tabChat:"লাইভ চ্যাট",chatNone:"এখনো কোনো চ্যাট আসেনি।",chatReplyPh:"উত্তর লিখুন…",chatReply:"উত্তর পাঠান",chatVisitor:"ভিজিটর",chatNew:"নতুন",chatBack:"সব চ্যাট",waGreet:"আসসালামু আলাইকুম! আমি CBF ওয়েবসাইট থেকে মেসেজ করছি। রক্ত/সংগঠন সম্পর্কে জানতে চাই।",mailSubject:"CBF ওয়েবসাইট থেকে মেসেজ"});
 Object.assign(T.en,{chatTitle:"Live Chat",chatSub:"Message the CBF team directly",chatNamePh:"Your name (optional)",chatPh:"Type a message…",chatSend:"Send",chatHello:"Assalamu alaikum! Ask anything about blood or the organisation — the CBF team will reply. For urgent blood, please call the helpline.",chatYou:"You",chatTeam:"CBF Team",chatSlow:"Please slow down and try again.",chatFail:"Message could not be sent. Check your internet and try again.",tabChat:"Live Chat",chatNone:"No chats yet.",chatReplyPh:"Type a reply…",chatReply:"Send Reply",chatVisitor:"Visitor",chatNew:"New",chatBack:"All Chats",waGreet:"Assalamu alaikum! I am messaging from the CBF website. I would like to know about blood/the organisation.",mailSubject:"Message from CBF website"});
-Object.assign(T.bn,{aiSub:"রক্ত ও CBF সম্পর্কে প্রশ্ন করুন",aiNew:"নতুন চ্যাট",aiPh:"প্রশ্ন লিখুন…",aiSend:"পাঠান",aiPriv:"ব্যক্তিগত তথ্য (ফোন/ইমেইল/ঠিকানা) লিখবেন না। জরুরি রক্তে হটলাইনে কল করুন।",aiHello:"আসসালামু আলাইকুম! আমি CBF AI Assistant। রক্তদান, রক্ত খোঁজা, সদস্য/ভলান্টিয়ার হওয়া বা CBF সম্পর্কে প্রশ্ন করুন। জরুরি রক্ত লাগলে ওয়েবসাইটের হটলাইনে কল করুন — রক্তের জন্য কাউকে টাকা দেবেন না।",aiThinking:"ভাবছি…",aiOffline:"AI সার্ভিস এখন চালু হয়নি/পাওয়া যাচ্ছে না। রক্ত খুঁজতে ‘রক্তদাতা খুঁজুন’, আবেদন করতে ‘রক্তের আবেদন’ ব্যবহার করুন, জরুরি হলে হটলাইনে কল করুন।",aiSlow:"একটু ধীরে পাঠান, আবার চেষ্টা করুন।",tabAiChats:"AI চ্যাট",aiChatsNone:"এখনো কোনো AI চ্যাট আসেনি।",aiVisitor:"ভিজিটর",aiBack:"সব AI চ্যাট"});
-Object.assign(T.en,{aiSub:"Ask about blood & CBF",aiNew:"New chat",aiPh:"Type your question…",aiSend:"Send",aiPriv:"Do not type personal info (phone/email/address). For urgent blood, call the hotline.",aiHello:"Assalamu alaikum! I am the CBF AI Assistant. Ask about donating blood, finding blood, membership/volunteering or CBF. For urgent blood please call the website hotline — never pay anyone for blood.",aiThinking:"Thinking…",aiOffline:"The AI service is not enabled/reachable yet. Use 'Find a Donor' to search, 'Blood Request' to apply, and call the hotline if urgent.",aiSlow:"Please slow down and try again.",tabAiChats:"AI Chats",aiChatsNone:"No AI chats yet.",aiVisitor:"Visitor",aiBack:"All AI chats"});
+Object.assign(T.bn,{aiSub:"রক্ত ও CBF সম্পর্কে প্রশ্ন করুন",aiNew:"নতুন চ্যাট",aiPh:"প্রশ্ন লিখুন…",aiSend:"পাঠান",aiPriv:"এখানে আপনার ব্যক্তিগত ফোন নম্বর বা NID লিখবেন না।",aiFab:"AI সহায়তা",aiQ1:"রক্তদানের নিয়ম",aiQ2:"জরুরি আবেদন কীভাবে করব",aiQ3:"হেল্পলাইন",aiLimit:"আজকের AI প্রশ্নের সীমা শেষ বা AI এখন ব্যস্ত। একটু পরে আবার চেষ্টা করুন, জরুরি হলে CBF হটলাইনে কল করুন।",aiTooLong:"বার্তাটি অনেক বড়। সর্বোচ্চ ৫০০ অক্ষরে প্রশ্ন করুন।",aiHello:"আসসালামু আলাইকুম! আমি CBF AI Assistant। রক্তদান, রক্ত খোঁজা, সদস্য/ভলান্টিয়ার হওয়া বা CBF সম্পর্কে প্রশ্ন করুন। জরুরি রক্ত লাগলে ওয়েবসাইটের হটলাইনে কল করুন — রক্তের জন্য কাউকে টাকা দেবেন না।",aiThinking:"ভাবছি…",aiOffline:"AI সার্ভিস এখন চালু হয়নি/পাওয়া যাচ্ছে না। রক্ত খুঁজতে ‘রক্তদাতা খুঁজুন’, আবেদন করতে ‘রক্তের আবেদন’ ব্যবহার করুন, জরুরি হলে হটলাইনে কল করুন।",aiSlow:"একটু ধীরে পাঠান, আবার চেষ্টা করুন।",tabAiChats:"AI চ্যাট",aiChatsNone:"এখনো কোনো AI চ্যাট আসেনি।",aiVisitor:"ভিজিটর",aiBack:"সব AI চ্যাট"});
+Object.assign(T.en,{aiSub:"Ask about blood & CBF",aiNew:"New chat",aiPh:"Type your question…",aiSend:"Send",aiPriv:"Do not type your personal phone number or NID here.",aiFab:"AI Help",aiQ1:"Donation rules",aiQ2:"How to make an urgent request",aiQ3:"Helpline",aiLimit:"Today's AI question limit is reached or the AI is busy. Please try again later; for urgent blood call the CBF hotline.",aiTooLong:"Message too long. Please ask within 500 characters.",aiHello:"Assalamu alaikum! I am the CBF AI Assistant. Ask about donating blood, finding blood, membership/volunteering or CBF. For urgent blood please call the website hotline — never pay anyone for blood.",aiThinking:"Thinking…",aiOffline:"The AI service is not enabled/reachable yet. Use 'Find a Donor' to search, 'Blood Request' to apply, and call the hotline if urgent.",aiSlow:"Please slow down and try again.",tabAiChats:"AI Chats",aiChatsNone:"No AI chats yet.",aiVisitor:"Visitor",aiBack:"All AI chats"});
 Object.assign(T.bn,{navBloodBanks:"ব্লাড ব্যাংক",qaBloodBanks:"যেসব ব্লাড ব্যাংক ও উৎসে রক্ত পাওয়া যেতে পারে — ঠিকানা ও নম্বর",bloodBanksH:"ব্লাড ব্যাংক ও রক্তের উৎস",bloodBanksSub:"আমাদের কাছে রক্ত না পেলে এসব ব্লাড ব্যাংক ও উৎসে খোঁজ নিতে পারেন",bbEmpty:"তথ্য শীঘ্রই যোগ হবে।",bbSeeAll:"সব ব্লাড ব্যাংক দেখুন",bbCall:"কল করুন",bbWhatsApp:"WhatsApp",tabBloodBanks:"ব্লাড ব্যাংক",bbAdd:"ব্লাড ব্যাংক যোগ করুন",bbName:"নাম",bbAddress:"ঠিকানা",bbArea:"এলাকা",bbDistrict:"জেলা",bbPhone:"ফোন নম্বর",bbNote:"নোট (ঐচ্ছিক)",bbNeedName:"ব্লাড ব্যাংকের নাম দিন।",bbSaved:"✅ সংরক্ষণ হয়েছে।",bbEdit:"সম্পাদনা",bbCancelEdit:"বাতিল",setEmail:"ইমেইল ঠিকানা",ccEmail:"ইমেইল করুন",ccEmailSub:"যেকোনো প্রশ্ন বা তথ্য ইমেইলে পাঠান",ccWhatsApp:"WhatsApp-এ কথা বলুন",ccWhatsAppSub:"সরাসরি WhatsApp মেসেজে যোগাযোগ করুন",ccCall:"কল করুন",ccCallSub:"হেল্পলাইনে সরাসরি কল করুন",ccChat:"লাইভ চ্যাট",ccChatSub:"ওয়েবসাইট থেকেই এখনই মেসেজ করুন",ccSoon:"শীঘ্রই যোগ হবে",ccFbPage:"Facebook Page",ccFbPageSub:"আমাদের অফিশিয়াল Facebook Page ফলো করুন",ccFbGroup:"Facebook Group",ccFbGroupSub:"আমাদের Facebook গ্রুপে যোগ দিন",fbPageLbl:"Facebook Page",fbGroupLbl:"Facebook Group",setFbPage:"Facebook Page লিংক (ফাঁকা = ডিফল্ট লিংক)",setFbGroup:"Facebook Group লিংক (ফাঁকা = ডিফল্ট লিংক)"});
 Object.assign(T.bn,{tempEmail:"অস্থায়ী (temp) ইমেইল ব্যবহার করা যাবে না। আসল ইমেইল দিন।"});
 Object.assign(T.bn,{tabRatings:"রেটিং/ফিডব্যাক",rateTitle:"রক্তদাতাকে রেটিং দিন",rateSub:"আলহামদুলিল্লাহ, রক্ত পেয়েছেন! যিনি রক্ত দিয়েছেন তাঁর সম্পর্কে জানান — এটা শুধু CBF টিমের কাছে থাকবে, প্রকাশ হবে না।",rateDonor:"কে রক্ত দিয়েছেন?",rateChoose:"বেছে নিন",rateDonorFree:"তালিকায় নেই — নাম লিখব",rateDonorNameLbl:"দাতার নাম লিখুন",rateDonorNamePh:"দাতার নাম",rateStars:"সার্বিক রেটিং (তারকা)",rateBehavior:"তাঁর ব্যবহার কেমন ছিল?",behPolite:"বিনয়ী",behGood:"ভালো",behAverage:"সাধারণ",behBad:"খারাপ",rateMoney:"রক্ত দেওয়ার জন্য তিনি কি টাকা-পয়সা চেয়েছেন?",rateYes:"হ্যাঁ",rateNo:"না",rateFeedback:"আপনার মতামত / ফিডব্যাক (ঐচ্ছিক)",rateFeedbackPh:"কিছু বলতে চাইলে লিখুন…",rateSubmit:"রেটিং পাঠান",rateSkip:"এখন নয়, বাদ দিন",rateNeed:"দাতার নাম, তারকা রেটিং, ব্যবহার আর টাকা চেয়েছেন কিনা — সবগুলো দিন।",rateDone:"✅ ধন্যবাদ! আপনার রেটিং CBF টিমের কাছে পৌঁছেছে।",rateFail:"রেটিং পাঠানো যায়নি, আবার চেষ্টা করুন।",rateMoneyWarn:"⚠️ টাকা চেয়েছেন বলে জানানো হয়েছে!",rateMoneyNo:"টাকা চাননি",rateNone:"এখনো কোনো রেটিং আসেনি।",rateAvgSummary:"দাতা অনুযায়ী গড় রেটিং",rateCount:"টি রেটিং",rateAvg:"গড়"});
@@ -8080,7 +8096,7 @@ async function makeCertificate(){
 /* ================= 2.2027.64 CBF AI Assistant (separate clone) =================
    - Completely separate from the owner's personal chat: it knows ONLY
      public CBF/blood info (system prompt lives server-side in Apps Script).
-   - Gemini Flash free API via Apps Script proxy (action:"cbfAi" on the
+   - Gemini Flash free API via Apps Script proxy (action:"aiChat" on the
      SAME deployment). NO API key in this code — key stays in Apps Script
      Script Properties (GEMINI_API_KEY). Until that property + the new
      Apps Script version are deployed, the widget answers with a safe
@@ -8092,7 +8108,7 @@ async function makeCertificate(){
      list only), otherwise "Visitor". No phone/email/address stored. */
 const CBF_AI_PROXY_URL=SHEET_WEBHOOK; /* placeholder: same Apps Script deployment */
 let _aiChatId="",_aiHist=[],_aiBusy=false,_aiLast=0,_aiOpened=false;
-const _aiRedact=x=>String(x||"").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[email]").replace(/(?:\+?880|0)1[3-9]\d{8}/g,"[phone]");
+const _aiRedact=x=>String(x||"").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[email]").replace(/(?:\+?880|0)1[3-9]\d{8}/g,"[phone]").replace(/\b\d{17}\b|\b\d{13}\b|\b\d{10}\b/g,"[NID]").replace(/\b\d[\d -]{7,}\d\b/g,"[number]");
 function _aiId(){try{let id=localStorage.getItem("cbf-ai-chat");if(!id||!/^[A-Za-z0-9_-]{16,64}$/.test(id)){id="ai_"+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem("cbf-ai-chat",id)}return id}catch(e){return "ai_"+Math.random().toString(36).slice(2)+Date.now().toString(36)}}
 function _aiBubble(text,cls){const d=document.createElement("div");d.className="aiMsg "+cls;d.textContent=text;$("aiMsgs").appendChild(d);$("aiMsgs").scrollTop=$("aiMsgs").scrollHeight;return d}
 async function _aiSave(role,text){
@@ -8102,40 +8118,47 @@ async function _aiSave(role,text){
   await addDoc(collection(db,"aiChats",_aiChatId,"messages"),{role,text:_aiRedact(text).slice(0,2000),at:Date.now()});
  }catch(e){/* chat still works if Firestore rules not deployed yet */}
 }
-async function _aiAsk(q){
+async function _aiAsk(q,hist){
  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),25000);
  try{
   const r=await fetch(CBF_AI_PROXY_URL,{method:"POST",headers:{"Content-Type":"text/plain"},signal:ctrl.signal,
-   body:JSON.stringify({action:"cbfAi",lang,message:q,history:_aiHist.slice(-8)})});
+   body:JSON.stringify({action:"aiChat",lang,message:q,history:(hist||[]).slice(-6)})});
   const j=await r.json().catch(()=>null);
   if(j&&j.ok&&j.reply)return String(j.reply).slice(0,3000);
+  if(j&&(j.error==="ai-daily-limit"||j.error==="rate limit"))return t("aiLimit");
+  if(j&&j.error==="message-too-long")return t("aiTooLong");
  }catch(e){}finally{clearTimeout(to)}
  return t("aiOffline");
 }
 function _aiOpen(){
- $("aiPanel").hidden=false;$("msgMenu").hidden=true;
+ $("aiPanel").hidden=false;$("msgMenu").hidden=true;$("aiFab").setAttribute("aria-expanded","true");
  if(!_aiOpened){_aiOpened=true;_aiChatId=_aiId();_aiBubble(t("aiHello"),"bot")}
  setTimeout(()=>$("aiInput").focus(),50);
 }
-$("msgAi").onclick=e=>{e.preventDefault();_aiOpen()};
-$("aiClose").onclick=()=>{$("aiPanel").hidden=true};
+$("aiFab").onclick=()=>{$("aiPanel").hidden?_aiOpen():($("aiPanel").hidden=true,$("aiFab").setAttribute("aria-expanded","false"))};
+document.querySelectorAll("[data-ai-q]").forEach(b=>b.onclick=()=>_aiSend(b.dataset.aiQ));
+$("aiClose").onclick=()=>{$("aiPanel").hidden=true;$("aiFab").setAttribute("aria-expanded","false")};
 $("aiNew").onclick=()=>{try{localStorage.removeItem("cbf-ai-chat")}catch(e){}_aiChatId=_aiId();_aiHist=[];$("aiMsgs").innerHTML="";_aiBubble(t("aiHello"),"bot")};
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("aiPanel").hidden=true});
-$("aiForm").onsubmit=async e=>{
- e.preventDefault();if(_aiBusy)return;
- const raw=$("aiInput").value.trim();if(!raw)return;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("aiPanel").hidden=true;$("aiFab").setAttribute("aria-expanded","false")}});
+async function _aiSend(rawText){
+ if(_aiBusy)return;
+ const raw=String(rawText||"").trim();if(!raw)return;
+ if(raw.length>500){_aiBubble(t("aiTooLong"),"sys");return}
  if(Date.now()-_aiLast<3000){_aiBubble(t("aiSlow"),"sys");return}
  _aiLast=Date.now();_aiBusy=true;$("aiSend").disabled=true;$("aiInput").value="";
- const q=_aiRedact(raw).slice(0,1000);
+ const q=_aiRedact(raw).slice(0,500);
+ const hist=_aiHist.slice(-6);
  _aiBubble(raw,"me");_aiHist.push({role:"user",text:q});_aiSave("user",q);
- const wait=_aiBubble(t("aiThinking"),"bot");
- const ans=await _aiAsk(q);
- wait.textContent=ans;$("aiMsgs").scrollTop=$("aiMsgs").scrollHeight;
+ const wait=_aiBubble(t("aiThinking"),"bot aiTyping");
+ wait.insertAdjacentHTML("beforeend","<i></i><i></i><i></i>");
+ const ans=await _aiAsk(q,hist);
+ wait.classList.remove("aiTyping");wait.textContent=ans;$("aiMsgs").scrollTop=$("aiMsgs").scrollHeight;
  _aiHist.push({role:"assistant",text:ans});_aiSave("assistant",ans);
  _aiBusy=false;$("aiSend").disabled=false;$("aiInput").focus();
-};
+}
+$("aiForm").onsubmit=e=>{e.preventDefault();_aiSend($("aiInput").value)};
 
-/* live chat removed (v43): message button = WhatsApp + Email + CBF AI Assistant (2.2027.64) */
+/* live chat removed (v43): message button = WhatsApp + Email; CBF AI = separate bottom-left floating button (2.2027.64, one place only) */
 $("chatFab").onclick=()=>{const m=$("msgMenu");m.hidden=!m.hidden;$("chatFab").setAttribute("aria-expanded",String(!m.hidden))};
 document.addEventListener("click",e=>{const m=$("msgMenu");if(!m.hidden&&!e.target.closest(".fab")){m.hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("msgMenu").hidden=true;$("chatFab").setAttribute("aria-expanded","false")}});
